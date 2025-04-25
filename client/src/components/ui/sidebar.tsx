@@ -55,6 +55,7 @@ export function Sidebar({ className }: SidebarProps) {
         <MenuItem href="/schema-analysis" icon={RiCodeBoxLine}>Schema Analysis</MenuItem>
         <MenuItem href="/eeat-analysis" icon={RiAwardLine}>E-E-A-T Analysis</MenuItem>
         <MenuItem href="/competitive-analysis" icon={RiSpyLine}>Competitive Analysis</MenuItem>
+        <MenuItem href="/prompt-monitoring" icon={RiMessage2Line}>Prompt Monitoring</MenuItem>
         
         <div className="text-xs uppercase text-gray-500 font-medium mt-6 mb-2 pl-2">Settings</div>
         <MenuItem href="/account" icon={RiUserSettingsLine}>Account</MenuItem>
