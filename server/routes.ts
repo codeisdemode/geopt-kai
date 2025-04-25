@@ -146,6 +146,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to create recommendation" });
     }
   });
+  
+  // AI-powered recommendation generation endpoint
+  apiRouter.post("/websites/:id/generate-recommendations", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      const website = await storage.getWebsite(id);
+      if (!website) {
+        return res.status(404).json({ message: "Website not found" });
+      }
+      
+      // Get pages, metrics, and existing recommendations
+      const pages = await storage.listPages(id);
+      const metrics = await storage.getLatestMetrics(id);
+      const existingRecommendations = await storage.listRecommendations(id);
+      
+      // Create context for AI recommendation generation
+      const hasSchema = pages.some(page => page.hasSchema);
+      const schemaTypes = pages.flatMap(page => page.schemaTypes || []);
+      const averageEeatScore = pages.reduce((sum, page) => sum + (page.eeatScore || 0), 0) / (pages.length || 1);
+      
+      // Generate recommendations using OpenAI
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are an AI optimization expert for search engines and AI systems. 
+            
+            Generate actionable recommendations for a website to improve its visibility and performance in AI-powered search engines.
+            
+            Website: ${website.url}
+            Page Count: ${pages.length}
+            Has Schema Markup: ${hasSchema}
+            Schema Types: ${schemaTypes.join(', ')}
+            Average E-E-A-T Score: ${averageEeatScore.toFixed(1)}
+            AI Visibility Score: ${metrics?.aiVisibilityScore || 'N/A'}
+            Semantic Coverage: ${metrics?.semanticCoverage || 'N/A'}
+            
+            Generate 5 prioritized recommendations based on this data. Respond with a JSON array containing objects with these fields:
+            - title: Short, action-oriented title
+            - description: Detailed explanation with specific steps
+            - priority: "high", "medium", or "low" based on impact
+            - type: Category type (e.g., "schema", "content", "technical", "eeat")
+            - status: Always "pending"`
+          }
+        ],
+        response_format: { type: "json_object" }
+      });
+      
+      // Parse the response
+      const responseContent = completion.choices[0].message.content || "{}";
+      const aiResponse = JSON.parse(responseContent);
+      let recommendations = Array.isArray(aiResponse.recommendations) ? aiResponse.recommendations : 
+                           (Array.isArray(aiResponse) ? aiResponse : []);
+      
+      // Validate and save each recommendation
+      const newRecommendations = [];
+      for (const rec of recommendations) {
+        // Ensure recommendation has all required fields
+        if (!rec.title || !rec.description || !rec.priority || !rec.type) {
+          continue;
+        }
+        
+        try {
+          // Check for duplicate recommendations
+          const isDuplicate = existingRecommendations.some(
+            existing => existing.title.toLowerCase() === rec.title.toLowerCase()
+          );
+          
+          if (!isDuplicate) {
+            const newRec = await storage.createRecommendation({
+              websiteId: id,
+              title: rec.title,
+              description: rec.description,
+              priority: rec.priority as "high" | "medium" | "low",
+              type: rec.type,
+              status: "pending"
+            });
+            
+            newRecommendations.push(newRec);
+          }
+        } catch (e) {
+          console.error("Failed to create recommendation:", e);
+        }
+      }
+      
+      res.json(newRecommendations);
+    } catch (error) {
+      console.error("Failed to generate recommendations:", error);
+      res.status(500).json({ 
+        message: "Failed to generate recommendations", 
+        error: (error as Error).message 
+      });
+    }
+  });
 
   // Simulations API
   apiRouter.get("/websites/:id/simulations", async (req: Request, res: Response) => {

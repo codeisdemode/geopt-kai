@@ -18,7 +18,13 @@ export async function analyzeSchema(url: string, websiteId: number) {
 }
 
 export async function generateRecommendations(websiteId: number) {
-  // This would call a backend endpoint that generates recommendations using OpenAI
+  // Call the backend endpoint that generates AI-powered recommendations
+  const response = await apiRequest('POST', `/api/websites/${websiteId}/generate-recommendations`);
+  return response.json();
+}
+
+export async function listRecommendations(websiteId: number) {
+  // Get existing recommendations
   const response = await apiRequest('GET', `/api/websites/${websiteId}/recommendations`);
   return response.json();
 }
