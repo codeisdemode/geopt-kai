@@ -359,6 +359,10 @@ export class MemStorage implements IStorage {
     const newTemplate: PromptTemplate = {
       ...template,
       id,
+      description: template.description ?? null,
+      tags: template.tags ?? null,
+      version: template.version ?? 1,
+      isActive: template.isActive ?? true,
       createdAt: now,
       updatedAt: now
     };

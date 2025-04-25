@@ -2,7 +2,16 @@ import express, { type Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertWebsiteSchema, insertRecommendationSchema, insertSimulationSchema } from "@shared/schema";
+import { 
+  insertWebsiteSchema, 
+  insertRecommendationSchema, 
+  insertSimulationSchema,
+  insertPromptTemplateSchema,
+  insertPromptExecutionSchema,
+  insertPromptFeedbackSchema,
+  insertPromptExperimentSchema,
+  insertExperimentVariantSchema
+} from "@shared/schema";
 import * as cheerio from "cheerio";
 import OpenAI from "openai";
 
@@ -518,6 +527,404 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(simulation);
     } catch (error) {
       res.status(500).json({ message: "Failed to run simulation", error: (error as Error).message });
+    }
+  });
+
+  // Prompt Templates API
+  apiRouter.get("/prompt-templates", async (req: Request, res: Response) => {
+    try {
+      const organizationId = req.query.organizationId ? 
+        parseInt(req.query.organizationId as string) : 1; // Default to first org if not specified
+      
+      const templates = await storage.listPromptTemplates(organizationId);
+      res.json(templates);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch prompt templates", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.get("/prompt-templates/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const template = await storage.getPromptTemplate(id);
+      
+      if (!template) {
+        return res.status(404).json({ message: "Prompt template not found" });
+      }
+      
+      res.json(template);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch prompt template", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.post("/prompt-templates", async (req: Request, res: Response) => {
+    try {
+      // Validate request body
+      const templateData = insertPromptTemplateSchema.parse(req.body);
+      
+      // Create template
+      const template = await storage.createPromptTemplate(templateData);
+      
+      res.status(201).json(template);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid template data", errors: error.errors });
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to create prompt template", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.patch("/prompt-templates/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const template = await storage.getPromptTemplate(id);
+      
+      if (!template) {
+        return res.status(404).json({ message: "Prompt template not found" });
+      }
+      
+      // Update template
+      const updatedTemplate = await storage.updatePromptTemplate(id, req.body);
+      
+      res.json(updatedTemplate);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to update prompt template", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // Prompt Executions API
+  apiRouter.get("/prompt-executions", async (req: Request, res: Response) => {
+    try {
+      const params = {
+        promptTemplateId: req.query.promptTemplateId ? parseInt(req.query.promptTemplateId as string) : undefined,
+        userId: req.query.userId ? parseInt(req.query.userId as string) : undefined,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : undefined,
+        offset: req.query.offset ? parseInt(req.query.offset as string) : undefined
+      };
+      
+      const executions = await storage.listPromptExecutions(params);
+      res.json(executions);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch prompt executions", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.get("/prompt-executions/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const execution = await storage.getPromptExecution(id);
+      
+      if (!execution) {
+        return res.status(404).json({ message: "Prompt execution not found" });
+      }
+      
+      res.json(execution);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch prompt execution", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.post("/prompt-executions", async (req: Request, res: Response) => {
+    try {
+      // Validate request body
+      const executionData = insertPromptExecutionSchema.parse(req.body);
+      
+      // Create execution
+      const execution = await storage.createPromptExecution(executionData);
+      
+      res.status(201).json(execution);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid execution data", errors: error.errors });
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to create prompt execution", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // Prompt Execution with Template API (convenience method)
+  apiRouter.post("/execute-prompt", async (req: Request, res: Response) => {
+    try {
+      const { promptTemplateId, input, userId } = req.body;
+      
+      if (!promptTemplateId || !input || !userId) {
+        return res.status(400).json({ message: "promptTemplateId, input, and userId are required" });
+      }
+      
+      // Get template
+      const template = await storage.getPromptTemplate(parseInt(promptTemplateId));
+      if (!template) {
+        return res.status(404).json({ message: "Prompt template not found" });
+      }
+      
+      // Generate completion with OpenAI
+      const startTime = Date.now();
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          { role: "system", content: template.content },
+          { role: "user", content: typeof input === 'string' ? input : JSON.stringify(input) }
+        ]
+      });
+      const endTime = Date.now();
+      const executionTimeMs = endTime - startTime;
+      
+      // Calculate token count and cost
+      const promptTokens = completion.usage?.prompt_tokens || 0;
+      const completionTokens = completion.usage?.completion_tokens || 0;
+      const totalTokens = promptTokens + completionTokens;
+      
+      // Approximate cost calculation (can be refined based on current OpenAI pricing)
+      const promptCost = promptTokens * 0.00001;  // $0.01 per 1000 tokens
+      const completionCost = completionTokens * 0.00003;  // $0.03 per 1000 tokens
+      const totalCost = promptCost + completionCost;
+      
+      // Record execution
+      const execution = await storage.createPromptExecution({
+        promptTemplateId: parseInt(promptTemplateId),
+        userId: parseInt(userId),
+        input,
+        output: completion.choices[0].message.content ? JSON.parse(completion.choices[0].message.content) : null,
+        model: "gpt-4o",
+        tokenCount: totalTokens,
+        executionTimeMs,
+        cost: totalCost.toString(),
+        success: true
+      });
+      
+      res.json({
+        execution,
+        result: completion.choices[0].message.content
+      });
+    } catch (error) {
+      console.error("Prompt execution error:", error);
+      
+      // Try to record the failed execution if we have the necessary data
+      try {
+        if (req.body.promptTemplateId && req.body.userId) {
+          await storage.createPromptExecution({
+            promptTemplateId: parseInt(req.body.promptTemplateId),
+            userId: parseInt(req.body.userId),
+            input: req.body.input || {},
+            model: "gpt-4o",
+            success: false,
+            errorMessage: (error as Error).message
+          });
+        }
+      } catch (e) {
+        console.error("Failed to record execution error:", e);
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to execute prompt", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // Prompt Feedback API
+  apiRouter.get("/prompt-executions/:id/feedback", async (req: Request, res: Response) => {
+    try {
+      const executionId = parseInt(req.params.id);
+      const execution = await storage.getPromptExecution(executionId);
+      
+      if (!execution) {
+        return res.status(404).json({ message: "Prompt execution not found" });
+      }
+      
+      const feedback = await storage.listPromptFeedback(executionId);
+      res.json(feedback);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch prompt feedback", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.post("/prompt-executions/:id/feedback", async (req: Request, res: Response) => {
+    try {
+      const executionId = parseInt(req.params.id);
+      const execution = await storage.getPromptExecution(executionId);
+      
+      if (!execution) {
+        return res.status(404).json({ message: "Prompt execution not found" });
+      }
+      
+      // Override the executionId from the route parameter
+      const data = { ...req.body, promptExecutionId: executionId };
+      
+      // Validate request body
+      const feedbackData = insertPromptFeedbackSchema.parse(data);
+      
+      // Create feedback
+      const feedback = await storage.createPromptFeedback(feedbackData);
+      
+      res.status(201).json(feedback);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid feedback data", errors: error.errors });
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to create prompt feedback", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // Prompt Experiments API
+  apiRouter.get("/prompt-experiments", async (req: Request, res: Response) => {
+    try {
+      const organizationId = req.query.organizationId ? 
+        parseInt(req.query.organizationId as string) : 1; // Default to first org if not specified
+      
+      const experiments = await storage.listPromptExperiments(organizationId);
+      res.json(experiments);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch prompt experiments", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.get("/prompt-experiments/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const experiment = await storage.getPromptExperiment(id);
+      
+      if (!experiment) {
+        return res.status(404).json({ message: "Prompt experiment not found" });
+      }
+      
+      res.json(experiment);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch prompt experiment", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.post("/prompt-experiments", async (req: Request, res: Response) => {
+    try {
+      // Validate request body
+      const experimentData = insertPromptExperimentSchema.parse(req.body);
+      
+      // Create experiment
+      const experiment = await storage.createPromptExperiment(experimentData);
+      
+      res.status(201).json(experiment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid experiment data", errors: error.errors });
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to create prompt experiment", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.patch("/prompt-experiments/:id/status", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!status || !["active", "paused", "completed"].includes(status)) {
+        return res.status(400).json({ message: "Valid status is required (active, paused, or completed)" });
+      }
+      
+      const experiment = await storage.getPromptExperiment(id);
+      if (!experiment) {
+        return res.status(404).json({ message: "Prompt experiment not found" });
+      }
+      
+      // Update experiment status
+      const updatedExperiment = await storage.updatePromptExperimentStatus(id, status);
+      
+      res.json(updatedExperiment);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to update experiment status", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // Experiment Variants API
+  apiRouter.get("/prompt-experiments/:id/variants", async (req: Request, res: Response) => {
+    try {
+      const experimentId = parseInt(req.params.id);
+      const experiment = await storage.getPromptExperiment(experimentId);
+      
+      if (!experiment) {
+        return res.status(404).json({ message: "Prompt experiment not found" });
+      }
+      
+      const variants = await storage.listExperimentVariants(experimentId);
+      res.json(variants);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch experiment variants", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.post("/prompt-experiments/:id/variants", async (req: Request, res: Response) => {
+    try {
+      const experimentId = parseInt(req.params.id);
+      const experiment = await storage.getPromptExperiment(experimentId);
+      
+      if (!experiment) {
+        return res.status(404).json({ message: "Prompt experiment not found" });
+      }
+      
+      // Override the experimentId from the route parameter
+      const data = { ...req.body, experimentId };
+      
+      // Validate request body
+      const variantData = insertExperimentVariantSchema.parse(data);
+      
+      // Create variant
+      const variant = await storage.createExperimentVariant(variantData);
+      
+      res.status(201).json(variant);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid variant data", errors: error.errors });
+      }
+      
+      res.status(500).json({ 
+        message: "Failed to create experiment variant", 
+        error: (error as Error).message 
+      });
     }
   });
 
