@@ -1,142 +1,205 @@
-import { pgTable, text, serial, integer, boolean, date, timestamp, real, varchar, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { 
+  pgTable, 
+  serial, 
+  varchar, 
+  timestamp, 
+  text, 
+  integer, 
+  boolean, 
+  date, 
+  jsonb,
+  numeric,
+  real
+} from "drizzle-orm/pg-core";
+
+// Users
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type User = typeof users.$inferSelect;
+export const insertUserSchema = createInsertSchema(users).omit({ id: true });
+export type InsertUser = z.infer<typeof insertUserSchema>;
 
 // Organizations
 export const organizations = pgTable("organizations", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  name: varchar("name", { length: 255 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const insertOrganizationSchema = createInsertSchema(organizations).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export type Organization = typeof organizations.$inferSelect;
+export const insertOrganizationSchema = createInsertSchema(organizations).omit({ id: true });
+export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
 
 // Websites
 export const websites = pgTable("websites", {
   id: serial("id").primaryKey(),
   url: varchar("url", { length: 255 }).notNull(),
-  organizationId: integer("organization_id").notNull().references(() => organizations.id),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  organizationId: integer("organization_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const insertWebsiteSchema = createInsertSchema(websites).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export type Website = typeof websites.$inferSelect;
+export const insertWebsiteSchema = createInsertSchema(websites).omit({ id: true });
+export type InsertWebsite = z.infer<typeof insertWebsiteSchema>;
 
 // Pages
 export const pages = pgTable("pages", {
   id: serial("id").primaryKey(),
-  websiteId: integer("website_id").notNull().references(() => websites.id),
+  websiteId: integer("website_id").notNull(),
   url: varchar("url", { length: 255 }).notNull(),
   title: varchar("title", { length: 255 }).notNull(),
   content: text("content").notNull(),
-  hasSchema: boolean("has_schema").default(false),
+  hasSchema: boolean("has_schema").default(false).notNull(),
   schemaTypes: text("schema_types").array(),
   eeatScore: real("eeat_score"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const insertPageSchema = createInsertSchema(pages).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export type Page = typeof pages.$inferSelect;
+export const insertPageSchema = createInsertSchema(pages).omit({ id: true });
+export type InsertPage = z.infer<typeof insertPageSchema>;
 
 // Metrics
 export const metrics = pgTable("metrics", {
   id: serial("id").primaryKey(),
-  websiteId: integer("website_id").notNull().references(() => websites.id),
+  websiteId: integer("website_id").notNull(),
   date: date("date").notNull(),
   aiVisibilityScore: real("ai_visibility_score").notNull(),
   mentionsCount: integer("mentions_count").notNull(),
   semanticCoverage: real("semantic_coverage").notNull(),
   eeatScore: real("eeat_score").notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const insertMetricSchema = createInsertSchema(metrics).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export type Metric = typeof metrics.$inferSelect;
+export const insertMetricSchema = createInsertSchema(metrics).omit({ id: true });
+export type InsertMetric = z.infer<typeof insertMetricSchema>;
 
 // Recommendations
 export const recommendations = pgTable("recommendations", {
   id: serial("id").primaryKey(),
-  websiteId: integer("website_id").notNull().references(() => websites.id),
+  websiteId: integer("website_id").notNull(),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description").notNull(),
-  priority: varchar("priority", { length: 20 }).notNull(),
+  priority: varchar("priority", { length: 50 }).notNull(),
   type: varchar("type", { length: 50 }).notNull(),
-  status: varchar("status", { length: 20 }).notNull().default("pending"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  status: varchar("status", { length: 50 }).default("pending").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
-
-export const insertRecommendationSchema = createInsertSchema(recommendations).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-// AI Simulations
-export const simulations = pgTable("simulations", {
-  id: serial("id").primaryKey(),
-  websiteId: integer("website_id").notNull().references(() => websites.id),
-  query: text("query").notNull(),
-  platform: varchar("platform", { length: 50 }).notNull(),
-  result: text("result").notNull(),
-  included: boolean("included").notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const insertSimulationSchema = createInsertSchema(simulations).omit({
-  id: true,
-  createdAt: true,
-});
-
-// Users for authentication (keeping from the original schema)
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-  organizationId: integer("organization_id").references(() => organizations.id),
-});
-
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-  organizationId: true,
-});
-
-// Type exports
-export type Organization = typeof organizations.$inferSelect;
-export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
-
-export type Website = typeof websites.$inferSelect;
-export type InsertWebsite = z.infer<typeof insertWebsiteSchema>;
-
-export type Page = typeof pages.$inferSelect;
-export type InsertPage = z.infer<typeof insertPageSchema>;
-
-export type Metric = typeof metrics.$inferSelect;
-export type InsertMetric = z.infer<typeof insertMetricSchema>;
 
 export type Recommendation = typeof recommendations.$inferSelect;
+export const insertRecommendationSchema = createInsertSchema(recommendations).omit({ id: true });
 export type InsertRecommendation = z.infer<typeof insertRecommendationSchema>;
 
+// Simulations
+export const simulations = pgTable("simulations", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  query: text("query").notNull(),
+  platform: varchar("platform", { length: 100 }).notNull(),
+  result: text("result").notNull(),
+  included: boolean("included").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export type Simulation = typeof simulations.$inferSelect;
+export const insertSimulationSchema = createInsertSchema(simulations).omit({ id: true });
 export type InsertSimulation = z.infer<typeof insertSimulationSchema>;
 
-export type User = typeof users.$inferSelect;
-export type InsertUser = z.infer<typeof insertUserSchema>;
+// Prompt Templates
+export const promptTemplates = pgTable("prompt_templates", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organization_id").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  content: text("content").notNull(),
+  tags: text("tags").array(),
+  version: integer("version").default(1).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PromptTemplate = typeof promptTemplates.$inferSelect;
+export const insertPromptTemplateSchema = createInsertSchema(promptTemplates).omit({ id: true });
+export type InsertPromptTemplate = z.infer<typeof insertPromptTemplateSchema>;
+
+// Prompt Executions
+export const promptExecutions = pgTable("prompt_executions", {
+  id: serial("id").primaryKey(),
+  promptTemplateId: integer("prompt_template_id").notNull(),
+  userId: integer("user_id").notNull(),
+  input: jsonb("input").notNull(),
+  output: jsonb("output"),
+  model: varchar("model", { length: 100 }).notNull(),
+  tokenCount: integer("token_count"),
+  executionTimeMs: integer("execution_time_ms"),
+  cost: numeric("cost", { precision: 10, scale: 6 }),
+  success: boolean("success").default(true).notNull(),
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type PromptExecution = typeof promptExecutions.$inferSelect;
+export const insertPromptExecutionSchema = createInsertSchema(promptExecutions).omit({ id: true });
+export type InsertPromptExecution = z.infer<typeof insertPromptExecutionSchema>;
+
+// Prompt Feedback
+export const promptFeedback = pgTable("prompt_feedback", {
+  id: serial("id").primaryKey(),
+  promptExecutionId: integer("prompt_execution_id").notNull(),
+  userId: integer("user_id").notNull(),
+  rating: integer("rating"), // 1-5 star rating
+  comment: text("comment"),
+  tags: text("tags").array(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type PromptFeedback = typeof promptFeedback.$inferSelect;
+export const insertPromptFeedbackSchema = createInsertSchema(promptFeedback).omit({ id: true });
+export type InsertPromptFeedback = z.infer<typeof insertPromptFeedbackSchema>;
+
+// Prompt Experiments (A/B Testing)
+export const promptExperiments = pgTable("prompt_experiments", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organization_id").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  status: varchar("status", { length: 50 }).default("active").notNull(), // active, paused, completed
+  startDate: timestamp("start_date").defaultNow().notNull(),
+  endDate: timestamp("end_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type PromptExperiment = typeof promptExperiments.$inferSelect;
+export const insertPromptExperimentSchema = createInsertSchema(promptExperiments).omit({ id: true });
+export type InsertPromptExperiment = z.infer<typeof insertPromptExperimentSchema>;
+
+// Experiment Variants
+export const experimentVariants = pgTable("experiment_variants", {
+  id: serial("id").primaryKey(),
+  experimentId: integer("experiment_id").notNull(),
+  promptTemplateId: integer("prompt_template_id").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  trafficPercentage: integer("traffic_percentage").default(50).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ExperimentVariant = typeof experimentVariants.$inferSelect;
+export const insertExperimentVariantSchema = createInsertSchema(experimentVariants).omit({ id: true });
+export type InsertExperimentVariant = z.infer<typeof insertExperimentVariantSchema>;
