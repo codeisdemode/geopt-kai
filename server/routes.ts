@@ -265,7 +265,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             response_format: { type: "json_object" }
           });
           
-          eeatAnalysis = JSON.parse(eeatCompletion.choices[0].message.content);
+          const eeatContent = eeatCompletion.choices[0].message.content || "{}";
+          eeatAnalysis = JSON.parse(eeatContent);
           eeatScore = eeatAnalysis.overallScore;
         } else {
           // Analyze schema with OpenAI
@@ -289,7 +290,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             response_format: { type: "json_object" }
           });
           
-          schemaAnalysis = JSON.parse(schemaCompletion.choices[0].message.content);
+          const schemaContent = schemaCompletion.choices[0].message.content || "{}";
+          schemaAnalysis = JSON.parse(schemaContent);
           schemaCompleteness = schemaAnalysis.completeness;
         }
       } catch (error) {
@@ -394,7 +396,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           response_format: { type: "json_object" }
         });
         
-        const aiResponse = JSON.parse(completion.choices[0].message.content);
+        const simulationContent = completion.choices[0].message.content || "{}";
+        const aiResponse = JSON.parse(simulationContent);
         simulationResult = aiResponse.result;
         included = aiResponse.included;
       } catch (error) {
