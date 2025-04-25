@@ -4,7 +4,7 @@ import {
   RiBarChartBoxLine, RiDashboardLine, RiGlobalLine, 
   RiRobotLine, RiFileList3Line, RiCodeBoxLine, 
   RiAwardLine, RiSpyLine, RiUserSettingsLine, 
-  RiSettings3Line, RiLightbulbLine
+  RiSettings3Line, RiLightbulbLine, RiMessage2Line
 } from "react-icons/ri";
 
 interface SidebarProps {

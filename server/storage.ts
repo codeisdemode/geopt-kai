@@ -423,7 +423,13 @@ export class MemStorage implements IStorage {
     const newExecution: PromptExecution = {
       ...execution,
       id,
-      createdAt: now
+      createdAt: now,
+      output: execution.output ?? null,
+      tokenCount: execution.tokenCount ?? null,
+      executionTimeMs: execution.executionTimeMs ?? null,
+      cost: execution.cost ?? null,
+      success: execution.success ?? true,
+      errorMessage: execution.errorMessage ?? null
     };
     this.promptExecutions.set(id, newExecution);
     return newExecution;
@@ -446,7 +452,10 @@ export class MemStorage implements IStorage {
     const newFeedback: PromptFeedback = {
       ...feedback,
       id,
-      createdAt: now
+      createdAt: now,
+      tags: feedback.tags ?? null,
+      rating: feedback.rating ?? null,
+      comment: feedback.comment ?? null
     };
     this.promptFeedback.set(id, newFeedback);
     return newFeedback;
@@ -470,7 +479,11 @@ export class MemStorage implements IStorage {
       ...experiment,
       id,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
+      status: experiment.status ?? "active",
+      description: experiment.description ?? null,
+      startDate: experiment.startDate ?? now,
+      endDate: experiment.endDate ?? null
     };
     this.promptExperiments.set(id, newExperiment);
     return newExperiment;
@@ -505,7 +518,8 @@ export class MemStorage implements IStorage {
     const newVariant: ExperimentVariant = {
       ...variant,
       id,
-      createdAt: now
+      createdAt: now,
+      trafficPercentage: variant.trafficPercentage ?? 50
     };
     this.experimentVariants.set(id, newVariant);
     return newVariant;

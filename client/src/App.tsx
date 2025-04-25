@@ -10,6 +10,7 @@ import Simulator from "@/pages/simulator";
 import SchemaAnalysis from "@/pages/schema-analysis";
 import EeatAnalysis from "@/pages/eeat-analysis";
 import RecommendationsPage from "@/pages/recommendations";
+import PromptMonitoring from "@/pages/prompt-monitoring";
 import WebsiteDetailPage from "@/components/website-detail/website-detail-page";
 
 function Router() {
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/schema-analysis" component={SchemaAnalysis} />
       <Route path="/eeat-analysis" component={EeatAnalysis} />
       <Route path="/recommendations" component={RecommendationsPage} />
+      <Route path="/prompt-monitoring" component={PromptMonitoring} />
       
       {/* Fallback to 404 */}
       <Route component={NotFound} />
