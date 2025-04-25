@@ -19,9 +19,9 @@ export function Sidebar({ className }: SidebarProps) {
     
     return (
       <Link href={href}>
-        <a
+        <div
           className={cn(
-            "flex items-center px-3 py-2 rounded-md mb-1",
+            "flex items-center px-3 py-2 rounded-md mb-1 cursor-pointer",
             isActive
               ? "text-primary-500 bg-primary-50 font-medium"
               : "text-gray-700 hover:bg-gray-50"
@@ -29,7 +29,7 @@ export function Sidebar({ className }: SidebarProps) {
         >
           <Icon className="mr-3 text-lg" />
           <span>{children}</span>
-        </a>
+        </div>
       </Link>
     );
   };

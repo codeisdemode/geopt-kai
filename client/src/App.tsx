@@ -11,6 +11,8 @@ import SchemaAnalysis from "@/pages/schema-analysis";
 import EeatAnalysis from "@/pages/eeat-analysis";
 import RecommendationsPage from "@/pages/recommendations";
 import PromptMonitoring from "@/pages/prompt-monitoring";
+import CompetitiveAnalysis from "@/pages/competitive-analysis";
+import Reports from "@/pages/reports";
 import WebsiteDetailPage from "@/components/website-detail/website-detail-page";
 
 function Router() {
@@ -25,6 +27,8 @@ function Router() {
       <Route path="/eeat-analysis" component={EeatAnalysis} />
       <Route path="/recommendations" component={RecommendationsPage} />
       <Route path="/prompt-monitoring" component={PromptMonitoring} />
+      <Route path="/competitive-analysis" component={CompetitiveAnalysis} />
+      <Route path="/reports" component={Reports} />
       
       {/* Fallback to 404 */}
       <Route component={NotFound} />
