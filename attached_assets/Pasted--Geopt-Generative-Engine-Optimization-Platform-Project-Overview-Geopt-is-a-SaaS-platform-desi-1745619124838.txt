@@ -1,0 +1,372 @@
+# Geopt: Generative Engine Optimization Platform
+
+## Project Overview
+
+Geopt is a SaaS platform designed to optimize websites for AI-driven search engines and assistants (like Bing Chat, Google's Search Generative Experience, and Perplexity). Unlike traditional SEO tools, Geopt focuses on making content structured, authoritative, and AI-friendly to ensure maximum visibility in AI-generated responses.
+
+## Current State
+
+The platform currently exists as a high-fidelity interactive prototype with:
+
+- Well-designed UI components built with Next.js and Tailwind
+- Mock data demonstrating key metrics and analytics
+- Basic authentication and database integration via PostgreSQL
+- Docker containerization for development and deployment
+
+## Development Blueprint
+
+### Phase 1: Core Infrastructure (Weeks 1-4)
+
+#### Database Schema (Intended Structure)
+```sql
+CREATE TABLE organizations (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE websites (
+  id SERIAL PRIMARY KEY,
+  url VARCHAR(255) NOT NULL,
+  organization_id INTEGER NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (organization_id) REFERENCES organizations(id)
+);
+
+CREATE TABLE pages (
+  id SERIAL PRIMARY KEY,
+  website_id INTEGER NOT NULL,
+  url VARCHAR(255) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  content TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (website_id) REFERENCES websites(id)
+);
+
+CREATE TABLE metrics (
+  id SERIAL PRIMARY KEY,
+  website_id INTEGER NOT NULL,
+  date DATE NOT NULL,
+  ai_visibility_score FLOAT NOT NULL,
+  mentions_count INTEGER NOT NULL,
+  semantic_coverage FLOAT NOT NULL,
+  eeat_score FLOAT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (website_id) REFERENCES websites(id)
+);
+```
+
+#### API Endpoints
+```
+/api/
+├── auth/
+│   ├── POST /login
+│   ├── POST /register
+│   └── POST /logout
+├── websites/
+│   ├── GET / (list)
+│   ├── GET /:id (details)
+│   ├── POST / (create)
+│   └── GET /:id/metrics
+├── analysis/
+│   ├── POST /crawl
+│   ├── GET /:websiteId/schema
+│   ├── GET /:websiteId/eeat
+│   └── POST /simulate
+└── recommendations/
+    └── GET /:websiteId
+```
+
+### Phase 2: Core Features Implementation (Weeks 5-8)
+
+#### 1. Website Crawler & Content Extractor
+- Implement basic web crawler
+- Extract HTML content and metadata
+- Parse schema markup
+- Store in PostgreSQL database
+
+#### 2. Schema Analysis Engine
+- Schema validation
+- Schema completeness scoring
+- Recommendations generation
+- Schema enhancement suggestions
+
+#### 3. AI Visibility Simulator
+- Integration with GPT-4 API
+- Query simulation
+- Content usage analysis
+- Competitor comparison
+
+#### 4. E-E-A-T Analysis System
+- Author detection
+- Citation analysis
+- Authority scoring
+- Trust signals evaluation
+
+### Phase 3: Advanced Features (Weeks 9-12)
+
+#### 1. Real-time Monitoring
+- AI mention tracking
+- Visibility score updates
+- Competitor monitoring
+- Alert system
+
+#### 2. Recommendation Engine
+- Personalized suggestions
+- Priority scoring
+- Implementation guides
+- ROI projections
+
+#### 3. Reporting System
+- Custom report builder
+- PDF export
+- Scheduled reports
+- Executive summaries
+
+## Technical Stack
+
+### Frontend
+- Next.js 14+
+- React 19
+- Tailwind CSS
+- Radix UI Components
+- TypeScript
+- Recharts for visualizations
+
+### Backend
+- Node.js
+- PostgreSQL (accessed via `pg` library)
+- OpenAI API
+- Cheerio for web scraping
+- Bull for job queues
+
+### Infrastructure
+- Docker
+- GitHub Actions
+- Vercel/Netlify deployment
+- PostgreSQL hosting
+
+## Implementation Strategy
+
+### 1. Replace Mock Data Incrementally
+
+Convert each component from mock to real data:
+
+1. Create API endpoint
+2. Implement data fetching
+3. Add loading states
+4. Keep mock data as fallback
+5. Test & validate
+6. Remove mock data
+
+### 2. Feature Implementation Order
+
+1. Basic website management & crawling
+2. Schema analysis & validation
+3. AI simulation capabilities
+4. E-E-A-T scoring system
+5. Real-time monitoring
+6. Advanced analytics
+
+### 3. Testing Strategy
+
+- Unit tests for core algorithms
+- Integration tests for API endpoints
+- E2E tests for critical user flows
+- Performance testing for crawler
+- Load testing for API endpoints
+
+## Monitoring & Analytics
+
+### Key Metrics to Track
+
+1. Platform Performance
+   - API response times
+   - Crawler performance
+   - Database query times
+   - Error rates
+
+2. User Engagement
+   - Active users
+   - Features used
+   - Time spent analyzing
+   - Export frequency
+
+3. Business Metrics
+   - Customer acquisition
+   - Retention rates
+   - Feature adoption
+   - Revenue per user
+
+## Deployment Strategy
+
+### Development Environment
+- Local Docker setup
+- PostgreSQL container
+- Next.js hot reloading
+- Mock API responses
+
+### Staging Environment
+- Vercel/Netlify preview
+- Staging database
+- Limited API calls
+- Full monitoring
+
+### Production Environment
+- Auto-scaling setup
+- Database replication
+- CDN integration
+- Full monitoring
+
+## Future Enhancements
+
+### Phase 4: Advanced Features (Future)
+
+1. AI Training Data Optimization
+   - Custom model fine-tuning
+   - Content embedding analysis
+   - Semantic vector search
+
+2. Multi-Platform Integration
+   - ChatGPT plugin
+   - Bing Chat integration
+   - Google SGE compatibility
+
+3. Advanced Analytics
+   - Predictive modeling
+   - Competitor intelligence
+   - Market trend analysis
+
+4. Enterprise Features
+   - Team collaboration
+   - Custom integrations
+   - API access
+   - White-label options
+
+## Success Metrics
+
+### Platform Success
+- Number of websites analyzed
+- AI visibility improvements
+- Schema coverage increase
+- E-E-A-T score improvements
+
+### Business Success
+- Monthly Recurring Revenue (MRR)
+- Customer Lifetime Value (CLV)
+- Net Revenue Retention (NRR)
+- Customer Satisfaction Score (CSAT)
+
+## Risk Mitigation
+
+### Technical Risks
+- API rate limits
+- Crawler blocking
+- Database scaling
+- API costs
+
+### Business Risks
+- Market competition
+- API dependency
+- Pricing strategy
+- Feature adoption
+
+## Maintenance Plan
+
+### Regular Tasks
+- Database optimization
+- API monitoring
+- Security updates
+- Performance tuning
+
+### Scheduled Reviews
+- Code quality
+- Security audits
+- Performance analysis
+- User feedback
+
+## Documentation
+
+### Technical Documentation
+- API documentation
+- Schema definitions
+- Algorithm explanations
+- Integration guides
+
+### User Documentation
+- User guides
+- Feature tutorials
+- Best practices
+- FAQs
+
+## Support Strategy
+
+### User Support
+- Email support
+- Knowledge base
+- Video tutorials
+- Community forum
+
+### Developer Support
+- API documentation
+- SDK examples
+- Integration guides
+- Developer forum
+
+## Timeline
+
+### Q2 2025
+- Core infrastructure
+- Basic features
+- Initial release
+
+### Q3 2025
+- Advanced features
+- API stability
+- Scale testing
+
+### Q4 2025
+- Enterprise features
+- Full automation
+- Market expansion
+
+## Budget Considerations
+
+### Development Costs
+- Developer salaries
+- API usage fees
+- Infrastructure costs
+- Testing resources
+
+### Operational Costs
+- Server hosting
+- Database hosting
+- API subscriptions
+- Support staff
+
+## Success Criteria
+
+### MVP Success
+- Functional crawler
+- Basic analysis
+- Real-time simulation
+- Basic reporting
+
+### V1.0 Success
+- Full feature set
+- Stable API
+- Enterprise ready
+- Positive user feedback
+
+## Next Steps
+
+1. Set up development environment
+2. Initialize database schema
+3. Create basic API endpoints
+4. Begin mock data replacement
+5. Implement core features
+6. Launch beta testing
