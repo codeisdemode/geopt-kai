@@ -15,7 +15,7 @@ export function Header({ className }: HeaderProps) {
       <div className="flex items-center md:hidden gap-3">
         <MobileSidebar />
         <Link href="/">
-          <a className="font-semibold text-xl text-gray-900">Geopt</a>
+          <div className="font-semibold text-xl text-gray-900 cursor-pointer">Geopt</div>
         </Link>
       </div>
       
