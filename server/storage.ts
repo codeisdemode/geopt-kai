@@ -5,7 +5,12 @@ import {
   pages, type Page, type InsertPage,
   metrics, type Metric, type InsertMetric,
   recommendations, type Recommendation, type InsertRecommendation,
-  simulations, type Simulation, type InsertSimulation
+  simulations, type Simulation, type InsertSimulation,
+  promptTemplates, type PromptTemplate, type InsertPromptTemplate,
+  promptExecutions, type PromptExecution, type InsertPromptExecution,
+  promptFeedback, type PromptFeedback, type InsertPromptFeedback,
+  promptExperiments, type PromptExperiment, type InsertPromptExperiment,
+  experimentVariants, type ExperimentVariant, type InsertExperimentVariant
 } from "@shared/schema";
 
 // Storage interface
@@ -46,6 +51,39 @@ export interface IStorage {
   getSimulation(id: number): Promise<Simulation | undefined>;
   listSimulations(websiteId: number): Promise<Simulation[]>;
   createSimulation(simulation: InsertSimulation): Promise<Simulation>;
+  
+  // Prompt Template methods
+  getPromptTemplate(id: number): Promise<PromptTemplate | undefined>;
+  getPromptTemplateByName(organizationId: number, name: string): Promise<PromptTemplate | undefined>;
+  listPromptTemplates(organizationId: number): Promise<PromptTemplate[]>;
+  createPromptTemplate(template: InsertPromptTemplate): Promise<PromptTemplate>;
+  updatePromptTemplate(id: number, template: Partial<PromptTemplate>): Promise<PromptTemplate | undefined>;
+  
+  // Prompt Execution methods
+  getPromptExecution(id: number): Promise<PromptExecution | undefined>;
+  listPromptExecutions(params: { 
+    promptTemplateId?: number;
+    userId?: number; 
+    limit?: number;
+    offset?: number;
+  }): Promise<PromptExecution[]>;
+  createPromptExecution(execution: InsertPromptExecution): Promise<PromptExecution>;
+  
+  // Prompt Feedback methods
+  getPromptFeedback(id: number): Promise<PromptFeedback | undefined>;
+  listPromptFeedback(promptExecutionId: number): Promise<PromptFeedback[]>;
+  createPromptFeedback(feedback: InsertPromptFeedback): Promise<PromptFeedback>;
+  
+  // Prompt Experiment methods
+  getPromptExperiment(id: number): Promise<PromptExperiment | undefined>;
+  listPromptExperiments(organizationId: number): Promise<PromptExperiment[]>;
+  createPromptExperiment(experiment: InsertPromptExperiment): Promise<PromptExperiment>;
+  updatePromptExperimentStatus(id: number, status: string): Promise<PromptExperiment | undefined>;
+  
+  // Experiment Variant methods
+  getExperimentVariant(id: number): Promise<ExperimentVariant | undefined>;
+  listExperimentVariants(experimentId: number): Promise<ExperimentVariant[]>;
+  createExperimentVariant(variant: InsertExperimentVariant): Promise<ExperimentVariant>;
 }
 
 // In-memory implementation
@@ -57,6 +95,11 @@ export class MemStorage implements IStorage {
   private metrics: Map<number, Metric>;
   private recommendations: Map<number, Recommendation>;
   private simulations: Map<number, Simulation>;
+  private promptTemplates: Map<number, PromptTemplate>;
+  private promptExecutions: Map<number, PromptExecution>;
+  private promptFeedback: Map<number, PromptFeedback>;
+  private promptExperiments: Map<number, PromptExperiment>;
+  private experimentVariants: Map<number, ExperimentVariant>;
 
   private userIdCounter: number;
   private orgIdCounter: number;
@@ -65,6 +108,11 @@ export class MemStorage implements IStorage {
   private metricIdCounter: number;
   private recIdCounter: number;
   private simIdCounter: number;
+  private promptTemplateIdCounter: number;
+  private promptExecutionIdCounter: number;
+  private promptFeedbackIdCounter: number;
+  private promptExperimentIdCounter: number;
+  private experimentVariantIdCounter: number;
 
   constructor() {
     this.users = new Map();
@@ -74,6 +122,11 @@ export class MemStorage implements IStorage {
     this.metrics = new Map();
     this.recommendations = new Map();
     this.simulations = new Map();
+    this.promptTemplates = new Map();
+    this.promptExecutions = new Map();
+    this.promptFeedback = new Map();
+    this.promptExperiments = new Map();
+    this.experimentVariants = new Map();
 
     this.userIdCounter = 1;
     this.orgIdCounter = 1;
@@ -82,6 +135,11 @@ export class MemStorage implements IStorage {
     this.metricIdCounter = 1;
     this.recIdCounter = 1;
     this.simIdCounter = 1;
+    this.promptTemplateIdCounter = 1;
+    this.promptExecutionIdCounter = 1;
+    this.promptFeedbackIdCounter = 1;
+    this.promptExperimentIdCounter = 1;
+    this.experimentVariantIdCounter = 1;
 
     // Add default organization
     this.createOrganization({ name: "Default Organization" });
@@ -277,6 +335,177 @@ export class MemStorage implements IStorage {
     this.simulations.set(id, newSim);
     return newSim;
   }
+
+  // Prompt Template methods
+  async getPromptTemplate(id: number): Promise<PromptTemplate | undefined> {
+    return this.promptTemplates.get(id);
+  }
+
+  async getPromptTemplateByName(organizationId: number, name: string): Promise<PromptTemplate | undefined> {
+    return Array.from(this.promptTemplates.values()).find(
+      template => template.organizationId === organizationId && template.name === name
+    );
+  }
+
+  async listPromptTemplates(organizationId: number): Promise<PromptTemplate[]> {
+    return Array.from(this.promptTemplates.values())
+      .filter(template => template.organizationId === organizationId)
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+  }
+
+  async createPromptTemplate(template: InsertPromptTemplate): Promise<PromptTemplate> {
+    const id = this.promptTemplateIdCounter++;
+    const now = new Date();
+    const newTemplate: PromptTemplate = {
+      ...template,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.promptTemplates.set(id, newTemplate);
+    return newTemplate;
+  }
+
+  async updatePromptTemplate(id: number, updates: Partial<PromptTemplate>): Promise<PromptTemplate | undefined> {
+    const template = this.promptTemplates.get(id);
+    if (!template) return undefined;
+    
+    const updatedTemplate: PromptTemplate = {
+      ...template,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.promptTemplates.set(id, updatedTemplate);
+    return updatedTemplate;
+  }
+
+  // Prompt Execution methods
+  async getPromptExecution(id: number): Promise<PromptExecution | undefined> {
+    return this.promptExecutions.get(id);
+  }
+
+  async listPromptExecutions(params: { 
+    promptTemplateId?: number;
+    userId?: number; 
+    limit?: number;
+    offset?: number;
+  }): Promise<PromptExecution[]> {
+    let executions = Array.from(this.promptExecutions.values());
+    
+    if (params.promptTemplateId !== undefined) {
+      executions = executions.filter(exec => exec.promptTemplateId === params.promptTemplateId);
+    }
+    
+    if (params.userId !== undefined) {
+      executions = executions.filter(exec => exec.userId === params.userId);
+    }
+    
+    // Sort by most recent first
+    executions = executions.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    
+    // Apply pagination
+    if (params.offset !== undefined || params.limit !== undefined) {
+      const offset = params.offset || 0;
+      const limit = params.limit || executions.length;
+      executions = executions.slice(offset, offset + limit);
+    }
+    
+    return executions;
+  }
+
+  async createPromptExecution(execution: InsertPromptExecution): Promise<PromptExecution> {
+    const id = this.promptExecutionIdCounter++;
+    const now = new Date();
+    const newExecution: PromptExecution = {
+      ...execution,
+      id,
+      createdAt: now
+    };
+    this.promptExecutions.set(id, newExecution);
+    return newExecution;
+  }
+
+  // Prompt Feedback methods
+  async getPromptFeedback(id: number): Promise<PromptFeedback | undefined> {
+    return this.promptFeedback.get(id);
+  }
+
+  async listPromptFeedback(promptExecutionId: number): Promise<PromptFeedback[]> {
+    return Array.from(this.promptFeedback.values())
+      .filter(feedback => feedback.promptExecutionId === promptExecutionId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async createPromptFeedback(feedback: InsertPromptFeedback): Promise<PromptFeedback> {
+    const id = this.promptFeedbackIdCounter++;
+    const now = new Date();
+    const newFeedback: PromptFeedback = {
+      ...feedback,
+      id,
+      createdAt: now
+    };
+    this.promptFeedback.set(id, newFeedback);
+    return newFeedback;
+  }
+
+  // Prompt Experiment methods
+  async getPromptExperiment(id: number): Promise<PromptExperiment | undefined> {
+    return this.promptExperiments.get(id);
+  }
+
+  async listPromptExperiments(organizationId: number): Promise<PromptExperiment[]> {
+    return Array.from(this.promptExperiments.values())
+      .filter(experiment => experiment.organizationId === organizationId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async createPromptExperiment(experiment: InsertPromptExperiment): Promise<PromptExperiment> {
+    const id = this.promptExperimentIdCounter++;
+    const now = new Date();
+    const newExperiment: PromptExperiment = {
+      ...experiment,
+      id,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.promptExperiments.set(id, newExperiment);
+    return newExperiment;
+  }
+
+  async updatePromptExperimentStatus(id: number, status: string): Promise<PromptExperiment | undefined> {
+    const experiment = this.promptExperiments.get(id);
+    if (!experiment) return undefined;
+    
+    const updatedExperiment: PromptExperiment = {
+      ...experiment,
+      status,
+      updatedAt: new Date()
+    };
+    this.promptExperiments.set(id, updatedExperiment);
+    return updatedExperiment;
+  }
+
+  // Experiment Variant methods
+  async getExperimentVariant(id: number): Promise<ExperimentVariant | undefined> {
+    return this.experimentVariants.get(id);
+  }
+
+  async listExperimentVariants(experimentId: number): Promise<ExperimentVariant[]> {
+    return Array.from(this.experimentVariants.values())
+      .filter(variant => variant.experimentId === experimentId);
+  }
+
+  async createExperimentVariant(variant: InsertExperimentVariant): Promise<ExperimentVariant> {
+    const id = this.experimentVariantIdCounter++;
+    const now = new Date();
+    const newVariant: ExperimentVariant = {
+      ...variant,
+      id,
+      createdAt: now
+    };
+    this.experimentVariants.set(id, newVariant);
+    return newVariant;
+  }
 }
 
 // Create and export a singleton instance
@@ -392,6 +621,200 @@ export const storage = new MemStorage();
         for (const sim of simulations) {
           await storage.createSimulation(sim);
         }
+      }
+      
+      // Add sample prompt templates
+      const samplePromptTemplates = [
+        {
+          organizationId: defaultOrg.id,
+          name: "Schema Analysis",
+          description: "Evaluates website schema markup against schema.org standards",
+          content: `You are a schema markup expert. Analyze the webpage content and existing schema markup.
+Identify missing or incomplete schema types that would benefit this content.
+Evaluate the schema structure against schema.org standards.
+Return a JSON response with these fields:
+{
+  "hasSchema": boolean,
+  "schemaTypes": string[],
+  "completeness": number,
+  "recommendations": string[]
+}`,
+          tags: ["schema", "analysis", "webpage"],
+          version: 1,
+          isActive: true
+        },
+        {
+          organizationId: defaultOrg.id,
+          name: "E-E-A-T Assessment",
+          description: "Analyzes content for Experience, Expertise, Authoritativeness, and Trustworthiness signals",
+          content: `You are an expert in SEO and content quality, specializing in E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) principles.
+Analyze the following webpage content and evaluate its E-E-A-T signals.
+Consider author credentials, citations, factual accuracy, and overall quality.
+Provide a JSON response with these fields:
+{
+  "experience": number,
+  "expertise": number,
+  "authoritativeness": number,
+  "trustworthiness": number,
+  "overallScore": number,
+  "authorIdentified": boolean,
+  "citationsPresent": boolean,
+  "credentialsDisplayed": boolean,
+  "factualAccuracy": string,
+  "recommendations": string[]
+}`,
+          tags: ["eeat", "content", "assessment"],
+          version: 1,
+          isActive: true
+        },
+        {
+          organizationId: defaultOrg.id,
+          name: "AI Search Simulator",
+          description: "Simulates how AI search engines would process a query",
+          content: `You are simulating how AI search engines like Google SGE or Bing Chat would respond to a query.
+For the given query, evaluate if the website content would be included in an AI-generated response.
+Consider factors like content relevance, E-E-A-T signals, schema markup, and factual accuracy.
+Return a JSON response with these fields:
+{
+  "included": boolean,
+  "confidence": number,
+  "reasoning": string,
+  "suggestedResponse": string,
+  "improvements": string[]
+}`,
+          tags: ["simulation", "ai", "search"],
+          version: 1,
+          isActive: true
+        }
+      ];
+      
+      for (const templateData of samplePromptTemplates) {
+        const template = await storage.createPromptTemplate(templateData);
+        
+        // Add some sample prompt executions for each template
+        if (template.name === "Schema Analysis") {
+          const execution = await storage.createPromptExecution({
+            promptTemplateId: template.id,
+            userId: 1, // Placeholder since we don't have real users yet
+            input: {
+              url: "https://techgadgets.com/reviews/best-ergonomic-keyboards-2023",
+              content: "Sample content about ergonomic keyboards..."
+            },
+            output: {
+              hasSchema: true,
+              schemaTypes: ["Product", "Review"],
+              completeness: 0.72,
+              recommendations: [
+                "Add aggregate rating schema",
+                "Include price information in Product schema",
+                "Add author information to Review schema"
+              ]
+            },
+            model: "gpt-4o",
+            tokenCount: 843,
+            executionTimeMs: 2156,
+            cost: 0.0243,
+            success: true
+          });
+          
+          // Add feedback for this execution
+          await storage.createPromptFeedback({
+            promptExecutionId: execution.id,
+            userId: 1,
+            rating: 4,
+            comment: "Good analysis but missed some schema details",
+            tags: ["accurate", "helpful"]
+          });
+        }
+        
+        if (template.name === "E-E-A-T Assessment") {
+          await storage.createPromptExecution({
+            promptTemplateId: template.id,
+            userId: 1,
+            input: {
+              url: "https://healthyrecipes.org/nutrition/mediterranean-diet-benefits",
+              content: "Sample content about Mediterranean diet benefits..."
+            },
+            output: {
+              experience: 85,
+              expertise: 92,
+              authoritativeness: 78,
+              trustworthiness: 88,
+              overallScore: 86,
+              authorIdentified: true,
+              citationsPresent: true,
+              credentialsDisplayed: true,
+              factualAccuracy: "high",
+              recommendations: [
+                "Add more recent studies and citations",
+                "Include expert quotes from nutritionists",
+                "Expand the section on cardiovascular benefits"
+              ]
+            },
+            model: "gpt-4o",
+            tokenCount: 1247,
+            executionTimeMs: 3102,
+            cost: 0.0356,
+            success: true
+          });
+        }
+        
+        if (template.name === "AI Search Simulator") {
+          await storage.createPromptExecution({
+            promptTemplateId: template.id,
+            userId: 1,
+            input: {
+              query: "How to choose ergonomic keyboards for wrist pain?",
+              websiteUrl: "https://techgadgets.com/ergonomic-keyboards",
+              competitorUrls: ["https://othersite.com/ergonomic-solutions"]
+            },
+            output: {
+              included: true,
+              confidence: 0.82,
+              reasoning: "The content provides comprehensive information on ergonomic keyboards with specific recommendations for wrist pain, backed by research and user testimonials.",
+              suggestedResponse: "When choosing an ergonomic keyboard for wrist pain, look for split designs that allow a natural wrist position...",
+              improvements: [
+                "Add more medical citations on repetitive strain injuries",
+                "Include expert quotes from ergonomics specialists",
+                "Provide clearer product comparisons with pros/cons"
+              ]
+            },
+            model: "gpt-4o",
+            tokenCount: 1532,
+            executionTimeMs: 2856,
+            cost: 0.0421,
+            success: true
+          });
+        }
+      }
+      
+      // Add a sample A/B test experiment
+      const experiment = await storage.createPromptExperiment({
+        organizationId: defaultOrg.id,
+        name: "Product Description Optimization",
+        description: "Testing different prompt structures for product descriptions",
+        status: "active",
+        startDate: new Date(),
+        endDate: new Date(new Date().setDate(new Date().getDate() + 30))
+      });
+      
+      // Find template IDs
+      const templates = await storage.listPromptTemplates(defaultOrg.id);
+      if (templates.length >= 2) {
+        // Add experiment variants
+        await storage.createExperimentVariant({
+          experimentId: experiment.id,
+          promptTemplateId: templates[0].id,
+          name: "Control",
+          trafficPercentage: 50
+        });
+        
+        await storage.createExperimentVariant({
+          experimentId: experiment.id,
+          promptTemplateId: templates[1].id,
+          name: "Test Variant",
+          trafficPercentage: 50
+        });
       }
     }
   } catch (error) {
