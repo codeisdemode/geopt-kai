@@ -4,7 +4,7 @@ import {
   RiBarChartBoxLine, RiDashboardLine, RiGlobalLine, 
   RiRobotLine, RiFileList3Line, RiCodeBoxLine, 
   RiAwardLine, RiSpyLine, RiUserSettingsLine, 
-  RiSettings3Line 
+  RiSettings3Line, RiLightbulbLine
 } from "react-icons/ri";
 
 interface SidebarProps {
@@ -47,6 +47,7 @@ export function Sidebar({ className }: SidebarProps) {
         <div className="text-xs uppercase text-gray-500 font-medium mb-2 pl-2">Main</div>
         <MenuItem href="/" icon={RiDashboardLine}>Dashboard</MenuItem>
         <MenuItem href="/websites" icon={RiGlobalLine}>Websites</MenuItem>
+        <MenuItem href="/recommendations" icon={RiLightbulbLine}>Recommendations</MenuItem>
         <MenuItem href="/simulator" icon={RiRobotLine}>AI Simulator</MenuItem>
         <MenuItem href="/reports" icon={RiFileList3Line}>Reports</MenuItem>
         

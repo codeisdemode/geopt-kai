@@ -25,19 +25,19 @@ export default function RecommendationsPage() {
   });
   
   // Get first website by default
-  const selectedWebsite = websites && websites.length > 0 ? websites[0] : null;
+  const selectedWebsite = websites && Array.isArray(websites) && websites.length > 0 ? websites[0] : null;
   
   // Get recommendations for the selected website
   const { data: recommendations, isLoading: isLoadingRecommendations } = useQuery({
     queryKey: [`/api/websites/${selectedWebsite?.id}/recommendations`],
-    queryFn: () => listRecommendations(selectedWebsite?.id),
+    queryFn: () => selectedWebsite?.id ? listRecommendations(selectedWebsite.id) : Promise.resolve([]),
     enabled: !!selectedWebsite?.id,
     retry: false,
   });
   
-  const pendingRecommendations = recommendations?.filter(rec => rec.status === "pending") || [];
-  const inProgressRecommendations = recommendations?.filter(rec => rec.status === "in_progress") || [];
-  const completedRecommendations = recommendations?.filter(rec => rec.status === "completed") || [];
+  const pendingRecommendations = recommendations?.filter((rec: Recommendation) => rec.status === "pending") || [];
+  const inProgressRecommendations = recommendations?.filter((rec: Recommendation) => rec.status === "in_progress") || [];
+  const completedRecommendations = recommendations?.filter((rec: Recommendation) => rec.status === "completed") || [];
   
   // Filter recommendations based on the selected tab
   const filteredRecommendations = selectedTab === "all" 
