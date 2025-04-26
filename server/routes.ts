@@ -14,6 +14,7 @@ import {
 } from "@shared/schema";
 import * as cheerio from "cheerio";
 import OpenAI from "openai";
+import { setupAuth } from "./auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
@@ -927,6 +928,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Set up authentication
+  setupAuth(app);
 
   // Mount API routes
   app.use("/api", apiRouter);
