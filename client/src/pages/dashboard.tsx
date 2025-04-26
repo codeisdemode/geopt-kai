@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sidebar } from "@/components/ui/sidebar";
 import { Header } from "@/components/layout/header";
@@ -12,9 +12,21 @@ import { AddWebsiteDialog } from "@/components/websites/add-website-dialog";
 import { RiEyeLine, RiCodeBoxLine, RiAwardLine, RiChat1Line, RiCalendarLine } from "react-icons/ri";
 import { Button } from "@/components/ui/button";
 import { ChartDataPoint, Website, Recommendation, Simulation } from "@/types";
+import { LoadingAnimation } from "@/components/ui/loading-animation";
 
 export default function Dashboard() {
   const [dateRange, setDateRange] = useState("30days");
+  const [showLoading, setShowLoading] = useState(true);
+  
+  // Show loading animation when dashboard first loads
+  useEffect(() => {
+    // Animation will auto-hide after its own timeout
+    const timer = setTimeout(() => {
+      setShowLoading(false);
+    }, 2500); // Backup timeout just in case
+    
+    return () => clearTimeout(timer);
+  }, []);
 
   // Fetch websites data
   const { data: websites = [], isLoading: websitesLoading } = useQuery({
@@ -103,11 +115,14 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen flex">
-      <Sidebar />
+    <>
+      {showLoading && <LoadingAnimation onComplete={() => setShowLoading(false)} />}
       
-      <div className="flex-1 flex flex-col">
-        <Header />
+      <div className="min-h-screen flex">
+        <Sidebar />
+        
+        <div className="flex-1 flex flex-col">
+          <Header />
         
         <main className="flex-1 overflow-auto p-4 md:p-6 bg-gray-50">
           {/* Header Section */}
@@ -196,5 +211,6 @@ export default function Dashboard() {
         </main>
       </div>
     </div>
+    </>
   );
 }
