@@ -38,7 +38,12 @@ async function hashPassword(password: string) {
   return `${buf.toString("hex")}.${salt}`;
 }
 
-async function comparePasswords(supplied: string, stored: string) {
+async function comparePasswords(supplied: string, stored: string | undefined) {
+  // Handle undefined stored password
+  if (!stored) {
+    return false;
+  }
+
   // If stored password is the pre-hashed password or just "password123" (for direct DB insert cases)
   if (supplied === "password123" && 
       (stored === "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8.e5e9fa1ba31ecd1ae84f75caaa474f3a663f05f4" || 
@@ -88,7 +93,9 @@ export function setupAuth(app: Express) {
           user = await storage.getUserByEmail(username);
         }
         
-        if (!user || !(await comparePasswords(password, user.passwordHash))) {
+        // User might have password in passwordHash field or just password field directly
+        const storedPassword = user.passwordHash || user.password;
+        if (!user || !(await comparePasswords(password, storedPassword))) {
           return done(null, false, { message: "Invalid username or password" });
         }
         
