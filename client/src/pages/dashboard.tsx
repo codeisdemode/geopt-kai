@@ -29,14 +29,14 @@ export default function Dashboard() {
   }, []);
 
   // Fetch websites data
-  const { data: websites = [], isLoading: websitesLoading } = useQuery({
+  const { data: websites = [], isLoading: websitesLoading } = useQuery<Website[]>({
     queryKey: ["/api/websites"],
   });
 
   // Calculate averages from all websites for the dashboard
   const getAverageMetrics = () => {
     const websitesWithMetrics = websites.filter(
-      (website: Website) => website.metrics
+      (website) => website.metrics !== undefined
     );
     
     if (websitesWithMetrics.length === 0) {
@@ -49,22 +49,22 @@ export default function Dashboard() {
     }
     
     const avgVisibility = websitesWithMetrics.reduce(
-      (sum: number, website: Website) => sum + website.metrics.aiVisibilityScore,
+      (sum: number, website) => sum + (website.metrics?.aiVisibilityScore || 0),
       0
     ) / websitesWithMetrics.length;
     
     const avgCoverage = websitesWithMetrics.reduce(
-      (sum: number, website: Website) => sum + website.metrics.semanticCoverage,
+      (sum: number, website) => sum + (website.metrics?.semanticCoverage || 0),
       0
     ) / websitesWithMetrics.length;
     
     const avgEeat = websitesWithMetrics.reduce(
-      (sum: number, website: Website) => sum + website.metrics.eeatScore,
+      (sum: number, website) => sum + (website.metrics?.eeatScore || 0),
       0
     ) / websitesWithMetrics.length;
     
     const avgMentions = websitesWithMetrics.reduce(
-      (sum: number, website: Website) => sum + website.metrics.mentionsCount,
+      (sum: number, website) => sum + (website.metrics?.mentionsCount || 0),
       0
     ) / websitesWithMetrics.length;
     
@@ -98,12 +98,12 @@ export default function Dashboard() {
 
   // Fetch recommendations
   const allRecommendations: Recommendation[] = websites.flatMap(
-    (website: Website) => website.recommendations || []
+    (website) => website.recommendations || []
   );
 
   // Fetch simulations
   const allSimulations: Simulation[] = websites.flatMap(
-    (website: Website) => website.simulations || []
+    (website) => website.simulations || []
   );
 
   // E-E-A-T chart data

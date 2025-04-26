@@ -15,6 +15,8 @@ export interface Website {
   // Joined data
   metrics?: Metric;
   pageCount?: number;
+  recommendations?: Recommendation[];
+  simulations?: Simulation[];
 }
 
 export interface Page {
