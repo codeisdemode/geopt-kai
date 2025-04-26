@@ -36,6 +36,9 @@ function Router() {
       <Route path="/profile">
         {() => <Redirect to="/account" />}
       </Route>
+      <Route path="/settings">
+        {() => <Redirect to="/account" />}
+      </Route>
       <ProtectedRoute path="/websites" component={Websites} />
       <Route path="/websites/:id">
         {(params) => <WebsiteDetailPage params={params} />}
