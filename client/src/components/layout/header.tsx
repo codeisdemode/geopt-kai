@@ -48,13 +48,13 @@ export function Header({ className }: HeaderProps) {
         </div>
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer">
-            <GeoptLogo className="w-40" />
+            <GeoptLogo className="w-52" />
           </div>
         </Link>
       </div>
       
-      <div className="md:flex items-center gap-4 flex-1 ml-6">
-        <div className="relative">
+      <div className="flex-1 flex justify-end pr-6 md:w-64 md:ml-6">
+        <div className="relative w-full max-w-md">
           <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <RiSearchLine className="text-gray-400" />
           </span>
