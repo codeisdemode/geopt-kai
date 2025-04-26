@@ -776,7 +776,11 @@ export class MemStorage implements IStorage {
 }
 
 // Create and export a singleton instance
-export const storage = new MemStorage();
+// Import the database storage implementation
+import { DatabaseStorage } from './database-storage';
+
+// Use DatabaseStorage for persistence instead of MemStorage
+export const storage = new DatabaseStorage();
 
 // Add some sample data for development
 (async () => {
