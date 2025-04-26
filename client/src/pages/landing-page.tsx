@@ -9,6 +9,7 @@ import {
   ArrowUpRight, ChevronRight, Sparkles, Zap, BarChart2, Bot, Webhook,
   Rocket, Star, Code, FileCheck, Glasses, Check, MessageSquare
 } from "lucide-react";
+import { GeoptLogo } from "@/components/ui/geopt-logo";
 
 export default function LandingPage() {
   const [_, setLocation] = useLocation();
@@ -112,6 +113,9 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 relative z-10">
           <div className="flex flex-col md:flex-row items-center">
             <div className="w-full md:w-1/2 md:pr-12 mb-12 md:mb-0">
+              <div className="flex items-center mb-6">
+                <GeoptLogo className="w-64 mb-4" />
+              </div>
               <div className="inline-block px-3 py-1 bg-purple-400/20 backdrop-blur-sm rounded-full text-purple-100 text-sm font-medium mb-6 border border-purple-400/30">
                 <span className="flex items-center">
                   <Sparkles className="w-4 h-4 mr-1.5" />

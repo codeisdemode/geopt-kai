@@ -123,91 +123,91 @@ export default function Dashboard() {
         
         <div className="flex-1 flex flex-col">
           <Header />
-        
-        <main className="flex-1 overflow-auto p-4 md:p-6 bg-gray-50">
-          {/* Header Section */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
-            <div>
-              <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
-              <p className="text-gray-600 mt-1">Overview of your website's AI optimization metrics</p>
-            </div>
-            
-            <div className="flex flex-wrap gap-3">
-              <Button variant="outline" className="flex items-center">
-                <RiCalendarLine className="mr-2" />
-                Last 30 days
-                <i className="ri-arrow-down-s-line ml-2"></i>
-              </Button>
+          
+          <main className="flex-1 overflow-auto p-4 md:p-6 bg-gray-50">
+            {/* Header Section */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+              <div>
+                <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
+                <p className="text-gray-600 mt-1">Overview of your website's AI optimization metrics</p>
+              </div>
               
-              <AddWebsiteDialog />
-            </div>
-          </div>
-          
-          {/* Metric Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <MetricCard
-              title="AI Visibility Score"
-              value={avgVisibility.toFixed(0)}
-              icon={<RiEyeLine className="text-primary-500" />}
-              change={5.2}
-              description="100 is optimal"
-              progressColor="bg-primary-500"
-            />
-            
-            <MetricCard
-              title="Schema Coverage"
-              value={`${avgCoverage.toFixed(0)}%`}
-              icon={<RiCodeBoxLine className="text-secondary-500" />}
-              change={-2.1}
-              description={`Average across ${websites.length} sites`}
-              progressColor="bg-secondary-500"
-            />
-            
-            <MetricCard
-              title="E-E-A-T Score"
-              value={avgEeat.toFixed(0)}
-              icon={<RiAwardLine className="text-info-500" />}
-              change={3.8}
-              description="Above industry average"
-              progressColor="bg-info-500"
-            />
-            
-            <MetricCard
-              title="AI Mentions"
-              value={Math.round(avgMentions)}
-              icon={<RiChat1Line className="text-warning-500" />}
-              change={12.4}
-              description="Past 30 days"
-              progressColor="bg-warning-500"
-            />
-          </div>
-          
-          {/* Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-            <div className="bg-white border border-gray-200 rounded-lg p-5 col-span-2">
-              <VisibilityChart data={visibilityChartData} />
+              <div className="flex flex-wrap gap-3">
+                <Button variant="outline" className="flex items-center">
+                  <RiCalendarLine className="mr-2" />
+                  Last 30 days
+                  <i className="ri-arrow-down-s-line ml-2"></i>
+                </Button>
+                
+                <AddWebsiteDialog />
+              </div>
             </div>
             
-            <div className="bg-white border border-gray-200 rounded-lg p-5">
-              <EEATChart data={eeatChartData} />
-            </div>
-          </div>
-          
-          {/* Website Table */}
-          <div className="bg-white border border-gray-200 rounded-lg mb-6 overflow-hidden">
-            <WebsiteTable websites={websites as Website[]} />
-          </div>
-          
-          {/* Recommendations and Simulations */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-gray-200 rounded-lg p-5">
-              <Recommendations recommendations={allRecommendations} />
+            {/* Metric Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <MetricCard
+                title="AI Visibility Score"
+                value={avgVisibility.toFixed(0)}
+                icon={<RiEyeLine className="text-primary-500" />}
+                change={5.2}
+                description="100 is optimal"
+                progressColor="bg-primary-500"
+              />
+              
+              <MetricCard
+                title="Schema Coverage"
+                value={`${avgCoverage.toFixed(0)}%`}
+                icon={<RiCodeBoxLine className="text-secondary-500" />}
+                change={-2.1}
+                description={`Average across ${websites.length} sites`}
+                progressColor="bg-secondary-500"
+              />
+              
+              <MetricCard
+                title="E-E-A-T Score"
+                value={avgEeat.toFixed(0)}
+                icon={<RiAwardLine className="text-info-500" />}
+                change={3.8}
+                description="Above industry average"
+                progressColor="bg-info-500"
+              />
+              
+              <MetricCard
+                title="AI Mentions"
+                value={Math.round(avgMentions)}
+                icon={<RiChat1Line className="text-warning-500" />}
+                change={12.4}
+                description="Past 30 days"
+                progressColor="bg-warning-500"
+              />
             </div>
             
-            <div className="bg-white border border-gray-200 rounded-lg p-5">
-              <AISimulation simulations={allSimulations} />
+            {/* Charts */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+              <div className="bg-white border border-gray-200 rounded-lg p-5 col-span-2">
+                <VisibilityChart data={visibilityChartData} />
+              </div>
+              
+              <div className="bg-white border border-gray-200 rounded-lg p-5">
+                <EEATChart data={eeatChartData} />
+              </div>
             </div>
-          </div>
+            
+            {/* Website Table */}
+            <div className="bg-white border border-gray-200 rounded-lg mb-6 overflow-hidden">
+              <WebsiteTable websites={websites as Website[]} />
+            </div>
+            
+            {/* Recommendations and Simulations */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white border border-gray-200 rounded-lg p-5">
+                <Recommendations recommendations={allRecommendations} />
+              </div>
+              
+              <div className="bg-white border border-gray-200 rounded-lg p-5">
+                <AISimulation simulations={allSimulations} />
+              </div>
+            </div>
         </main>
       </div>
     </div>
