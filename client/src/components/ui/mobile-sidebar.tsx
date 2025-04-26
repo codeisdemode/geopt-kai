@@ -8,6 +8,7 @@ import {
   RiSettings3Line, RiMenuLine
 } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
+import { GeoptLogo } from "@/components/ui/geopt-logo";
 
 export function MobileSidebar() {
   const [open, setOpen] = useState(false);
@@ -47,11 +48,12 @@ export function MobileSidebar() {
       </SheetTrigger>
       <SheetContent side="left" className="p-0 w-64">
         <div className="flex flex-col h-full">
-          <div className="p-4 border-b border-gray-100 flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary-500 rounded flex items-center justify-center">
-              <RiBarChartBoxLine className="text-white" />
-            </div>
-            <span className="font-semibold text-xl text-gray-900">Geopt</span>
+          <div className="p-4 border-b border-gray-100">
+            <Link href="/">
+              <div className="flex items-center justify-center">
+                <GeoptLogo className="w-28" />
+              </div>
+            </Link>
           </div>
           
           <nav className="flex-1 p-4 space-y-1">
