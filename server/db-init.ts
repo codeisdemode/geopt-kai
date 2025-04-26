@@ -1,7 +1,5 @@
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import * as schema from "@shared/schema";
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import { eq } from 'drizzle-orm';
 import ws from "ws";
 
 neonConfig.webSocketConstructor = ws;
@@ -11,8 +9,6 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-// Initialize Drizzle
-export const db = drizzle({ client: pool, schema });
 export { pool };
 
 // Initialize database with fake data for development

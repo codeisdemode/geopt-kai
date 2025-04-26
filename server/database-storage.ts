@@ -1,4 +1,4 @@
-import { pool } from "./db-init";
+import { pool } from "./db";
 import {
   type User, type InsertUser,
   type Organization, type InsertOrganization,
@@ -720,17 +720,16 @@ export class DatabaseStorage implements IStorage {
   async createExperimentVariant(variant: InsertExperimentVariant): Promise<ExperimentVariant> {
     const result = await pool.query(
       `INSERT INTO experiment_variants (
-        experiment_id, name, prompt_content, variant_metadata, 
-        performance_metrics, created_at, updated_at
+        experiment_id, name, prompt_template_id, traffic_percentage, 
+        created_at
       ) 
-      VALUES ($1, $2, $3, $4, $5, NOW(), NOW()) 
+      VALUES ($1, $2, $3, $4, NOW()) 
       RETURNING *`,
       [
         variant.experimentId,
         variant.name,
-        variant.promptContent,
-        variant.variantMetadata || {},
-        variant.performanceMetrics || {}
+        variant.promptTemplateId,
+        variant.trafficPercentage || 0
       ]
     );
     return result.rows[0];
