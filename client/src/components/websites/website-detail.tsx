@@ -75,10 +75,12 @@ export function WebsiteDetail({
               <RiEyeLine className="text-primary-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric ? latestMetric.aiVisibilityScore.toFixed(0) : "-"}
+              {latestMetric && latestMetric.aiVisibilityScore !== undefined && latestMetric.aiVisibilityScore !== null 
+                ? latestMetric.aiVisibilityScore.toFixed(0) 
+                : "-"}
             </div>
             <div className="text-xs text-gray-500 mt-1">100 is optimal</div>
-            {latestMetric && (
+            {latestMetric && latestMetric.aiVisibilityScore !== undefined && latestMetric.aiVisibilityScore !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-primary-500 h-full rounded-full"
@@ -96,12 +98,14 @@ export function WebsiteDetail({
               <RiCodeBoxLine className="text-secondary-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric ? `${latestMetric.semanticCoverage.toFixed(0)}%` : "-"}
+              {latestMetric && latestMetric.semanticCoverage !== undefined && latestMetric.semanticCoverage !== null 
+                ? `${latestMetric.semanticCoverage.toFixed(0)}%` 
+                : "-"}
             </div>
             <div className="text-xs text-gray-500 mt-1">
               {website.pageCount || 0} pages indexed
             </div>
-            {latestMetric && (
+            {latestMetric && latestMetric.semanticCoverage !== undefined && latestMetric.semanticCoverage !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-secondary-500 h-full rounded-full"
@@ -119,10 +123,12 @@ export function WebsiteDetail({
               <RiAwardLine className="text-info-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric ? latestMetric.eeatScore.toFixed(0) : "-"}
+              {latestMetric && latestMetric.eeatScore !== undefined && latestMetric.eeatScore !== null 
+                ? latestMetric.eeatScore.toFixed(0) 
+                : "-"}
             </div>
             <div className="text-xs text-gray-500 mt-1">Above industry average</div>
-            {latestMetric && (
+            {latestMetric && latestMetric.eeatScore !== undefined && latestMetric.eeatScore !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-info-500 h-full rounded-full"
@@ -140,14 +146,16 @@ export function WebsiteDetail({
               <RiChat1Line className="text-warning-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric ? latestMetric.mentionsCount : "-"}
+              {latestMetric && latestMetric.mentionsCount !== undefined && latestMetric.mentionsCount !== null 
+                ? latestMetric.mentionsCount 
+                : "-"}
             </div>
             <div className="text-xs text-gray-500 mt-1">Past 30 days</div>
-            {latestMetric && (
+            {latestMetric && latestMetric.mentionsCount !== undefined && latestMetric.mentionsCount !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-warning-500 h-full rounded-full"
-                  style={{ width: `${(latestMetric.mentionsCount / 100) * 100}%` }}
+                  style={{ width: `${Math.min((latestMetric.mentionsCount / 100) * 100, 100)}%` }}
                 ></div>
               </div>
             )}
