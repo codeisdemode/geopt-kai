@@ -14,12 +14,47 @@ import {
   real
 } from "drizzle-orm/pg-core";
 
+// Subscription Plans
+export const subscriptionPlans = pgTable("subscription_plans", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  price: numeric("price").notNull(),
+  interval: varchar("interval", { length: 50 }).notNull(), // 'month', 'year'
+  features: text("features").array(),
+  monitors: integer("monitors").notNull(),
+  trackedPrompts: integer("tracked_prompts").notNull(),
+  responses: integer("responses").notNull(),
+  refreshFrequency: varchar("refresh_frequency", { length: 50 }).notNull(),
+  aiModels: integer("ai_models").notNull(),
+  aiOverviews: boolean("ai_overviews").default(false),
+  overviewResponses: integer("overview_responses").default(0),
+  seats: integer("seats").notNull(),
+  stripePriceId: varchar("stripe_price_id", { length: 255 }),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).omit({ id: true });
+export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
+
 // Users
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   email: varchar("email", { length: 255 }).notNull().unique(),
   passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  role: varchar("role", { length: 50 }).default("user").notNull(), // 'admin', 'user'
+  avatar: varchar("avatar", { length: 255 }),
+  subscriptionPlanId: integer("subscription_plan_id"),
+  subscriptionStatus: varchar("subscription_status", { length: 50 }).default("inactive"), // 'active', 'inactive', 'past_due', 'canceled'
+  stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
+  stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }),
+  trialEndsAt: timestamp("trial_ends_at"),
+  usageData: jsonb("usage_data"),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

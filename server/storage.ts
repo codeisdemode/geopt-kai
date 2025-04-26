@@ -10,7 +10,8 @@ import {
   promptExecutions, type PromptExecution, type InsertPromptExecution,
   promptFeedback, type PromptFeedback, type InsertPromptFeedback,
   promptExperiments, type PromptExperiment, type InsertPromptExperiment,
-  experimentVariants, type ExperimentVariant, type InsertExperimentVariant
+  experimentVariants, type ExperimentVariant, type InsertExperimentVariant,
+  subscriptionPlans, type SubscriptionPlan, type InsertSubscriptionPlan
 } from "@shared/schema";
 
 // Storage interface
@@ -18,7 +19,17 @@ export interface IStorage {
   // User methods
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, user: Partial<User>): Promise<User | undefined>;
+  updateUserSubscription(userId: number, subscriptionPlanId: number, status: string): Promise<User | undefined>;
+  updateStripeCustomerId(userId: number, stripeCustomerId: string): Promise<User | undefined>;
+  updateStripeInfo(userId: number, stripeData: { stripeCustomerId: string, stripeSubscriptionId: string }): Promise<User | undefined>;
+  
+  // Subscription Plan methods
+  getSubscriptionPlan(id: number): Promise<SubscriptionPlan | undefined>; 
+  listSubscriptionPlans(): Promise<SubscriptionPlan[]>;
+  createSubscriptionPlan(plan: InsertSubscriptionPlan): Promise<SubscriptionPlan>;
 
   // Organization methods
   getOrganization(id: number): Promise<Organization | undefined>;
@@ -100,6 +111,7 @@ export class MemStorage implements IStorage {
   private promptFeedback: Map<number, PromptFeedback>;
   private promptExperiments: Map<number, PromptExperiment>;
   private experimentVariants: Map<number, ExperimentVariant>;
+  private subscriptionPlans: Map<number, SubscriptionPlan>;
 
   private userIdCounter: number;
   private orgIdCounter: number;
@@ -113,6 +125,7 @@ export class MemStorage implements IStorage {
   private promptFeedbackIdCounter: number;
   private promptExperimentIdCounter: number;
   private experimentVariantIdCounter: number;
+  private subscriptionPlanIdCounter: number;
 
   constructor() {
     this.users = new Map();
@@ -127,6 +140,7 @@ export class MemStorage implements IStorage {
     this.promptFeedback = new Map();
     this.promptExperiments = new Map();
     this.experimentVariants = new Map();
+    this.subscriptionPlans = new Map();
 
     this.userIdCounter = 1;
     this.orgIdCounter = 1;
@@ -140,10 +154,146 @@ export class MemStorage implements IStorage {
     this.promptFeedbackIdCounter = 1;
     this.promptExperimentIdCounter = 1;
     this.experimentVariantIdCounter = 1;
+    this.subscriptionPlanIdCounter = 1;
 
     // Add default organization
     this.createOrganization({ name: "Default Organization" });
+    
+    // Create subscription plans - need to do this separately to avoid issues in the constructor
+    this.initializeSubscriptionPlans();
   }
+  
+  private initializeSubscriptionPlans(): void {
+    // Define the default plans
+    const defaultPlans = [
+      {
+        name: "Solo",
+        description: "Get started with basic monitoring and analytics",
+        price: "89",
+        interval: "month",
+        features: [
+          "2 monitors",
+          "50 tracked prompts",
+          "500 responses",
+          "Monthly refresh",
+          "15 AI models",
+          "1 seat"
+        ],
+        monitors: 2,
+        trackedPrompts: 50,
+        responses: 500,
+        refreshFrequency: "monthly",
+        aiModels: 15,
+        aiOverviews: false,
+        overviewResponses: 0,
+        seats: 1,
+        isActive: true
+      },
+      {
+        name: "Startup",
+        description: "Get started with basic monitoring and analytics",
+        price: "199",
+        interval: "month",
+        features: [
+          "5 monitors",
+          "150 tracked prompts",
+          "1,500 responses",
+          "Weekly refresh",
+          "20 AI models",
+          "Google AI overviews",
+          "350 AI overview responses",
+          "2 seats"
+        ],
+        monitors: 5,
+        trackedPrompts: 150,
+        responses: 1500,
+        refreshFrequency: "weekly",
+        aiModels: 20,
+        aiOverviews: true,
+        overviewResponses: 350,
+        seats: 2,
+        isActive: true
+      },
+      {
+        name: "Business",
+        description: "Advanced features for growing businesses",
+        price: "499",
+        interval: "month",
+        features: [
+          "15 monitors",
+          "350 tracked prompts",
+          "4,500 responses",
+          "Weekly refresh",
+          "Every AI model",
+          "Google AI overviews",
+          "750 AI overview responses",
+          "5 seats"
+        ],
+        monitors: 15,
+        trackedPrompts: 350,
+        responses: 4500,
+        refreshFrequency: "weekly",
+        aiModels: 100,
+        aiOverviews: true,
+        overviewResponses: 750,
+        seats: 5,
+        isActive: true
+      }
+    ];
+    
+    // Create each plan manually
+    for (const plan of defaultPlans) {
+      const id = this.subscriptionPlanIdCounter++;
+      const now = new Date();
+      
+      const newPlan: SubscriptionPlan = {
+        ...plan,
+        id,
+        stripePriceId: null,
+        createdAt: now,
+        updatedAt: now
+      };
+      
+      this.subscriptionPlans.set(id, newPlan);
+    }
+  }
+  
+  // Subscription Plan methods
+  async getSubscriptionPlan(id: number): Promise<SubscriptionPlan | undefined> {
+    return this.subscriptionPlans.get(id);
+  }
+  
+  async listSubscriptionPlans(): Promise<SubscriptionPlan[]> {
+    return Array.from(this.subscriptionPlans.values())
+      .filter(plan => plan.isActive)
+      .sort((a, b) => Number(a.price) - Number(b.price));
+  }
+  
+  async createSubscriptionPlan(plan: InsertSubscriptionPlan): Promise<SubscriptionPlan> {
+    const id = this.subscriptionPlanIdCounter++;
+    const now = new Date();
+    const newPlan: SubscriptionPlan = {
+      ...plan,
+      id,
+      features: plan.features || [],
+      monitors: plan.monitors ?? 0,
+      trackedPrompts: plan.trackedPrompts ?? 0,
+      responses: plan.responses ?? 0,
+      refreshFrequency: plan.refreshFrequency ?? "monthly",
+      aiModels: plan.aiModels ?? 0,
+      aiOverviews: plan.aiOverviews ?? false,
+      overviewResponses: plan.overviewResponses ?? 0,
+      seats: plan.seats ?? 1,
+      isActive: plan.isActive ?? true,
+      stripePriceId: plan.stripePriceId || null,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.subscriptionPlans.set(id, newPlan);
+    return newPlan;
+  }
+
+
 
   // User methods
   async getUser(id: number): Promise<User | undefined> {
@@ -152,15 +302,90 @@ export class MemStorage implements IStorage {
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     return Array.from(this.users.values()).find(
-      (user) => user.username === username
+      (user) => user.name === username
+    );
+  }
+  
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.email === email
     );
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.userIdCounter++;
-    const user: User = { ...insertUser, id };
+    const now = new Date();
+    const user: User = { 
+      ...insertUser, 
+      id,
+      role: insertUser.role || "user",
+      avatar: insertUser.avatar || null,
+      subscriptionPlanId: insertUser.subscriptionPlanId || null,
+      subscriptionStatus: insertUser.subscriptionStatus || "inactive",
+      stripeCustomerId: insertUser.stripeCustomerId || null,
+      stripeSubscriptionId: insertUser.stripeSubscriptionId || null,
+      trialEndsAt: insertUser.trialEndsAt || null,
+      usageData: insertUser.usageData || null,
+      lastLoginAt: insertUser.lastLoginAt || null,
+      createdAt: now,
+      updatedAt: now
+    };
     this.users.set(id, user);
     return user;
+  }
+  
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser: User = {
+      ...user,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+  
+  async updateUserSubscription(userId: number, subscriptionPlanId: number, status: string): Promise<User | undefined> {
+    const user = this.users.get(userId);
+    if (!user) return undefined;
+    
+    const updatedUser: User = {
+      ...user,
+      subscriptionPlanId,
+      subscriptionStatus: status,
+      updatedAt: new Date()
+    };
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+  
+  async updateStripeCustomerId(userId: number, stripeCustomerId: string): Promise<User | undefined> {
+    const user = this.users.get(userId);
+    if (!user) return undefined;
+    
+    const updatedUser: User = {
+      ...user,
+      stripeCustomerId,
+      updatedAt: new Date()
+    };
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+  
+  async updateStripeInfo(userId: number, stripeData: { stripeCustomerId: string, stripeSubscriptionId: string }): Promise<User | undefined> {
+    const user = this.users.get(userId);
+    if (!user) return undefined;
+    
+    const updatedUser: User = {
+      ...user,
+      stripeCustomerId: stripeData.stripeCustomerId,
+      stripeSubscriptionId: stripeData.stripeSubscriptionId,
+      updatedAt: new Date()
+    };
+    this.users.set(userId, updatedUser);
+    return updatedUser;
   }
 
   // Organization methods
@@ -240,6 +465,9 @@ export class MemStorage implements IStorage {
     const newPage: Page = {
       ...page,
       id,
+      hasSchema: page.hasSchema ?? false,
+      schemaTypes: page.schemaTypes ?? null,
+      eeatScore: page.eeatScore ?? null,
       createdAt: now,
       updatedAt: now
     };
@@ -293,6 +521,7 @@ export class MemStorage implements IStorage {
     const newRec: Recommendation = {
       ...recommendation,
       id,
+      status: recommendation.status ?? "pending",
       createdAt: now,
       updatedAt: now
     };
@@ -330,6 +559,7 @@ export class MemStorage implements IStorage {
     const newSim: Simulation = {
       ...simulation,
       id,
+      included: simulation.included ?? false,
       createdAt: now
     };
     this.simulations.set(id, newSim);
@@ -567,7 +797,7 @@ export const storage = new MemStorage();
           
           await storage.createMetric({
             websiteId: website.id,
-            date: date,
+            date: date.toISOString().split('T')[0], // Convert to YYYY-MM-DD format
             aiVisibilityScore: Math.max(0, Math.min(100, baseVisibility + variance)),
             mentionsCount: Math.round(Math.max(0, baseMentions + variance * 2)),
             semanticCoverage: Math.max(0, Math.min(100, (website.url.includes("healthyrecipes") ? 78 : 63) + variance)),
