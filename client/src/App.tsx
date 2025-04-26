@@ -15,6 +15,7 @@ import CompetitiveAnalysis from "@/pages/competitive-analysis";
 import Reports from "@/pages/reports";
 import WebsiteDetailPage from "@/components/website-detail/website-detail-page";
 import AuthPage from "@/pages/auth-page";
+import SubscriptionPage from "@/pages/subscription";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "./lib/protected-route";
 
@@ -27,7 +28,9 @@ function Router() {
       {/* Protected routes */}
       <ProtectedRoute path="/" component={Dashboard} />
       <ProtectedRoute path="/websites" component={Websites} />
-      <ProtectedRoute path="/websites/:id" component={WebsiteDetailPage} />
+      <Route path="/websites/:id">
+        {(params) => <WebsiteDetailPage params={params} />}
+      </Route>
       <ProtectedRoute path="/simulator" component={Simulator} />
       <ProtectedRoute path="/schema-analysis" component={SchemaAnalysis} />
       <ProtectedRoute path="/eeat-analysis" component={EeatAnalysis} />
@@ -35,6 +38,7 @@ function Router() {
       <ProtectedRoute path="/prompt-monitoring" component={PromptMonitoring} />
       <ProtectedRoute path="/competitive-analysis" component={CompetitiveAnalysis} />
       <ProtectedRoute path="/reports" component={Reports} />
+      <ProtectedRoute path="/subscription" component={SubscriptionPage} />
       
       {/* Fallback to 404 */}
       <Route component={NotFound} />
