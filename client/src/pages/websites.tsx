@@ -111,7 +111,7 @@ export default function Websites() {
                           <TableCell>
                             <div className="flex items-center">
                               <span className="text-sm font-medium text-gray-900 mr-2">
-                                {website.metrics?.aiVisibilityScore.toFixed(0) || "-"}
+                                {website.metrics?.aiVisibilityScore ? website.metrics.aiVisibilityScore.toFixed(0) : "-"}
                               </span>
                               <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                                 <div
@@ -126,7 +126,7 @@ export default function Websites() {
                           <TableCell>
                             <div className="flex items-center">
                               <span className="text-sm font-medium text-gray-900 mr-2">
-                                {website.metrics?.semanticCoverage.toFixed(0) || "-"}%
+                                {website.metrics?.semanticCoverage ? website.metrics.semanticCoverage.toFixed(0) + '%' : "-"}
                               </span>
                               <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                                 <div
@@ -141,7 +141,7 @@ export default function Websites() {
                           <TableCell>
                             <div className="flex items-center">
                               <span className="text-sm font-medium text-gray-900 mr-2">
-                                {website.metrics?.eeatScore.toFixed(0) || "-"}
+                                {website.metrics?.eeatScore ? website.metrics.eeatScore.toFixed(0) : "-"}
                               </span>
                               <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                                 <div
