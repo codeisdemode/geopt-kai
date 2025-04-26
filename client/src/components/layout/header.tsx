@@ -48,7 +48,7 @@ export function Header({ className }: HeaderProps) {
         </div>
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer">
-            <GeoptLogo className="w-32" />
+            <GeoptLogo className="w-40" />
           </div>
         </Link>
       </div>
@@ -61,7 +61,7 @@ export function Header({ className }: HeaderProps) {
           <input 
             type="text" 
             placeholder="Search..." 
-            className="pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:ring-primary-500 focus:border-primary-500 w-64" 
+            className="pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:ring-primary-500 focus:border-primary-500 w-full" 
           />
         </div>
       </div>
