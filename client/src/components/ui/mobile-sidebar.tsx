@@ -7,10 +7,12 @@ import {
   RiAwardLine, RiSpyLine, RiUserSettingsLine, 
   RiSettings3Line, RiMenuLine
 } from "react-icons/ri";
+import { useAuth } from "@/hooks/use-auth";
 
 export function MobileSidebar() {
   const [open, setOpen] = useState(false);
   const [location] = useLocation();
+  const { user } = useAuth();
   
   const MenuItem = ({ href, icon: Icon, children, onClick }: { 
     href: string; 
@@ -71,10 +73,12 @@ export function MobileSidebar() {
           
           <div className="p-4 border-t border-gray-200">
             <div className="flex items-center">
-              <img src="https://i.pravatar.cc/32?img=68" className="w-8 h-8 rounded-full" alt="User" />
+              <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-medium">
+                {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+              </div>
               <div className="ml-2">
-                <div className="text-sm font-medium text-gray-900">Sarah Chen</div>
-                <div className="text-xs text-gray-500 truncate">sarah@example.com</div>
+                <div className="text-sm font-medium text-gray-900">{user?.name || 'User'}</div>
+                <div className="text-xs text-gray-500 truncate">{user?.email || ''}</div>
               </div>
             </div>
           </div>
