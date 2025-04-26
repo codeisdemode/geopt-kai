@@ -220,10 +220,10 @@ export function WebsiteDetail({
             <CardContent>
               <div className="text-center py-8">
                 <p className="text-gray-500 mb-4">
-                  Page analysis will be available after crawling the website.
+                  Page analysis will be available after indexing the website.
                 </p>
-                <Link href={`/schema-analysis?websiteId=${website.id}`}>
-                  <Button>Crawl Website</Button>
+                <Link href={`/website-indexing?websiteId=${website.id}`}>
+                  <Button className="bg-primary hover:bg-primary/90">Start Indexing</Button>
                 </Link>
               </div>
             </CardContent>

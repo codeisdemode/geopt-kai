@@ -18,6 +18,7 @@ import AuthPage from "@/pages/auth-page";
 import AccountPage from "@/pages/account-page";
 import SubscriptionPage from "@/pages/subscription";
 import LandingPage from "@/pages/landing-page";
+import WebsiteIndexingPage from "@/pages/website-indexing";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { ProtectedRoute } from "./lib/protected-route";
 
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/websites/:id">
         {(params) => <WebsiteDetailPage params={params} />}
       </Route>
+      <ProtectedRoute path="/website-indexing" component={WebsiteIndexingPage} />
       <ProtectedRoute path="/simulator" component={Simulator} />
       <ProtectedRoute path="/schema-analysis" component={SchemaAnalysis} />
       <ProtectedRoute path="/eeat-analysis" component={EeatAnalysis} />
