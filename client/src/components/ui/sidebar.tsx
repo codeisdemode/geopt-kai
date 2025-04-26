@@ -7,6 +7,7 @@ import {
   RiSettings3Line, RiLightbulbLine, RiMessage2Line
 } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
+import { GeoptLogo } from "@/components/ui/geopt-logo";
 
 interface SidebarProps {
   className?: string;
@@ -37,11 +38,12 @@ export function Sidebar({ className }: SidebarProps) {
 
   return (
     <aside className={cn("hidden md:flex flex-col w-64 bg-white border-r border-gray-200", className)}>
-      <div className="p-4 border-b border-gray-100 flex items-center gap-2">
-        <div className="w-8 h-8 bg-primary-500 rounded flex items-center justify-center">
-          <RiBarChartBoxLine className="text-white" />
-        </div>
-        <span className="font-semibold text-xl text-gray-900">Geopt</span>
+      <div className="p-4 border-b border-gray-100">
+        <Link href="/">
+          <div className="flex items-center justify-center">
+            <GeoptLogo className="w-28" />
+          </div>
+        </Link>
       </div>
       
       <nav className="flex-1 p-4 space-y-1">
