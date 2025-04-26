@@ -27,7 +27,7 @@ export default function RecommendationsPage() {
   );
   
   // Get all websites
-  const { data: websites, isLoading: isLoadingWebsites } = useQuery({
+  const { data: websites, isLoading: isLoadingWebsites } = useQuery<Website[]>({
     queryKey: ["/api/websites"],
     retry: false,
   });
@@ -66,7 +66,7 @@ export default function RecommendationsPage() {
   };
   
   // Get recommendations for the selected website
-  const { data: recommendations, isLoading: isLoadingRecommendations } = useQuery({
+  const { data: recommendations, isLoading: isLoadingRecommendations } = useQuery<Recommendation[]>({
     queryKey: [`/api/websites/${selectedWebsite?.id}/recommendations`],
     queryFn: () => selectedWebsite?.id ? listRecommendations(selectedWebsite.id) : Promise.resolve([]),
     enabled: !!selectedWebsite?.id,
@@ -123,7 +123,7 @@ export default function RecommendationsPage() {
           {websites && Array.isArray(websites) && websites.length > 1 && (
             <div className="min-w-[250px]">
               <Select 
-                value={selectedWebsite?.id?.toString()} 
+                value={selectedWebsite?.id?.toString() || ''} 
                 onValueChange={handleWebsiteChange}
               >
                 <SelectTrigger className="w-full">
