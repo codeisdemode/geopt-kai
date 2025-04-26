@@ -1,7 +1,19 @@
 import { useState } from "react";
 import { MobileSidebar } from "@/components/ui/mobile-sidebar";
-import { Link } from "wouter";
-import { RiNotification3Line, RiQuestionLine, RiSearchLine } from "react-icons/ri";
+import { Link, useLocation } from "wouter";
+import { RiNotification3Line, RiQuestionLine, RiSearchLine, RiUser3Line, RiLogoutBoxRLine, 
+         RiSettings4Line, RiVipCrownLine } from "react-icons/ri";
+import { useAuth } from "@/hooks/use-auth";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuLabel, 
+  DropdownMenuSeparator, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 
 interface HeaderProps {
   className?: string;
@@ -9,6 +21,23 @@ interface HeaderProps {
 
 export function Header({ className }: HeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
+  const { user, logoutMutation } = useAuth();
+  const [, navigate] = useLocation();
+
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
+
+  const getInitials = (name: string) => {
+    return name.split(' ')
+      .map((part) => part.charAt(0))
+      .join('')
+      .toUpperCase();
+  };
+
+  const goToSubscription = () => {
+    navigate("/subscription");
+  };
 
   return (
     <header className={`bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between ${className}`}>
@@ -50,9 +79,48 @@ export function Header({ className }: HeaderProps) {
           <RiQuestionLine className="text-xl" />
         </button>
         
-        <div className="md:hidden">
-          <img src="https://i.pravatar.cc/32?img=68" className="w-8 h-8 rounded-full" alt="User" />
-        </div>
+        {user ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 rounded-full p-0">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={user.avatar || undefined} alt={user.name} />
+                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                </Avatar>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>
+                <div className="flex flex-col">
+                  <span>{user.name}</span>
+                  <span className="text-xs font-normal text-gray-500">{user.email}</span>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => navigate("/profile")}>
+                <RiUser3Line className="mr-2" />
+                <span>Profile</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate("/settings")}>
+                <RiSettings4Line className="mr-2" />
+                <span>Settings</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={goToSubscription}>
+                <RiVipCrownLine className="mr-2" />
+                <span>Subscription</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout}>
+                <RiLogoutBoxRLine className="mr-2" />
+                <span>Log out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button variant="default" size="sm" onClick={() => navigate("/auth")}>
+            Sign In
+          </Button>
+        )}
       </div>
       
       {searchOpen && (
