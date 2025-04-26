@@ -370,7 +370,7 @@ export class DatabaseStorage implements IStorage {
       'SELECT * FROM metrics WHERE website_id = $1 ORDER BY date DESC LIMIT 1',
       [websiteId]
     );
-    return result.rows[0];
+    return result.rows.length > 0 ? result.rows[0] : undefined;
   }
 
   // Recommendation methods
