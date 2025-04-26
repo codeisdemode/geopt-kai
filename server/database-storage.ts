@@ -1,19 +1,18 @@
-import { eq, and, desc, count } from "drizzle-orm";
-import { db } from "./db";
+import { pool } from "./db-init";
 import {
-  users, type User, type InsertUser,
-  organizations, type Organization, type InsertOrganization,
-  websites, type Website, type InsertWebsite,
-  pages, type Page, type InsertPage,
-  metrics, type Metric, type InsertMetric,
-  recommendations, type Recommendation, type InsertRecommendation,
-  simulations, type Simulation, type InsertSimulation,
-  promptTemplates, type PromptTemplate, type InsertPromptTemplate,
-  promptExecutions, type PromptExecution, type InsertPromptExecution,
-  promptFeedback, type PromptFeedback, type InsertPromptFeedback,
-  promptExperiments, type PromptExperiment, type InsertPromptExperiment,
-  experimentVariants, type ExperimentVariant, type InsertExperimentVariant,
-  subscriptionPlans, type SubscriptionPlan, type InsertSubscriptionPlan
+  type User, type InsertUser,
+  type Organization, type InsertOrganization,
+  type Website, type InsertWebsite,
+  type Page, type InsertPage,
+  type Metric, type InsertMetric,
+  type Recommendation, type InsertRecommendation,
+  type Simulation, type InsertSimulation,
+  type PromptTemplate, type InsertPromptTemplate,
+  type PromptExecution, type InsertPromptExecution,
+  type PromptFeedback, type InsertPromptFeedback,
+  type PromptExperiment, type InsertPromptExperiment,
+  type ExperimentVariant, type InsertExperimentVariant,
+  type SubscriptionPlan, type InsertSubscriptionPlan
 } from "@shared/schema";
 import { IStorage } from "./storage";
 import session from "express-session";
@@ -22,185 +21,312 @@ import connectPg from "connect-pg-simple";
 const PostgresSessionStore = connectPg(session);
 
 export class DatabaseStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any; // Using any to avoid type errors
 
   constructor() {
     this.sessionStore = new PostgresSessionStore({ 
-      pool: db.getPgPool(), 
+      pool, 
       createTableIfMissing: true 
     });
   }
 
   // User methods
   async getUser(id: number): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    const result = await pool.query('SELECT * FROM users WHERE id = $1', [id]);
+    return result.rows[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.name, username));
-    return user;
+    const result = await pool.query(
+      'SELECT * FROM users WHERE name ILIKE $1', 
+      [username]
+    );
+    return result.rows[0];
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email.toLowerCase()));
-    return user;
+    const result = await pool.query(
+      'SELECT * FROM users WHERE email ILIKE $1', 
+      [email.toLowerCase()]
+    );
+    return result.rows[0];
   }
 
   async getUserByStripeSubscription(stripeSubscriptionId: string): Promise<User | undefined> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.stripeSubscriptionId, stripeSubscriptionId));
-    return user;
+    const result = await pool.query(
+      'SELECT * FROM users WHERE stripe_subscription_id = $1', 
+      [stripeSubscriptionId]
+    );
+    return result.rows[0];
   }
 
   async createUser(user: InsertUser): Promise<User> {
-    const [newUser] = await db.insert(users).values(user).returning();
-    return newUser;
+    const result = await pool.query(
+      `INSERT INTO users (
+        name, email, password_hash, role, subscription_plan_id, 
+        subscription_status, created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW()) 
+      RETURNING *`, 
+      [
+        user.name, 
+        user.email, 
+        user.passwordHash, 
+        user.role || 'user',
+        user.subscriptionPlanId || null,
+        user.subscriptionStatus || 'inactive'
+      ]
+    );
+    return result.rows[0];
   }
 
   async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
-    const [updatedUser] = await db
-      .update(users)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(users.id, id))
-      .returning();
-    return updatedUser;
+    // Construct the SET part of the query dynamically based on provided updates
+    const fields: string[] = [];
+    const values: any[] = [];
+    let paramCounter = 1;
+
+    // Add each field that needs to be updated
+    if (updates.name !== undefined) {
+      fields.push(`name = $${paramCounter++}`);
+      values.push(updates.name);
+    }
+    if (updates.email !== undefined) {
+      fields.push(`email = $${paramCounter++}`);
+      values.push(updates.email);
+    }
+    if (updates.passwordHash !== undefined) {
+      fields.push(`password_hash = $${paramCounter++}`);
+      values.push(updates.passwordHash);
+    }
+    if (updates.role !== undefined) {
+      fields.push(`role = $${paramCounter++}`);
+      values.push(updates.role);
+    }
+    if (updates.avatar !== undefined) {
+      fields.push(`avatar = $${paramCounter++}`);
+      values.push(updates.avatar);
+    }
+    if (updates.lastLoginAt !== undefined) {
+      fields.push(`last_login_at = $${paramCounter++}`);
+      values.push(updates.lastLoginAt);
+    }
+    
+    // Always update the updatedAt timestamp
+    fields.push(`updated_at = NOW()`);
+    
+    // If there are no fields to update, return early
+    if (fields.length === 0) {
+      const user = await this.getUser(id);
+      return user;
+    }
+
+    // Add the ID as the last parameter
+    values.push(id);
+
+    const query = `
+      UPDATE users 
+      SET ${fields.join(', ')} 
+      WHERE id = $${paramCounter} 
+      RETURNING *
+    `;
+
+    const result = await pool.query(query, values);
+    return result.rows[0];
   }
 
   async updateUserSubscription(userId: number, subscriptionPlanId: number, status: string): Promise<User | undefined> {
-    const [updatedUser] = await db
-      .update(users)
-      .set({
-        subscriptionPlanId,
-        subscriptionStatus: status,
-        updatedAt: new Date()
-      })
-      .where(eq(users.id, userId))
-      .returning();
-    return updatedUser;
+    const result = await pool.query(
+      `UPDATE users 
+       SET subscription_plan_id = $1, 
+           subscription_status = $2, 
+           updated_at = NOW() 
+       WHERE id = $3 
+       RETURNING *`, 
+      [subscriptionPlanId, status, userId]
+    );
+    return result.rows[0];
   }
 
   async updateStripeCustomerId(userId: number, stripeCustomerId: string): Promise<User | undefined> {
-    const [updatedUser] = await db
-      .update(users)
-      .set({
-        stripeCustomerId,
-        updatedAt: new Date()
-      })
-      .where(eq(users.id, userId))
-      .returning();
-    return updatedUser;
+    const result = await pool.query(
+      `UPDATE users 
+       SET stripe_customer_id = $1, 
+           updated_at = NOW() 
+       WHERE id = $2 
+       RETURNING *`, 
+      [stripeCustomerId, userId]
+    );
+    return result.rows[0];
   }
 
   async updateStripeInfo(userId: number, stripeData: { stripeCustomerId: string, stripeSubscriptionId: string }): Promise<User | undefined> {
-    const [updatedUser] = await db
-      .update(users)
-      .set({
-        stripeCustomerId: stripeData.stripeCustomerId,
-        stripeSubscriptionId: stripeData.stripeSubscriptionId,
-        updatedAt: new Date()
-      })
-      .where(eq(users.id, userId))
-      .returning();
-    return updatedUser;
+    const result = await pool.query(
+      `UPDATE users 
+       SET stripe_customer_id = $1, 
+           stripe_subscription_id = $2, 
+           updated_at = NOW() 
+       WHERE id = $3 
+       RETURNING *`, 
+      [stripeData.stripeCustomerId, stripeData.stripeSubscriptionId, userId]
+    );
+    return result.rows[0];
   }
 
   // Subscription Plan methods
   async getSubscriptionPlan(id: number): Promise<SubscriptionPlan | undefined> {
-    const [plan] = await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.id, id));
-    return plan;
+    const result = await pool.query(
+      'SELECT * FROM subscription_plans WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async listSubscriptionPlans(): Promise<SubscriptionPlan[]> {
-    return await db.select().from(subscriptionPlans).where(eq(subscriptionPlans.isActive, true));
+    const result = await pool.query(
+      'SELECT * FROM subscription_plans WHERE is_active = true ORDER BY price'
+    );
+    return result.rows;
   }
 
   async createSubscriptionPlan(plan: InsertSubscriptionPlan): Promise<SubscriptionPlan> {
-    const [newPlan] = await db.insert(subscriptionPlans).values(plan).returning();
-    return newPlan;
+    const result = await pool.query(
+      `INSERT INTO subscription_plans (
+        name, description, price, interval, features, monitors, 
+        tracked_prompts, responses, refresh_frequency, ai_models, 
+        ai_overviews, overview_responses, seats, stripe_price_id, 
+        is_active, created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW(), NOW()) 
+      RETURNING *`,
+      [
+        plan.name,
+        plan.description,
+        plan.price,
+        plan.interval,
+        plan.features || [],
+        plan.monitors,
+        plan.trackedPrompts,
+        plan.responses,
+        plan.refreshFrequency,
+        plan.aiModels,
+        plan.aiOverviews || false,
+        plan.overviewResponses || 0,
+        plan.seats,
+        plan.stripePriceId,
+        plan.isActive || true
+      ]
+    );
+    return result.rows[0];
   }
 
   // Organization methods
   async getOrganization(id: number): Promise<Organization | undefined> {
-    const [org] = await db.select().from(organizations).where(eq(organizations.id, id));
-    return org;
+    const result = await pool.query(
+      'SELECT * FROM organizations WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async listOrganizations(): Promise<Organization[]> {
-    return await db.select().from(organizations);
+    const result = await pool.query('SELECT * FROM organizations');
+    return result.rows;
   }
 
   async createOrganization(org: InsertOrganization): Promise<Organization> {
-    const [newOrg] = await db.insert(organizations).values(org).returning();
-    return newOrg;
+    const result = await pool.query(
+      `INSERT INTO organizations (name, created_at, updated_at) 
+       VALUES ($1, NOW(), NOW()) 
+       RETURNING *`,
+      [org.name]
+    );
+    return result.rows[0];
   }
 
   // Website methods
   async getWebsite(id: number): Promise<Website | undefined> {
-    const [website] = await db.select().from(websites).where(eq(websites.id, id));
-    return website;
+    const result = await pool.query(
+      'SELECT * FROM websites WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async listWebsites(organizationId?: number): Promise<Website[]> {
     if (organizationId) {
-      return await db
-        .select()
-        .from(websites)
-        .where(eq(websites.organizationId, organizationId));
+      const result = await pool.query(
+        'SELECT * FROM websites WHERE organization_id = $1',
+        [organizationId]
+      );
+      return result.rows;
     }
-    return await db.select().from(websites);
+    const result = await pool.query('SELECT * FROM websites');
+    return result.rows;
   }
 
   async createWebsite(website: InsertWebsite): Promise<Website> {
-    const [newWebsite] = await db.insert(websites).values(website).returning();
-    return newWebsite;
+    const result = await pool.query(
+      `INSERT INTO websites (url, organization_id, created_at, updated_at) 
+       VALUES ($1, $2, NOW(), NOW()) 
+       RETURNING *`,
+      [website.url, website.organizationId]
+    );
+    return result.rows[0];
   }
 
   async countWebsitePages(websiteId: number): Promise<number> {
-    const result = await db
-      .select({ count: count() })
-      .from(pages)
-      .where(eq(pages.websiteId, websiteId));
-    return result[0].count;
+    const result = await pool.query(
+      'SELECT COUNT(*) as count FROM pages WHERE website_id = $1',
+      [websiteId]
+    );
+    return parseInt(result.rows[0].count);
   }
 
   // Page methods
   async getPage(id: number): Promise<Page | undefined> {
-    const [page] = await db.select().from(pages).where(eq(pages.id, id));
-    return page;
+    const result = await pool.query(
+      'SELECT * FROM pages WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async getPageByUrl(websiteId: number, url: string): Promise<Page | undefined> {
-    const [page] = await db
-      .select()
-      .from(pages)
-      .where(
-        and(
-          eq(pages.websiteId, websiteId),
-          eq(pages.url, url)
-        )
-      );
-    return page;
+    const result = await pool.query(
+      'SELECT * FROM pages WHERE website_id = $1 AND url = $2',
+      [websiteId, url]
+    );
+    return result.rows[0];
   }
 
   async listPages(websiteId: number): Promise<Page[]> {
-    return await db
-      .select()
-      .from(pages)
-      .where(eq(pages.websiteId, websiteId));
+    const result = await pool.query(
+      'SELECT * FROM pages WHERE website_id = $1',
+      [websiteId]
+    );
+    return result.rows;
   }
 
   async createPage(page: InsertPage): Promise<Page> {
-    const [newPage] = await db.insert(pages).values(page).returning();
-    return newPage;
+    const result = await pool.query(
+      `INSERT INTO pages (
+        website_id, url, title, content, has_schema, 
+        schema_types, eeat_score, created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW()) 
+      RETURNING *`,
+      [
+        page.websiteId,
+        page.url,
+        page.title,
+        page.content,
+        page.hasSchema || false,
+        page.schemaTypes || [],
+        page.eeatScore || null
+      ]
+    );
+    return result.rows[0];
   }
 
   // Metric methods
