@@ -38,7 +38,7 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     const result = await pool.query(
-      'SELECT * FROM users WHERE name ILIKE $1', 
+      'SELECT * FROM users WHERE username ILIKE $1', 
       [username]
     );
     return result.rows[0];
