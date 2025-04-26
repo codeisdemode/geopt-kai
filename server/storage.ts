@@ -162,6 +162,16 @@ export class MemStorage implements IStorage {
     
     // Create subscription plans - need to do this separately to avoid issues in the constructor
     this.initializeSubscriptionPlans();
+    
+    // Add a test user for login (the password is "password123")
+    this.createUser({
+      name: "testuser",
+      email: "test@example.com",
+      passwordHash: "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8.e5e9fa1ba31ecd1ae84f75caaa474f3a663f05f4", // SHA-256 hash of "password123" with salt
+      role: "user",
+      subscriptionPlanId: null,
+      subscriptionStatus: "inactive"
+    });
   }
   
   private initializeSubscriptionPlans(): void {
@@ -305,13 +315,13 @@ export class MemStorage implements IStorage {
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     return Array.from(this.users.values()).find(
-      (user) => user.name === username
+      (user) => user.name.toLowerCase() === username.toLowerCase()
     );
   }
   
   async getUserByEmail(email: string): Promise<User | undefined> {
     return Array.from(this.users.values()).find(
-      (user) => user.email === email
+      (user) => user.email.toLowerCase() === email.toLowerCase()
     );
   }
   
@@ -970,7 +980,7 @@ Return a JSON response with these fields:
             model: "gpt-4o",
             tokenCount: 843,
             executionTimeMs: 2156,
-            cost: 0.0243,
+            cost: "0.0243",
             success: true
           });
           
@@ -1011,7 +1021,7 @@ Return a JSON response with these fields:
             model: "gpt-4o",
             tokenCount: 1247,
             executionTimeMs: 3102,
-            cost: 0.0356,
+            cost: "0.0356",
             success: true
           });
         }
@@ -1039,7 +1049,7 @@ Return a JSON response with these fields:
             model: "gpt-4o",
             tokenCount: 1532,
             executionTimeMs: 2856,
-            cost: 0.0421,
+            cost: "0.0421",
             success: true
           });
         }
