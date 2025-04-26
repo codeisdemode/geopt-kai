@@ -1,22 +1,30 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Loader2, Zap, ArrowLeft, CheckCircle, Clock, AlertCircle } from "lucide-react";
+import { Loader2, Zap, ArrowLeft, CheckCircle, Clock, AlertCircle, Globe } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listRecommendations } from "@/lib/openai";
 import { getPriorityColor } from "@/lib/utils";
 import { Recommendations } from "@/components/dashboard/recommendations";
 import { RecommendationGenerator } from "@/components/recommendation/recommendation-generator";
 import { Sidebar } from "@/components/ui/sidebar";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import type { Recommendation, Website } from "@/types";
 
 export default function RecommendationsPage() {
   const [, setLocation] = useLocation();
   const [selectedTab, setSelectedTab] = useState("all");
+  
+  // Store selected website ID in local storage for persistence
+  const [selectedWebsiteId, setSelectedWebsiteId] = useLocalStorage<number | null>(
+    "geopt-selected-website-recommendations",
+    null
+  );
   
   // Get all websites
   const { data: websites, isLoading: isLoadingWebsites } = useQuery({
@@ -24,8 +32,38 @@ export default function RecommendationsPage() {
     retry: false,
   });
   
-  // Get first website by default
-  const selectedWebsite = websites && Array.isArray(websites) && websites.length > 0 ? websites[0] : null;
+  // Determine which website to use
+  const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
+  
+  // Update selected website when websites data changes or selectedWebsiteId changes
+  useEffect(() => {
+    if (websites && Array.isArray(websites) && websites.length > 0) {
+      // If we have a stored website ID and it exists in the list, use it
+      if (selectedWebsiteId) {
+        const storedWebsite = websites.find((site: Website) => site.id === selectedWebsiteId);
+        if (storedWebsite) {
+          setSelectedWebsite(storedWebsite);
+          return;
+        }
+      }
+      
+      // Otherwise use the first website
+      setSelectedWebsite(websites[0]);
+      setSelectedWebsiteId(websites[0].id);
+    }
+  }, [websites, selectedWebsiteId, setSelectedWebsiteId]);
+  
+  // Handle website selection change
+  const handleWebsiteChange = (websiteId: string) => {
+    if (websites && Array.isArray(websites)) {
+      const id = parseInt(websiteId, 10);
+      const website = websites.find((site: Website) => site.id === id);
+      if (website) {
+        setSelectedWebsite(website);
+        setSelectedWebsiteId(id);
+      }
+    }
+  };
   
   // Get recommendations for the selected website
   const { data: recommendations, isLoading: isLoadingRecommendations } = useQuery({
@@ -78,8 +116,34 @@ export default function RecommendationsPage() {
               Back to Dashboard
             </Button>
             <h1 className="text-2xl font-bold">Recommendations</h1>
-            <p className="text-gray-600">AI-powered recommendations for {selectedWebsite.url}</p>
+            <p className="text-gray-600">AI-powered recommendations to improve website performance</p>
           </div>
+          
+          {/* Website Selector */}
+          {websites && Array.isArray(websites) && websites.length > 1 && (
+            <div className="min-w-[250px]">
+              <Select 
+                value={selectedWebsite?.id?.toString()} 
+                onValueChange={handleWebsiteChange}
+              >
+                <SelectTrigger className="w-full">
+                  <div className="flex items-center">
+                    <Globe className="h-4 w-4 mr-2 text-gray-500" />
+                    <SelectValue placeholder="Select a website" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent>
+                  {websites.map((website: Website) => (
+                    <SelectItem key={website.id} value={website.id.toString()}>
+                      <div className="flex items-center">
+                        <span className="truncate">{website.url}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
