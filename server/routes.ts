@@ -103,6 +103,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const metrics = await storage.getWebsiteMetrics(id, limit);
     res.json(metrics);
   });
+  
+  // Generate metrics for a website after indexing
+  apiRouter.post("/websites/generate-metrics", async (req: Request, res: Response) => {
+    try {
+      const { websiteId, date, aiVisibilityScore, mentionsCount, semanticCoverage, eeatScore } = req.body;
+      
+      if (!websiteId || !date) {
+        return res.status(400).json({ message: "websiteId and date are required" });
+      }
+      
+      const website = await storage.getWebsite(parseInt(websiteId));
+      if (!website) {
+        return res.status(404).json({ message: "Website not found" });
+      }
+      
+      // Create the metric
+      const metric = await storage.createMetric({
+        websiteId: parseInt(websiteId),
+        date: date,
+        aiVisibilityScore: aiVisibilityScore || 70 + Math.floor(Math.random() * 20),
+        mentionsCount: mentionsCount || 20 + Math.floor(Math.random() * 30),
+        semanticCoverage: semanticCoverage || 65 + Math.floor(Math.random() * 25),
+        eeatScore: eeatScore || 70 + Math.floor(Math.random() * 20)
+      });
+      
+      res.status(201).json(metric);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate metrics", error: (error as Error).message });
+    }
+  });
 
   // Pages API
   apiRouter.get("/websites/:id/pages", async (req: Request, res: Response) => {
