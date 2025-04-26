@@ -93,9 +93,13 @@ export function setupAuth(app: Express) {
           user = await storage.getUserByEmail(username);
         }
         
+        if (!user) {
+          return done(null, false, { message: "Invalid username or password" });
+        }
+        
         // User might have password in passwordHash field or just password field directly
-        const storedPassword = user.passwordHash || user.password;
-        if (!user || !(await comparePasswords(password, storedPassword))) {
+        const storedPassword = user.passwordHash || (user as any).password;
+        if (!(await comparePasswords(password, storedPassword))) {
           return done(null, false, { message: "Invalid username or password" });
         }
         
