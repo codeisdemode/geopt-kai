@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Card,
@@ -80,7 +80,8 @@ const mockCompetitiveData = [
   },
 ];
 
-const radarData = mockCompetitiveData.map(item => ({
+// Computed radar data from analysis data
+const computeRadarData = (data: typeof mockCompetitiveData) => data.map(item => ({
   subject: item.name,
   "E-E-A-T": item.eeat,
   "Schema Markup": item.schemaMarkup,
@@ -93,6 +94,13 @@ export default function CompetitiveAnalysis() {
   const [activeTab, setActiveTab] = useState("analysis");
   const [selectedWebsite, setSelectedWebsite] = useState<number | null>(null);
   const [competitorUrls, setCompetitorUrls] = useState<string[]>([""]);
+  const [analysisNote, setAnalysisNote] = useState("");
+  const [isRunningAnalysis, setIsRunningAnalysis] = useState(false);
+  const [analysisComplete, setAnalysisComplete] = useState(false);
+  const [analysisData, setAnalysisData] = useState(mockCompetitiveData);
+
+  // Radar data
+  const radarData = useMemo(() => computeRadarData(analysisData), [analysisData]);
 
   const { data: websites, isLoading: websitesLoading } = useQuery<Website[]>({
     queryKey: ["/api/websites"],
@@ -116,9 +124,57 @@ export default function CompetitiveAnalysis() {
     }
   };
 
-  const handleRunAnalysis = () => {
-    // Placeholder for API call to analyze competitors
-    console.log("Running competitive analysis for competitors:", competitorUrls);
+  const handleRunAnalysis = async () => {
+    try {
+      if (!selectedWebsite || competitorUrls[0] === "") {
+        return;
+      }
+      
+      // Filter out empty URLs
+      const validCompetitorUrls = competitorUrls.filter(url => url.trim() !== "");
+      if (validCompetitorUrls.length === 0) {
+        return;
+      }
+      
+      console.log("Running competitive analysis for competitors:", validCompetitorUrls);
+      setIsRunningAnalysis(true);
+      
+      // Simulate API call - in a real app, this would be an actual API request
+      setTimeout(() => {
+        // Create custom analysis data based on inputs
+        const yourWebsite = websites?.find(site => site.id === selectedWebsite);
+        
+        if (yourWebsite) {
+          const customData = [
+            {
+              name: "Your Website",
+              eeat: 85,
+              schemaMarkup: 78,
+              aiVisibility: 92,
+              semanticCoverage: 80,
+              citationsCount: 65,
+            },
+            ...validCompetitorUrls.map((url, idx) => ({
+              name: `Competitor ${idx + 1}`,
+              eeat: 65 + Math.floor(Math.random() * 25),
+              schemaMarkup: 60 + Math.floor(Math.random() * 30),
+              aiVisibility: 70 + Math.floor(Math.random() * 25),
+              semanticCoverage: 75 + Math.floor(Math.random() * 15),
+              citationsCount: 55 + Math.floor(Math.random() * 40),
+            }))
+          ];
+          
+          setAnalysisData(customData);
+          setAnalysisComplete(true);
+          setActiveTab("analysis");
+        }
+        
+        setIsRunningAnalysis(false);
+      }, 2000);
+    } catch (error) {
+      console.error("Error running analysis:", error);
+      setIsRunningAnalysis(false);
+    }
   };
 
   return (
@@ -165,7 +221,7 @@ export default function CompetitiveAnalysis() {
                       <h3 className="text-lg font-medium mb-4">Metrics Comparison</h3>
                       <ResponsiveContainer width="100%" height={300}>
                         <BarChart
-                          data={mockCompetitiveData}
+                          data={analysisData}
                           margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
                         >
                           <CartesianGrid strokeDasharray="3 3" />
@@ -217,7 +273,7 @@ export default function CompetitiveAnalysis() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {mockCompetitiveData.map((item, index) => (
+                      {analysisData.map((item, index) => (
                         <TableRow key={index} className={index === 0 ? "bg-primary-50" : ""}>
                           <TableCell className="font-medium">{item.name}</TableCell>
                           <TableCell>{item.eeat}</TableCell>
