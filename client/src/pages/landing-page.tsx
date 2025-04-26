@@ -114,7 +114,7 @@ export default function LandingPage() {
           <div className="flex flex-col md:flex-row items-center">
             <div className="w-full md:w-1/2 md:pr-12 mb-12 md:mb-0">
               <div className="flex items-center mb-6">
-                <GeoptLogo className="w-64 mb-4" />
+                <GeoptLogo variant="light" className="w-64 mb-4" />
               </div>
               <div className="inline-block px-3 py-1 bg-purple-400/20 backdrop-blur-sm rounded-full text-purple-100 text-sm font-medium mb-6 border border-purple-400/30">
                 <span className="flex items-center">

@@ -19,7 +19,7 @@ export const LoadingAnimation: FC<LoadingAnimationProps> = ({ onComplete }) => {
   return (
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-800 z-50"
+        className="fixed inset-0 flex items-center justify-center bg-white z-50"
         initial={{ opacity: 1 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -44,7 +44,7 @@ export const LoadingAnimation: FC<LoadingAnimationProps> = ({ onComplete }) => {
             transition={{ delay: 0.3, duration: 0.3 }}
           >
             <motion.div
-              className="w-3 h-3 rounded-full bg-purple-400"
+              className="w-3 h-3 rounded-full bg-purple-500"
               animate={{
                 y: [-10, 0, -10],
                 opacity: [0.5, 1, 0.5]
@@ -56,7 +56,7 @@ export const LoadingAnimation: FC<LoadingAnimationProps> = ({ onComplete }) => {
               }}
             />
             <motion.div
-              className="w-3 h-3 rounded-full bg-blue-400"
+              className="w-3 h-3 rounded-full bg-blue-500"
               animate={{
                 y: [-10, 0, -10],
                 opacity: [0.5, 1, 0.5]
@@ -68,7 +68,7 @@ export const LoadingAnimation: FC<LoadingAnimationProps> = ({ onComplete }) => {
               }}
             />
             <motion.div
-              className="w-3 h-3 rounded-full bg-indigo-400"
+              className="w-3 h-3 rounded-full bg-indigo-500"
               animate={{
                 y: [-10, 0, -10],
                 opacity: [0.5, 1, 0.5]
@@ -82,7 +82,7 @@ export const LoadingAnimation: FC<LoadingAnimationProps> = ({ onComplete }) => {
           </motion.div>
           
           <motion.div
-            className="mt-6 text-lg font-medium text-white"
+            className="mt-6 text-lg font-medium text-gray-700"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.4 }}
