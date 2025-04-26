@@ -137,10 +137,8 @@ export function WebsiteTable({ websites, className }: WebsiteTableProps) {
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                   <div className="flex space-x-2">
-                    <Link href={`/websites/${website.id}`}>
-                      <a className="text-primary-500 hover:text-primary-600">
-                        <RiSearchLine />
-                      </a>
+                    <Link href={`/websites/${website.id}`} className="text-primary-500 hover:text-primary-600">
+                      <RiSearchLine />
                     </Link>
                     <button type="button" className="text-gray-500 hover:text-gray-600">
                       <RiRefreshLine />
@@ -152,19 +150,19 @@ export function WebsiteTable({ websites, className }: WebsiteTableProps) {
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
-                        <DropdownMenuItem>
-                          <Link href={`/websites/${website.id}`}>
-                            <a className="w-full">View Details</a>
+                        <DropdownMenuItem asChild>
+                          <Link href={`/websites/${website.id}`} className="w-full">
+                            View Details
                           </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Link href={`/schema-analysis?websiteId=${website.id}`}>
-                            <a className="w-full">Run Schema Analysis</a>
+                        <DropdownMenuItem asChild>
+                          <Link href={`/schema-analysis?websiteId=${website.id}`} className="w-full">
+                            Run Schema Analysis
                           </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Link href={`/simulator?websiteId=${website.id}`}>
-                            <a className="w-full">Run AI Simulation</a>
+                        <DropdownMenuItem asChild>
+                          <Link href={`/simulator?websiteId=${website.id}`} className="w-full">
+                            Run AI Simulation
                           </Link>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
