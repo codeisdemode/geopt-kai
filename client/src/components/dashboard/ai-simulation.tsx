@@ -62,10 +62,8 @@ export function AISimulation({ simulations, className }: AISimulationProps) {
           <h3 className="font-medium text-gray-900">AI Simulation Results</h3>
           <div className="text-sm text-gray-500">Recent AI response previews</div>
         </div>
-        <Link href="/simulator">
-          <a className="text-sm text-primary-500 hover:text-primary-600 font-medium">
-            Run New Simulation
-          </a>
+        <Link href="/simulator" className="text-sm text-primary-500 hover:text-primary-600 font-medium">
+          Run New Simulation
         </Link>
       </div>
 
@@ -96,8 +94,8 @@ export function AISimulation({ simulations, className }: AISimulationProps) {
                 </div>
                 <div className="mt-3 text-xs text-gray-500 flex justify-between">
                   <span>Simulation date: {formatDate(simulation.createdAt)}</span>
-                  <Link href={`/simulator/${simulation.id}`}>
-                    <a className="text-primary-500 hover:text-primary-600">View Details</a>
+                  <Link href={`/simulator/${simulation.id}`} className="text-primary-500 hover:text-primary-600">
+                    View Details
                   </Link>
                 </div>
               </div>
