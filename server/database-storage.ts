@@ -331,125 +331,228 @@ export class DatabaseStorage implements IStorage {
 
   // Metric methods
   async getWebsiteMetrics(websiteId: number, limit?: number): Promise<Metric[]> {
-    let query = db
-      .select()
-      .from(metrics)
-      .where(eq(metrics.websiteId, websiteId))
-      .orderBy(desc(metrics.date));
+    let query = 'SELECT * FROM metrics WHERE website_id = $1 ORDER BY date DESC';
+    const params = [websiteId];
     
     if (limit) {
-      query = query.limit(limit);
+      query += ' LIMIT $2';
+      params.push(limit);
     }
     
-    return await query;
+    const result = await pool.query(query, params);
+    return result.rows;
   }
 
   async createMetric(metric: InsertMetric): Promise<Metric> {
-    const [newMetric] = await db.insert(metrics).values(metric).returning();
-    return newMetric;
+    const result = await pool.query(
+      `INSERT INTO metrics (
+        website_id, date, ai_visibility_score, mentions_count, 
+        semantic_coverage, eeat_score, created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW()) 
+      RETURNING *`,
+      [
+        metric.websiteId,
+        metric.date,
+        metric.aiVisibilityScore,
+        metric.mentionsCount,
+        metric.semanticCoverage,
+        metric.eeatScore
+      ]
+    );
+    return result.rows[0];
   }
 
   async getLatestMetrics(websiteId: number): Promise<Metric | undefined> {
-    const [metric] = await db
-      .select()
-      .from(metrics)
-      .where(eq(metrics.websiteId, websiteId))
-      .orderBy(desc(metrics.date))
-      .limit(1);
-    return metric;
+    const result = await pool.query(
+      'SELECT * FROM metrics WHERE website_id = $1 ORDER BY date DESC LIMIT 1',
+      [websiteId]
+    );
+    return result.rows[0];
   }
 
   // Recommendation methods
   async listRecommendations(websiteId: number): Promise<Recommendation[]> {
-    return await db
-      .select()
-      .from(recommendations)
-      .where(eq(recommendations.websiteId, websiteId));
+    const result = await pool.query(
+      'SELECT * FROM recommendations WHERE website_id = $1',
+      [websiteId]
+    );
+    return result.rows;
   }
 
   async createRecommendation(recommendation: InsertRecommendation): Promise<Recommendation> {
-    const [newRec] = await db.insert(recommendations).values(recommendation).returning();
-    return newRec;
+    const result = await pool.query(
+      `INSERT INTO recommendations (
+        website_id, title, description, priority, type, status, created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW()) 
+      RETURNING *`,
+      [
+        recommendation.websiteId,
+        recommendation.title,
+        recommendation.description,
+        recommendation.priority,
+        recommendation.type,
+        recommendation.status || 'pending'
+      ]
+    );
+    return result.rows[0];
   }
 
   async updateRecommendationStatus(id: number, status: string): Promise<Recommendation | undefined> {
-    const [updatedRec] = await db
-      .update(recommendations)
-      .set({
-        status,
-        updatedAt: new Date()
-      })
-      .where(eq(recommendations.id, id))
-      .returning();
-    return updatedRec;
+    const result = await pool.query(
+      `UPDATE recommendations 
+       SET status = $1, updated_at = NOW() 
+       WHERE id = $2 
+       RETURNING *`,
+      [status, id]
+    );
+    return result.rows[0];
   }
 
   // Simulation methods
   async getSimulation(id: number): Promise<Simulation | undefined> {
-    const [simulation] = await db.select().from(simulations).where(eq(simulations.id, id));
-    return simulation;
+    const result = await pool.query(
+      'SELECT * FROM simulations WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async listSimulations(websiteId: number): Promise<Simulation[]> {
-    return await db
-      .select()
-      .from(simulations)
-      .where(eq(simulations.websiteId, websiteId))
-      .orderBy(desc(simulations.createdAt));
+    const result = await pool.query(
+      'SELECT * FROM simulations WHERE website_id = $1 ORDER BY created_at DESC',
+      [websiteId]
+    );
+    return result.rows;
   }
 
   async createSimulation(simulation: InsertSimulation): Promise<Simulation> {
-    const [newSim] = await db.insert(simulations).values(simulation).returning();
-    return newSim;
+    const result = await pool.query(
+      `INSERT INTO simulations (
+        website_id, query, platform, result, included, created_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, NOW()) 
+      RETURNING *`,
+      [
+        simulation.websiteId,
+        simulation.query,
+        simulation.platform,
+        simulation.result,
+        simulation.included || false
+      ]
+    );
+    return result.rows[0];
   }
 
   // Prompt Template methods
   async getPromptTemplate(id: number): Promise<PromptTemplate | undefined> {
-    const [template] = await db.select().from(promptTemplates).where(eq(promptTemplates.id, id));
-    return template;
+    const result = await pool.query(
+      'SELECT * FROM prompt_templates WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async getPromptTemplateByName(organizationId: number, name: string): Promise<PromptTemplate | undefined> {
-    const [template] = await db
-      .select()
-      .from(promptTemplates)
-      .where(
-        and(
-          eq(promptTemplates.organizationId, organizationId),
-          eq(promptTemplates.name, name)
-        )
-      );
-    return template;
+    const result = await pool.query(
+      'SELECT * FROM prompt_templates WHERE organization_id = $1 AND name = $2',
+      [organizationId, name]
+    );
+    return result.rows[0];
   }
 
   async listPromptTemplates(organizationId: number): Promise<PromptTemplate[]> {
-    return await db
-      .select()
-      .from(promptTemplates)
-      .where(eq(promptTemplates.organizationId, organizationId));
+    const result = await pool.query(
+      'SELECT * FROM prompt_templates WHERE organization_id = $1',
+      [organizationId]
+    );
+    return result.rows;
   }
 
   async createPromptTemplate(template: InsertPromptTemplate): Promise<PromptTemplate> {
-    const [newTemplate] = await db.insert(promptTemplates).values(template).returning();
-    return newTemplate;
+    const result = await pool.query(
+      `INSERT INTO prompt_templates (
+        organization_id, name, description, content, tags, 
+        version, is_active, created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW()) 
+      RETURNING *`,
+      [
+        template.organizationId,
+        template.name,
+        template.description,
+        template.content,
+        template.tags || [],
+        template.version || 1,
+        template.isActive || true
+      ]
+    );
+    return result.rows[0];
   }
 
   async updatePromptTemplate(id: number, updates: Partial<PromptTemplate>): Promise<PromptTemplate | undefined> {
-    const [updatedTemplate] = await db
-      .update(promptTemplates)
-      .set({
-        ...updates,
-        updatedAt: new Date()
-      })
-      .where(eq(promptTemplates.id, id))
-      .returning();
-    return updatedTemplate;
+    // Construct the SET part of the query dynamically based on provided updates
+    const fields: string[] = [];
+    const values: any[] = [];
+    let paramCounter = 1;
+
+    // Add each field that needs to be updated
+    if (updates.name !== undefined) {
+      fields.push(`name = $${paramCounter++}`);
+      values.push(updates.name);
+    }
+    if (updates.description !== undefined) {
+      fields.push(`description = $${paramCounter++}`);
+      values.push(updates.description);
+    }
+    if (updates.content !== undefined) {
+      fields.push(`content = $${paramCounter++}`);
+      values.push(updates.content);
+    }
+    if (updates.tags !== undefined) {
+      fields.push(`tags = $${paramCounter++}`);
+      values.push(updates.tags);
+    }
+    if (updates.version !== undefined) {
+      fields.push(`version = $${paramCounter++}`);
+      values.push(updates.version);
+    }
+    if (updates.isActive !== undefined) {
+      fields.push(`is_active = $${paramCounter++}`);
+      values.push(updates.isActive);
+    }
+    
+    // Always update the updatedAt timestamp
+    fields.push(`updated_at = NOW()`);
+    
+    // If there are no fields to update, return early
+    if (fields.length === 0) {
+      const template = await this.getPromptTemplate(id);
+      return template;
+    }
+
+    // Add the ID as the last parameter
+    values.push(id);
+
+    const query = `
+      UPDATE prompt_templates 
+      SET ${fields.join(', ')} 
+      WHERE id = $${paramCounter} 
+      RETURNING *
+    `;
+
+    const result = await pool.query(query, values);
+    return result.rows[0];
   }
 
   // Prompt Execution methods
   async getPromptExecution(id: number): Promise<PromptExecution | undefined> {
-    const [execution] = await db.select().from(promptExecutions).where(eq(promptExecutions.id, id));
-    return execution;
+    const result = await pool.query(
+      'SELECT * FROM prompt_executions WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async listPromptExecutions(params: { 
@@ -458,97 +561,178 @@ export class DatabaseStorage implements IStorage {
     limit?: number;
     offset?: number;
   }): Promise<PromptExecution[]> {
-    let query = db.select().from(promptExecutions);
+    // Start building the query and parameters
+    let query = 'SELECT * FROM prompt_executions WHERE 1=1';
+    const queryParams: any[] = [];
+    let paramIndex = 1;
     
+    // Add conditions as needed
     if (params.promptTemplateId) {
-      query = query.where(eq(promptExecutions.promptTemplateId, params.promptTemplateId));
+      query += ` AND prompt_template_id = $${paramIndex}`;
+      queryParams.push(params.promptTemplateId);
+      paramIndex++;
     }
     
     if (params.userId) {
-      query = query.where(eq(promptExecutions.userId, params.userId));
+      query += ` AND user_id = $${paramIndex}`;
+      queryParams.push(params.userId);
+      paramIndex++;
     }
     
-    query = query.orderBy(desc(promptExecutions.createdAt));
+    // Add ordering
+    query += ' ORDER BY created_at DESC';
     
+    // Add limit and offset if specified
     if (params.limit) {
-      query = query.limit(params.limit);
+      query += ` LIMIT $${paramIndex}`;
+      queryParams.push(params.limit);
+      paramIndex++;
     }
     
     if (params.offset) {
-      query = query.offset(params.offset);
+      query += ` OFFSET $${paramIndex}`;
+      queryParams.push(params.offset);
+      paramIndex++;
     }
     
-    return await query;
+    const result = await pool.query(query, queryParams);
+    return result.rows;
   }
 
   async createPromptExecution(execution: InsertPromptExecution): Promise<PromptExecution> {
-    const [newExecution] = await db.insert(promptExecutions).values(execution).returning();
-    return newExecution;
+    const result = await pool.query(
+      `INSERT INTO prompt_executions (
+        prompt_template_id, user_id, input, output, 
+        token_count, execution_time_ms, model, created_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, NOW()) 
+      RETURNING *`,
+      [
+        execution.promptTemplateId,
+        execution.userId,
+        execution.input,
+        execution.output || null,
+        execution.tokenCount || 0,
+        execution.executionTimeMs || 0,
+        execution.model
+      ]
+    );
+    return result.rows[0];
   }
 
   // Prompt Feedback methods
   async getPromptFeedback(id: number): Promise<PromptFeedback | undefined> {
-    const [feedback] = await db.select().from(promptFeedback).where(eq(promptFeedback.id, id));
-    return feedback;
+    const result = await pool.query(
+      'SELECT * FROM prompt_feedback WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async listPromptFeedback(promptExecutionId: number): Promise<PromptFeedback[]> {
-    return await db
-      .select()
-      .from(promptFeedback)
-      .where(eq(promptFeedback.promptExecutionId, promptExecutionId));
+    const result = await pool.query(
+      'SELECT * FROM prompt_feedback WHERE prompt_execution_id = $1',
+      [promptExecutionId]
+    );
+    return result.rows;
   }
 
   async createPromptFeedback(feedback: InsertPromptFeedback): Promise<PromptFeedback> {
-    const [newFeedback] = await db.insert(promptFeedback).values(feedback).returning();
-    return newFeedback;
+    const result = await pool.query(
+      `INSERT INTO prompt_feedback (
+        prompt_execution_id, user_id, rating, comment, created_at
+      ) 
+      VALUES ($1, $2, $3, $4, NOW()) 
+      RETURNING *`,
+      [
+        feedback.promptExecutionId,
+        feedback.userId,
+        feedback.rating,
+        feedback.comment
+      ]
+    );
+    return result.rows[0];
   }
 
   // Prompt Experiment methods
   async getPromptExperiment(id: number): Promise<PromptExperiment | undefined> {
-    const [experiment] = await db.select().from(promptExperiments).where(eq(promptExperiments.id, id));
-    return experiment;
+    const result = await pool.query(
+      'SELECT * FROM prompt_experiments WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async listPromptExperiments(organizationId: number): Promise<PromptExperiment[]> {
-    return await db
-      .select()
-      .from(promptExperiments)
-      .where(eq(promptExperiments.organizationId, organizationId));
+    const result = await pool.query(
+      'SELECT * FROM prompt_experiments WHERE organization_id = $1',
+      [organizationId]
+    );
+    return result.rows;
   }
 
   async createPromptExperiment(experiment: InsertPromptExperiment): Promise<PromptExperiment> {
-    const [newExperiment] = await db.insert(promptExperiments).values(experiment).returning();
-    return newExperiment;
+    const result = await pool.query(
+      `INSERT INTO prompt_experiments (
+        organization_id, name, description, 
+        status, created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, NOW(), NOW()) 
+      RETURNING *`,
+      [
+        experiment.organizationId,
+        experiment.name,
+        experiment.description || null,
+        experiment.status || 'draft'
+      ]
+    );
+    return result.rows[0];
   }
 
   async updatePromptExperimentStatus(id: number, status: string): Promise<PromptExperiment | undefined> {
-    const [updatedExperiment] = await db
-      .update(promptExperiments)
-      .set({
-        status,
-        updatedAt: new Date()
-      })
-      .where(eq(promptExperiments.id, id))
-      .returning();
-    return updatedExperiment;
+    const result = await pool.query(
+      `UPDATE prompt_experiments 
+       SET status = $1, updated_at = NOW() 
+       WHERE id = $2 
+       RETURNING *`,
+      [status, id]
+    );
+    return result.rows[0];
   }
 
   // Experiment Variant methods
   async getExperimentVariant(id: number): Promise<ExperimentVariant | undefined> {
-    const [variant] = await db.select().from(experimentVariants).where(eq(experimentVariants.id, id));
-    return variant;
+    const result = await pool.query(
+      'SELECT * FROM experiment_variants WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
   }
 
   async listExperimentVariants(experimentId: number): Promise<ExperimentVariant[]> {
-    return await db
-      .select()
-      .from(experimentVariants)
-      .where(eq(experimentVariants.experimentId, experimentId));
+    const result = await pool.query(
+      'SELECT * FROM experiment_variants WHERE experiment_id = $1',
+      [experimentId]
+    );
+    return result.rows;
   }
 
   async createExperimentVariant(variant: InsertExperimentVariant): Promise<ExperimentVariant> {
-    const [newVariant] = await db.insert(experimentVariants).values(variant).returning();
-    return newVariant;
+    const result = await pool.query(
+      `INSERT INTO experiment_variants (
+        experiment_id, name, prompt_content, variant_metadata, 
+        performance_metrics, created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, NOW(), NOW()) 
+      RETURNING *`,
+      [
+        variant.experimentId,
+        variant.name,
+        variant.promptContent,
+        variant.variantMetadata || {},
+        variant.performanceMetrics || {}
+      ]
+    );
+    return result.rows[0];
   }
 }
