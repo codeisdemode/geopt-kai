@@ -192,12 +192,22 @@ export default function PromptMonitoring() {
     setMonitoredPrompts(monitoredPrompts.filter(prompt => prompt.id !== id));
   };
 
-  const { data: templates, isLoading: templatesLoading } = useQuery<PromptTemplate[]>({
+  const { 
+    data: templates, 
+    isLoading: templatesLoading, 
+    isError: templatesError 
+  } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates"],
+    retry: 1, // Only retry once to avoid excessive error logging
   });
 
-  const { data: executions, isLoading: executionsLoading } = useQuery<PromptExecution[]>({
+  const { 
+    data: executions, 
+    isLoading: executionsLoading,
+    isError: executionsError 
+  } = useQuery<PromptExecution[]>({
     queryKey: ["/api/prompt-executions"],
+    retry: 1, // Only retry once to avoid excessive error logging
   });
 
   return (
@@ -401,6 +411,13 @@ export default function PromptMonitoring() {
                 <CardContent>
                   {templatesLoading ? (
                     <div className="text-center py-4">Loading templates...</div>
+                  ) : templatesError ? (
+                    <div className="text-center py-8">
+                      <p className="text-gray-500 mb-4">
+                        Unable to load templates. The prompt templates database may not be set up yet.
+                      </p>
+                      <Button>Set Up Prompt Templates</Button>
+                    </div>
                   ) : templates && templates.length > 0 ? (
                     <Table>
                       <TableHeader>
@@ -479,6 +496,13 @@ export default function PromptMonitoring() {
                 <CardContent>
                   {executionsLoading ? (
                     <div className="text-center py-4">Loading executions...</div>
+                  ) : executionsError ? (
+                    <div className="text-center py-8">
+                      <p className="text-gray-500 mb-4">
+                        Unable to load executions. The prompt executions database may not be set up yet.
+                      </p>
+                      <Button>Set Up Executions</Button>
+                    </div>
                   ) : executions && executions.length > 0 ? (
                     <Table>
                       <TableHeader>
