@@ -935,6 +935,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     apiVersion: "2023-10-16",
   });
 
+  // Subscription Plans API
+  apiRouter.get("/subscription-plans", async (req: Request, res: Response) => {
+    try {
+      const plans = await storage.listSubscriptionPlans();
+      res.json(plans);
+    } catch (error: any) {
+      console.error("Error fetching subscription plans:", error);
+      res.status(500).json({ error: "Failed to retrieve subscription plans" });
+    }
+  });
+
   // Stripe Subscription API
   apiRouter.post("/get-or-create-subscription", async (req: Request, res: Response) => {
     try {

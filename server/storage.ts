@@ -170,7 +170,7 @@ export class MemStorage implements IStorage {
       {
         name: "Solo",
         description: "Get started with basic monitoring and analytics",
-        price: "89",
+        price: "8900",  // In cents ($89.00)
         interval: "month",
         features: [
           "2 monitors",
@@ -188,12 +188,13 @@ export class MemStorage implements IStorage {
         aiOverviews: false,
         overviewResponses: 0,
         seats: 1,
-        isActive: true
+        isActive: true,
+        stripePriceId: "price_solo"  // This will be replaced with a real Stripe price ID
       },
       {
         name: "Startup",
         description: "Get started with basic monitoring and analytics",
-        price: "199",
+        price: "19900",  // In cents ($199.00)
         interval: "month",
         features: [
           "5 monitors",
@@ -213,12 +214,13 @@ export class MemStorage implements IStorage {
         aiOverviews: true,
         overviewResponses: 350,
         seats: 2,
-        isActive: true
+        isActive: true,
+        stripePriceId: "price_startup"  // This will be replaced with a real Stripe price ID
       },
       {
         name: "Business",
         description: "Advanced features for growing businesses",
-        price: "499",
+        price: "49900",  // In cents ($499.00)
         interval: "month",
         features: [
           "15 monitors",
@@ -238,7 +240,8 @@ export class MemStorage implements IStorage {
         aiOverviews: true,
         overviewResponses: 750,
         seats: 5,
-        isActive: true
+        isActive: true,
+        stripePriceId: "price_business"  // This will be replaced with a real Stripe price ID
       }
     ];
     
@@ -250,7 +253,6 @@ export class MemStorage implements IStorage {
       const newPlan: SubscriptionPlan = {
         ...plan,
         id,
-        stripePriceId: null,
         createdAt: now,
         updatedAt: now
       };
