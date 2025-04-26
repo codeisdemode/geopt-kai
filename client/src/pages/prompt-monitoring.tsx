@@ -450,7 +450,7 @@ export default function PromptMonitoring() {
                               </Badge>
                             </TableCell>
                             <TableCell>
-                              {format(new Date(template.updatedAt), "MMM d, yyyy")}
+                              {template.updatedAt ? format(new Date(template.updatedAt), "MMM d, yyyy") : "N/A"}
                             </TableCell>
                             <TableCell>
                               <DropdownMenu>
@@ -533,7 +533,7 @@ export default function PromptMonitoring() {
                               ${Number(execution.cost || 0).toFixed(4)}
                             </TableCell>
                             <TableCell>
-                              {format(new Date(execution.createdAt), "MMM d, yyyy")}
+                              {execution.createdAt ? format(new Date(execution.createdAt), "MMM d, yyyy") : "N/A"}
                             </TableCell>
                             <TableCell>
                               <DropdownMenu>
