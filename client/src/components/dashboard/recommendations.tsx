@@ -69,10 +69,8 @@ export function Recommendations({ recommendations, className }: RecommendationsP
           <h3 className="font-medium text-gray-900">Priority Recommendations</h3>
           <div className="text-sm text-gray-500">Highest impact improvements</div>
         </div>
-        <Link href="/recommendations">
-          <a className="text-sm text-primary-500 hover:text-primary-600 font-medium">
-            View All
-          </a>
+        <Link href="/recommendations" className="text-sm text-primary-500 hover:text-primary-600 font-medium">
+          View All
         </Link>
       </div>
 

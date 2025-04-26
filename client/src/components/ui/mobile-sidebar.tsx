@@ -21,18 +21,17 @@ export function MobileSidebar() {
     const isActive = href === "/" ? location === href : location.startsWith(href);
     
     return (
-      <Link href={href}>
-        <a
-          className={`flex items-center px-3 py-2 rounded-md mb-1 ${
-            isActive
-              ? "text-primary-500 bg-primary-50 font-medium"
-              : "text-gray-700 hover:bg-gray-50"
-          }`}
-          onClick={onClick}
-        >
-          <Icon className="mr-3 text-lg" />
-          <span>{children}</span>
-        </a>
+      <Link 
+        href={href}
+        onClick={onClick}
+        className={`flex items-center px-3 py-2 rounded-md mb-1 ${
+          isActive
+            ? "text-primary-500 bg-primary-50 font-medium"
+            : "text-gray-700 hover:bg-gray-50"
+        }`}
+      >
+        <Icon className="mr-3 text-lg" />
+        <span>{children}</span>
       </Link>
     );
   };
