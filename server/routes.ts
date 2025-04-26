@@ -376,8 +376,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Detected language: ${detectedLanguage}, title found: ${$('title').length > 0}`);
       
       
-      // Extract basic data
-      const title = $('title').text() || 'Untitled Page';
+      // Extract basic data and limit lengths to fit database columns
+      let title = $('title').text() || 'Untitled Page';
+      // Truncate title to prevent database errors (varchar 255 limit)
+      if (title.length > 250) {
+        console.log(`Title too long (${title.length} chars), truncating: ${title.substring(0, 50)}...`);
+        title = title.substring(0, 250);
+      }
+      
       const content = $('body').text().trim();
       const hasSchema = $('script[type="application/ld+json"]').length > 0;
       
@@ -394,8 +400,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
       
+      // Truncate URL if needed (database limit is 255 chars)
+      let pageUrl = url;
+      if (pageUrl.length > 250) {
+        console.log(`URL too long (${pageUrl.length} chars), truncating: ${pageUrl.substring(0, 50)}...`);
+        pageUrl = pageUrl.substring(0, 250);
+      }
+      
       // Check if page already exists
-      let page = await storage.getPageByUrl(parseInt(websiteId), url);
+      let page = await storage.getPageByUrl(parseInt(websiteId), pageUrl);
       
       let eeatScore = 0;
       let schemaCompleteness = 0;
@@ -503,7 +516,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!page) {
         page = await storage.createPage({
           websiteId: parseInt(websiteId),
-          url,
+          url: pageUrl, // Use the potentially truncated URL
           title,
           content,
           hasSchema,
