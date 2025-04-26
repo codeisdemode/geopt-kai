@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate, truncateUrl } from "@/lib/utils";
 import { 
   RiGlobalLine, RiEyeLine, RiCodeBoxLine, 
-  RiAwardLine, RiChat1Line, RiRefreshLine 
+  RiAwardLine, RiChat1Line, RiRefreshLine, RiRobotLine
 } from "react-icons/ri";
 import { Link } from "wouter";
 import { VisibilityChart } from "@/components/dashboard/visibility-chart";
