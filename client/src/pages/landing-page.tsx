@@ -74,7 +74,7 @@ export default function LandingPage() {
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-800 py-20 md:py-32 overflow-hidden">
-        <style jsx global>{`
+        <style>{`
           @keyframes float {
             0% { transform: translate(0, 0) rotate(0deg); }
             50% { transform: translate(20px, -30px) rotate(180deg); }
