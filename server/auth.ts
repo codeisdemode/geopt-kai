@@ -7,10 +7,25 @@ import { promisify } from "util";
 import { storage } from "./storage";
 import { User } from "@shared/schema";
 
+// Add type for Express session
 declare global {
   namespace Express {
-    interface User extends Omit<User, 'passwordHash'> {
+    interface User {
+      id: number;
+      name: string;
+      email: string;
       passwordHash: string;
+      role: string;
+      avatar: string | null;
+      subscriptionPlanId: number | null;
+      subscriptionStatus: string | null;
+      stripeCustomerId: string | null;
+      stripeSubscriptionId: string | null;
+      trialEndsAt: Date | null;
+      usageData: any | null;
+      lastLoginAt: Date | null;
+      createdAt: Date;
+      updatedAt: Date;
     }
   }
 }
@@ -105,7 +120,7 @@ export function setupAuth(app: Express) {
       const user = await storage.createUser({
         name: req.body.name,
         email: req.body.email,
-        password: hashedPassword,
+        passwordHash: hashedPassword,
         role: "user",
         // Start with free tier (no subscription)
         subscriptionPlanId: null,
@@ -116,8 +131,8 @@ export function setupAuth(app: Express) {
       req.login(user, (err) => {
         if (err) return next(err);
         
-        // Don't send password back to client
-        const { password, ...userWithoutPassword } = user;
+        // Don't send passwordHash back to client
+        const { passwordHash, ...userWithoutPassword } = user;
         res.status(201).json(userWithoutPassword);
       });
     } catch (error) {
@@ -133,8 +148,8 @@ export function setupAuth(app: Express) {
       req.login(user, (loginErr) => {
         if (loginErr) return next(loginErr);
         
-        // Don't send password back to client
-        const { password, ...userWithoutPassword } = user;
+        // Don't send passwordHash back to client
+        const { passwordHash, ...userWithoutPassword } = user;
         return res.json(userWithoutPassword);
       });
     })(req, res, next);
@@ -152,8 +167,8 @@ export function setupAuth(app: Express) {
       return res.status(401).json({ error: "Not authenticated" });
     }
     
-    // Don't send password back to client
-    const { password, ...userWithoutPassword } = req.user;
+    // Don't send passwordHash back to client
+    const { passwordHash, ...userWithoutPassword } = req.user;
     res.json(userWithoutPassword);
   });
 
