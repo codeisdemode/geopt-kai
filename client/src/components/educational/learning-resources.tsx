@@ -20,6 +20,13 @@ import {
 } from 'lucide-react';
 import { PersistentSearch } from "@/components/ui/persistent-search";
 import { useLocalStorage } from '@/hooks/use-local-storage';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 // Types for educational resources
 interface Resource {
@@ -196,7 +203,7 @@ export default function LearningResources({ className = '' }: LearningResourcesP
   const [viewMode, setViewMode] = useState<'all' | 'bookmarked' | 'started' | 'completed'>('all');
   
   // Extract all unique topics for filter options
-  const allTopics = [...new Set(RESOURCES.flatMap(resource => resource.topics))];
+  const allTopics = Array.from(new Set(RESOURCES.flatMap(resource => resource.topics)));
   
   // Filter resources based on current filters
   const getFilteredResources = () => {

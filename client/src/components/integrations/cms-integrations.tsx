@@ -236,7 +236,7 @@ export default function CMSIntegrations({ className = '' }: CMSIntegrationsProps
       toast({
         title: `${integration.name} integration installed`,
         description: "Follow the configuration steps to complete setup.",
-        variant: "success"
+        variant: "default"
       });
     }, 1500);
   };
@@ -258,7 +258,7 @@ export default function CMSIntegrations({ className = '' }: CMSIntegrationsProps
       toast({
         title: `${integration.name} integration configured`,
         description: "Your website is now optimized for AI search engines.",
-        variant: "success"
+        variant: "default"
       });
     }, 1500);
   };
@@ -326,7 +326,7 @@ export default function CMSIntegrations({ className = '' }: CMSIntegrationsProps
       toast({
         title: "CMS detected: WordPress",
         description: "You can now install the WordPress integration.",
-        variant: "success"
+        variant: "default"
       });
     }, 2000);
   };
