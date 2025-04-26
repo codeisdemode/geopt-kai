@@ -15,6 +15,7 @@ import CompetitiveAnalysis from "@/pages/competitive-analysis";
 import Reports from "@/pages/reports";
 import WebsiteDetailPage from "@/components/website-detail/website-detail-page";
 import AuthPage from "@/pages/auth-page";
+import AccountPage from "@/pages/account-page";
 import SubscriptionPage from "@/pages/subscription";
 import LandingPage from "@/pages/landing-page";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -30,6 +31,7 @@ function Router() {
       
       {/* Protected routes */}
       <ProtectedRoute path="/dashboard" component={Dashboard} />
+      <ProtectedRoute path="/account" component={AccountPage} />
       <ProtectedRoute path="/websites" component={Websites} />
       <Route path="/websites/:id">
         {(params) => <WebsiteDetailPage params={params} />}
