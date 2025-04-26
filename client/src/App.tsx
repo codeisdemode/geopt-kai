@@ -106,6 +106,7 @@ function Router() {
       {/* Protected routes */}
       <ProtectedRoute path="/dashboard" component={Dashboard} />
       <ProtectedRoute path="/account" component={AccountPage} />
+      <ProtectedRoute path="/preferences" component={PreferencesPage} />
       <Route path="/profile">
         {() => <Redirect to="/account" />}
       </Route>

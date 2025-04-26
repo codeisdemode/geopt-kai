@@ -76,13 +76,13 @@ export default function PreferencesPage() {
     fr: "French",
     es: "Spanish",
     de: "German",
-    it: "Italian",
-    ja: "Japanese",
     zh: "Chinese",
-    ko: "Korean",
+    ja: "Japanese",
     pt: "Portuguese",
     ru: "Russian",
-    nl: "Dutch"
+    ar: "Arabic",
+    hi: "Hindi",
+    ko: "Korean"
   };
 
   return (
