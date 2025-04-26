@@ -107,17 +107,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate metrics for a website after indexing
   apiRouter.post("/websites/generate-metrics", async (req: Request, res: Response) => {
     try {
+      console.log("Generating metrics with body:", JSON.stringify(req.body));
       const { websiteId, date, aiVisibilityScore, mentionsCount, semanticCoverage, eeatScore } = req.body;
       
       if (!websiteId || !date) {
+        console.log("Missing required fields. websiteId or date is missing.");
         return res.status(400).json({ message: "websiteId and date are required" });
       }
       
+      console.log(`Looking up website with ID: ${websiteId}`);
       const website = await storage.getWebsite(parseInt(websiteId));
       if (!website) {
+        console.log(`Website with ID ${websiteId} not found.`);
         return res.status(404).json({ message: "Website not found" });
       }
       
+      console.log(`Creating metrics for website: ${website.url}`);
       // Create the metric
       const metric = await storage.createMetric({
         websiteId: parseInt(websiteId),
@@ -128,8 +133,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         eeatScore: eeatScore || 70 + Math.floor(Math.random() * 20)
       });
       
+      console.log("Metric created successfully:", JSON.stringify(metric));
       res.status(201).json(metric);
     } catch (error) {
+      console.error("Error generating metrics:", error);
       res.status(500).json({ message: "Failed to generate metrics", error: (error as Error).message });
     }
   });
