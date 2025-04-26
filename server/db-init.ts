@@ -13,6 +13,7 @@ const pool = new Pool({
 
 // Initialize Drizzle
 export const db = drizzle({ client: pool, schema });
+export { pool };
 
 // Initialize database with fake data for development
 export async function initializeDatabase() {
@@ -20,60 +21,51 @@ export async function initializeDatabase() {
     console.log("Initializing database...");
     
     // Check if we have any users with properly set email
-    const existingUsers = await db.select().from(schema.users).where(({ select }) => ({
-      condition: `email IS NOT NULL`
-    }));
+    const existingUsers = await pool.query('SELECT * FROM users WHERE email IS NOT NULL LIMIT 1');
     
-    if (existingUsers.length === 0) {
+    if (existingUsers.rowCount === 0) {
       console.log("No users found with proper schema, updating...");
       
       try {
         // First try to update existing users with emails
-        await db.execute(
-          'UPDATE users SET email = username || \'@example.com\' WHERE email IS NULL'
-        );
+        await pool.query('UPDATE users SET email = username || \'@example.com\' WHERE email IS NULL');
         
-        const [user] = await db.select().from(schema.users).limit(1);
+        const users = await pool.query('SELECT * FROM users LIMIT 1');
+        const user = users.rows?.[0];
         
         if (user) {
           console.log("Updated existing users with email addresses.");
           
           // Create test organization if it doesn't exist
           let orgId = 0;
-          const existingOrgs = await db.select().from(schema.organizations).limit(1);
+          const existingOrgs = await pool.query('SELECT * FROM organizations LIMIT 1');
           
-          if (existingOrgs.length === 0) {
-            const [org] = await db.insert(schema.organizations).values({
-              name: "Test Organization",
-              createdAt: new Date(),
-              updatedAt: new Date()
-            }).returning();
+          if (existingOrgs.rowCount === 0) {
+            const result = await pool.query(
+              'INSERT INTO organizations (name, created_at, updated_at) VALUES ($1, NOW(), NOW()) RETURNING id',
+              ["Test Organization"]
+            );
             
-            orgId = org.id;
+            orgId = result.rows[0].id;
             console.log("Created test organization.");
           } else {
-            orgId = existingOrgs[0].id;
+            orgId = existingOrgs.rows[0].id;
           }
           
           // Check if we have websites
-          const existingWebsites = await db.select().from(schema.websites).limit(1);
+          const existingWebsites = await pool.query('SELECT * FROM websites LIMIT 1');
           
-          if (existingWebsites.length === 0) {
+          if (existingWebsites.rowCount === 0) {
             // Create test websites
-            await db.insert(schema.websites).values([
-              {
-                url: "https://techgadgets.com",
-                organizationId: orgId,
-                createdAt: new Date(),
-                updatedAt: new Date()
-              },
-              {
-                url: "https://ecofriendly.org",
-                organizationId: orgId,
-                createdAt: new Date(),
-                updatedAt: new Date()
-              }
-            ]);
+            await pool.query(
+              'INSERT INTO websites (url, organization_id, created_at, updated_at) VALUES ($1, $2, NOW(), NOW())',
+              ["https://techgadgets.com", orgId]
+            );
+            
+            await pool.query(
+              'INSERT INTO websites (url, organization_id, created_at, updated_at) VALUES ($1, $2, NOW(), NOW())',
+              ["https://ecofriendly.org", orgId]
+            );
             
             console.log("Created test websites.");
           }
@@ -82,37 +74,29 @@ export async function initializeDatabase() {
         console.error("Error updating existing users:", updateError);
         
         // Create test user
-        await db.insert(schema.users).values({
-          name: "testuser",
-          email: "test@example.com",
-          passwordHash: "$2b$10$LLY3xmSaZSbSXGXdvDON4.E4pfB5eQVdHntw9vVA4E1hwY7..F8lW", // password123
-          role: "user",
-          createdAt: new Date(),
-          updatedAt: new Date()
-        });
+        await pool.query(
+          'INSERT INTO users (name, email, password_hash, role, created_at, updated_at) VALUES ($1, $2, $3, $4, NOW(), NOW())',
+          ["testuser", "test@example.com", "$2b$10$LLY3xmSaZSbSXGXdvDON4.E4pfB5eQVdHntw9vVA4E1hwY7..F8lW", "user"] // password123
+        );
         
         // Create test organization
-        const [org] = await db.insert(schema.organizations).values({
-          name: "Test Organization",
-          createdAt: new Date(),
-          updatedAt: new Date()
-        }).returning();
+        const orgResult = await pool.query(
+          'INSERT INTO organizations (name, created_at, updated_at) VALUES ($1, NOW(), NOW()) RETURNING id',
+          ["Test Organization"]
+        );
+        
+        const orgId = orgResult.rows[0].id;
         
         // Create test websites
-        await db.insert(schema.websites).values([
-          {
-            url: "https://techgadgets.com",
-            organizationId: org.id,
-            createdAt: new Date(),
-            updatedAt: new Date()
-          },
-          {
-            url: "https://ecofriendly.org",
-            organizationId: org.id,
-            createdAt: new Date(),
-            updatedAt: new Date()
-          }
-        ]);
+        await pool.query(
+          'INSERT INTO websites (url, organization_id, created_at, updated_at) VALUES ($1, $2, NOW(), NOW())',
+          ["https://techgadgets.com", orgId]
+        );
+        
+        await pool.query(
+          'INSERT INTO websites (url, organization_id, created_at, updated_at) VALUES ($1, $2, NOW(), NOW())',
+          ["https://ecofriendly.org", orgId]
+        );
         
         console.log("Created new test data from scratch.");
       }
