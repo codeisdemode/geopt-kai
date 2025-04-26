@@ -54,7 +54,7 @@ export function MobileSidebar() {
           
           <nav className="flex-1 p-4 space-y-1">
             <div className="text-xs uppercase text-gray-500 font-medium mb-2 pl-2">Main</div>
-            <MenuItem href="/" icon={RiDashboardLine} onClick={() => setOpen(false)}>Dashboard</MenuItem>
+            <MenuItem href="/dashboard" icon={RiDashboardLine} onClick={() => setOpen(false)}>Dashboard</MenuItem>
             <MenuItem href="/websites" icon={RiGlobalLine} onClick={() => setOpen(false)}>Websites</MenuItem>
             <MenuItem href="/simulator" icon={RiRobotLine} onClick={() => setOpen(false)}>AI Simulator</MenuItem>
             <MenuItem href="/reports" icon={RiFileList3Line} onClick={() => setOpen(false)}>Reports</MenuItem>
