@@ -19,6 +19,7 @@ import AccountPage from "@/pages/account-page";
 import SubscriptionPage from "@/pages/subscription";
 import LandingPage from "@/pages/landing-page";
 import WebsiteIndexingPage from "@/pages/website-indexing";
+import PreferencesPage from "@/pages/preferences";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { UserPreferencesProvider } from "@/hooks/use-user-preferences";
 import { ProtectedRoute } from "./lib/protected-route";
