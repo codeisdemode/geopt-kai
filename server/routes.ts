@@ -346,12 +346,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Website not found" });
       }
       
-      // Fetch the URL
-      const response = await fetch(url);
-      const html = await response.text();
+      // Fetch the URL with improved headers for international sites
+      console.log(`Attempting to fetch URL: ${url}`);
+      const response = await fetch(url, {
+        headers: {
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': '*',
+          'User-Agent': 'Mozilla/5.0 (compatible; Geopt/1.0; +https://geopt.app/crawler)',
+          'Accept-Encoding': 'gzip, deflate, br'
+        }
+      });
       
-      // Parse with Cheerio
-      const $ = cheerio.load(html);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const html = await response.text();
+      console.log(`Successfully fetched URL: ${url}, content length: ${html.length} bytes`);
+      
+      if (html.length === 0) {
+        throw new Error(`Empty content received from ${url}`);
+      }
+      
+      // Parse with Cheerio with better encoding handling
+      const $ = cheerio.load(html, {
+        decodeEntities: true,
+        normalizeWhitespace: true
+      });
+      
+      // Log detection of content
+      const detectedLanguage = $('html').attr('lang') || 'unknown';
+      console.log(`Detected language: ${detectedLanguage}, title found: ${$('title').length > 0}`);
+      
       
       // Extract basic data
       const title = $('title').text() || 'Untitled Page';
