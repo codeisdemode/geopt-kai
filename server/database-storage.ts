@@ -63,12 +63,14 @@ export class DatabaseStorage implements IStorage {
   async createUser(user: InsertUser): Promise<User> {
     const result = await pool.query(
       `INSERT INTO users (
-        name, email, password_hash, role, subscription_plan_id, 
+        username, password, name, email, password_hash, role, subscription_plan_id, 
         subscription_status, created_at, updated_at
       ) 
-      VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW()) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW()) 
       RETURNING *`, 
       [
+        user.name, // Use name as username
+        user.passwordHash, // Use passwordHash as password too
         user.name, 
         user.email, 
         user.passwordHash, 
