@@ -20,7 +20,79 @@ import SubscriptionPage from "@/pages/subscription";
 import LandingPage from "@/pages/landing-page";
 import WebsiteIndexingPage from "@/pages/website-indexing";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { UserPreferencesProvider } from "@/hooks/use-user-preferences";
 import { ProtectedRoute } from "./lib/protected-route";
+import { useEffect } from "react";
+
+// Theme detection and application
+function ThemeHandler() {
+  // Use CSS media query to determine system preference
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    
+    // Check for saved theme preference or use system default
+    const savedTheme = localStorage.getItem('geopt-theme');
+    
+    const applyTheme = (theme: string | null) => {
+      if (theme === 'dark' || (theme === 'system' && mediaQuery.matches) || (!theme && mediaQuery.matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    };
+    
+    // Apply theme immediately
+    applyTheme(savedTheme);
+    
+    // Listen for system preference changes
+    const handleChange = (e: MediaQueryListEvent) => {
+      const currentTheme = localStorage.getItem('geopt-theme');
+      if (currentTheme === 'system' || !currentTheme) {
+        applyTheme('system');
+      }
+    };
+    
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+  
+  return null;
+}
+
+function SessionTracker() {
+  const { user } = useAuth();
+  
+  // Track active sessions
+  useEffect(() => {
+    if (user) {
+      // Record session start time
+      const sessionStart = Date.now();
+      localStorage.setItem('geopt-session-start', sessionStart.toString());
+      
+      // Update last activity time
+      const updateActivity = () => {
+        localStorage.setItem('geopt-last-activity', Date.now().toString());
+      };
+      
+      // Set initial activity time
+      updateActivity();
+      
+      // Update on user interaction
+      const events = ['mousedown', 'keydown', 'touchstart', 'scroll'];
+      events.forEach(event => {
+        window.addEventListener(event, updateActivity);
+      });
+      
+      return () => {
+        events.forEach(event => {
+          window.removeEventListener(event, updateActivity);
+        });
+      };
+    }
+  }, [user]);
+  
+  return null;
+}
 
 function Router() {
   return (
@@ -62,10 +134,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <UserPreferencesProvider>
+          <TooltipProvider>
+            <Toaster />
+            <ThemeHandler />
+            <SessionTracker />
+            <Router />
+          </TooltipProvider>
+        </UserPreferencesProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
