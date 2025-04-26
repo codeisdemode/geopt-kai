@@ -1,3 +1,4 @@
+import { useState, useCallback, useEffect } from 'react';
 import { useLocalStorage } from './use-local-storage';
 
 interface SearchHistoryItem {
@@ -6,53 +7,93 @@ interface SearchHistoryItem {
   category?: string;
 }
 
-export function useSearchHistory(maxItems: number = 20) {
+export function useSearchHistory(maxHistorySize: number = 20) {
   const [searchHistory, setSearchHistory] = useLocalStorage<SearchHistoryItem[]>(
     'geopt-search-history',
     []
   );
 
-  const addToHistory = (query: string, category?: string) => {
-    // Don't add empty queries
-    if (!query.trim()) return;
-    
-    // Add to history, avoiding duplicates and maintaining recency
-    setSearchHistory(prev => {
-      const filtered = prev.filter(item => item.query !== query);
-      return [
-        { query, timestamp: Date.now(), category },
-        ...filtered,
-      ].slice(0, maxItems);
-    });
-  };
+  // Add a new search query to history
+  const addToHistory = useCallback(
+    (query: string, category?: string) => {
+      if (!query.trim()) return;
+      
+      setSearchHistory((prevHistory) => {
+        // Remove any existing entry with the same query (for the same category if provided)
+        const filteredHistory = category
+          ? prevHistory.filter(
+              (item) => 
+                !(item.query === query && item.category === category)
+            )
+          : prevHistory.filter((item) => item.query !== query);
+        
+        // Add the new query to the beginning
+        const newHistory = [
+          { query, timestamp: Date.now(), category },
+          ...filteredHistory,
+        ];
+        
+        // Limit the history size
+        return newHistory.slice(0, maxHistorySize);
+      });
+    },
+    [setSearchHistory, maxHistorySize]
+  );
 
-  const clearHistory = () => {
-    setSearchHistory([]);
-  };
+  // Get recent queries, optionally filtered by category
+  const getRecentQueries = useCallback(
+    (limit?: number, category?: string) => {
+      let filteredHistory = category
+        ? searchHistory.filter((item) => item.category === category)
+        : searchHistory;
+      
+      // Sort by timestamp (newest first)
+      filteredHistory = [...filteredHistory].sort(
+        (a, b) => b.timestamp - a.timestamp
+      );
+      
+      // Return just the query strings
+      return filteredHistory
+        .slice(0, limit || filteredHistory.length)
+        .map((item) => item.query);
+    },
+    [searchHistory]
+  );
 
-  const removeFromHistory = (query: string) => {
-    setSearchHistory(prev => prev.filter(item => item.query !== query));
-  };
+  // Remove a query from history
+  const removeFromHistory = useCallback(
+    (query: string, category?: string) => {
+      setSearchHistory((prevHistory) => {
+        return prevHistory.filter((item) => {
+          if (category) {
+            return !(item.query === query && item.category === category);
+          }
+          return item.query !== query;
+        });
+      });
+    },
+    [setSearchHistory]
+  );
 
-  const getRecentQueries = (limit?: number, category?: string) => {
-    let filtered = searchHistory;
-    
-    if (category) {
-      filtered = filtered.filter(item => item.category === category);
-    }
-    
-    // Sort by timestamp (newest first)
-    return filtered
-      .sort((a, b) => b.timestamp - a.timestamp)
-      .slice(0, limit || maxItems)
-      .map(item => item.query);
-  };
+  // Clear all history or history for a specific category
+  const clearHistory = useCallback(
+    (category?: string) => {
+      if (category) {
+        setSearchHistory((prevHistory) => 
+          prevHistory.filter((item) => item.category !== category)
+        );
+      } else {
+        setSearchHistory([]);
+      }
+    },
+    [setSearchHistory]
+  );
 
   return {
     searchHistory,
     addToHistory,
-    clearHistory,
-    removeFromHistory,
     getRecentQueries,
+    removeFromHistory,
+    clearHistory,
   };
 }
