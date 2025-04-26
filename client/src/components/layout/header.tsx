@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import logo from '@/assets/geopt-logo.svg';
 
 interface HeaderProps {
   className?: string;
@@ -41,14 +42,16 @@ export function Header({ className }: HeaderProps) {
 
   return (
     <header className={`bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between ${className}`}>
-      <div className="flex items-center md:hidden gap-3">
-        <MobileSidebar />
+      <div className="flex items-center gap-3">
+        <MobileSidebar className="md:hidden" />
         <Link href="/">
-          <div className="font-semibold text-xl text-gray-900 cursor-pointer">Geopt</div>
+          <div className="flex items-center gap-2 cursor-pointer">
+            <img src={logo} alt="Geopt Logo" className="h-10" />
+          </div>
         </Link>
       </div>
       
-      <div className="md:flex items-center gap-4 hidden">
+      <div className="md:flex items-center gap-4 flex-1 ml-6">
         <div className="relative">
           <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <RiSearchLine className="text-gray-400" />
