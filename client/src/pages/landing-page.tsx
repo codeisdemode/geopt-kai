@@ -148,7 +148,7 @@ export default function LandingPage() {
                   onClick={() => setLocation("/subscription")}
                   variant="outline" 
                   size="lg" 
-                  className="border-white text-white hover:bg-white/10 transition-all duration-300"
+                  className="border-white text-white bg-purple-700/50 hover:bg-purple-700/80 transition-all duration-300"
                 >
                   View Pricing
                 </Button>
