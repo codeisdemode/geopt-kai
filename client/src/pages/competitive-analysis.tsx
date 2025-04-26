@@ -203,7 +203,10 @@ export default function CompetitiveAnalysis() {
 
           <Tabs defaultValue="analysis" value={activeTab} onValueChange={setActiveTab} className="space-y-4">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="analysis">Analysis Dashboard</TabsTrigger>
+              <TabsTrigger value="analysis" className="relative">
+                Analysis Dashboard
+                {analysisComplete && <span className="absolute top-0 right-2 text-green-500 text-xs">✓</span>}
+              </TabsTrigger>
               <TabsTrigger value="setup">Setup Competitors</TabsTrigger>
             </TabsList>
 
@@ -402,6 +405,8 @@ export default function CompetitiveAnalysis() {
                         id="notes"
                         placeholder="Add any specific areas to focus on in the competitive analysis..."
                         className="mt-2 min-h-[100px]"
+                        value={analysisNote}
+                        onChange={(e) => setAnalysisNote(e.target.value)}
                       />
                     </div>
 
@@ -410,9 +415,16 @@ export default function CompetitiveAnalysis() {
                         className="w-full sm:w-auto" 
                         size="lg"
                         onClick={handleRunAnalysis}
-                        disabled={!selectedWebsite || competitorUrls[0] === ""}
+                        disabled={!selectedWebsite || competitorUrls[0] === "" || isRunningAnalysis}
                       >
-                        Run Competitive Analysis
+                        {isRunningAnalysis ? (
+                          <>
+                            <span className="animate-spin mr-2">⟳</span>
+                            Analyzing...
+                          </>
+                        ) : (
+                          "Run Competitive Analysis"
+                        )}
                       </Button>
                     </div>
                   </div>
