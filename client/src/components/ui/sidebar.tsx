@@ -40,8 +40,8 @@ export function Sidebar({ className }: SidebarProps) {
     <aside className={cn("hidden md:flex flex-col w-64 bg-white border-r border-gray-200", className)}>
       <div className="p-4 border-b border-gray-100">
         <Link href="/">
-          <div className="flex items-center justify-center">
-            <GeoptLogo className="w-28" />
+          <div className="flex items-center justify-center text-lg font-semibold text-primary-500">
+            Dashboard
           </div>
         </Link>
       </div>

@@ -48,7 +48,7 @@ export function Header({ className }: HeaderProps) {
         </div>
         <Link href="/">
           <div className="flex items-center gap-2 cursor-pointer">
-            <GeoptLogo className="w-52" />
+            <GeoptLogo className="w-60" />
           </div>
         </Link>
       </div>

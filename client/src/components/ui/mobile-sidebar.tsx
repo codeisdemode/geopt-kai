@@ -50,8 +50,8 @@ export function MobileSidebar() {
         <div className="flex flex-col h-full">
           <div className="p-4 border-b border-gray-100">
             <Link href="/">
-              <div className="flex items-center justify-center">
-                <GeoptLogo className="w-28" />
+              <div className="flex items-center justify-center text-lg font-semibold text-primary-500">
+                Dashboard
               </div>
             </Link>
           </div>
