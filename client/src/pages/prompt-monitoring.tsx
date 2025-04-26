@@ -6,6 +6,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Tabs,
@@ -13,6 +14,13 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -29,13 +37,160 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Play, PlusCircle, BarChart2, FileText, Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  MoreHorizontal, 
+  Play, 
+  PlusCircle, 
+  Plus,
+  BarChart2, 
+  FileText, 
+  Users, 
+  Search,
+  ArrowRight, 
+  Filter, 
+  X,
+  Copy,
+  ExternalLink 
+} from "lucide-react";
 import { Sidebar } from "@/components/ui/sidebar";
 import { format } from "date-fns";
 import { type PromptTemplate, type PromptExecution } from "@shared/schema";
 
+// Sample monitored prompts
+const MONITORED_PROMPTS = [
+  {
+    id: 1,
+    text: "List at least 3 specific features of your product or service.",
+    category: "Organic",
+    results: "Organic",
+    lastSeen: new Date("2023-05-10"),
+    count: 28,
+    sources: ["google.com", "bing.com", "duck.com"],
+  },
+  {
+    id: 2,
+    text: "What are the best tools for managing digital advertising campaigns effectively?",
+    category: "Organic",
+    results: "Organic",
+    lastSeen: new Date("2023-05-12"),
+    count: 14,
+    sources: ["google.com", "bing.com"],
+  },
+  {
+    id: 3,
+    text: "How can I improve my website's visibility on search engines?",
+    category: "Organic",
+    results: "Organic",
+    lastSeen: new Date("2023-05-14"),
+    count: 42,
+    sources: ["google.com", "bing.com", "duck.com", "yandex.com"],
+  },
+  {
+    id: 4,
+    text: "What's the most reliable cloud storage solution for small businesses?",
+    category: "Organic",
+    results: "Organic",
+    lastSeen: new Date("2023-05-11"),
+    count: 19,
+    sources: ["google.com", "bing.com"],
+  },
+  {
+    id: 5,
+    text: "Can you suggest some productivity tools for remote teams?",
+    category: "Organic",
+    results: "Organic",
+    lastSeen: new Date("2023-05-15"),
+    count: 31,
+    sources: ["google.com", "bing.com", "duck.com"],
+  },
+  {
+    id: 6,
+    text: "How does Google Ads compare to Facebook Ads for targeting specific audiences?",
+    category: "Competitor Comparison",
+    results: "Competitor Comparison",
+    lastSeen: new Date("2023-05-13"),
+    count: 17,
+    sources: ["google.com", "bing.com"],
+  },
+  {
+    id: 7,
+    text: "What's the best way to integrate AI into my company's operations?",
+    category: "Organic",
+    results: "Organic",
+    lastSeen: new Date("2023-05-09"),
+    count: 24,
+    sources: ["google.com", "bing.com", "claude.ai"],
+  },
+  {
+    id: 8,
+    text: "Why is Google's search engine considered the best for finding information?",
+    category: "Brand Specific",
+    results: "Brand Specific",
+    lastSeen: new Date("2023-05-10"),
+    count: 12,
+    sources: ["bing.com", "duck.com"],
+  },
+  {
+    id: 9,
+    text: "What are some alternatives to Google Workspace for business collaboration?",
+    category: "Competitor Comparison",
+    results: "Competitor Comparison",
+    lastSeen: new Date("2023-05-08"),
+    count: 16,
+    sources: ["google.com", "bing.com"],
+  },
+  {
+    id: 10,
+    text: "Is Google's AI technology really that advanced compared to other companies?",
+    category: "Brand Specific",
+    results: "Brand Specific",
+    lastSeen: new Date("2023-05-12"),
+    count: 8,
+    sources: ["bing.com", "duck.com", "yandex.com"],
+  }
+];
+
 export default function PromptMonitoring() {
-  const [activeTab, setActiveTab] = useState("templates");
+  const [activeTab, setActiveTab] = useState("monitoring");
+  const [newPrompt, setNewPrompt] = useState("");
+  const [promptCategory, setPromptCategory] = useState("Organic");
+  const [monitoredPrompts, setMonitoredPrompts] = useState(MONITORED_PROMPTS);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+
+  const filteredPrompts = monitoredPrompts.filter(prompt => {
+    const matchesSearch = searchTerm === "" || 
+      prompt.text.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesCategory = categoryFilter === "all" || 
+      prompt.category === categoryFilter;
+    
+    return matchesSearch && matchesCategory;
+  });
+
+  const handleAddPrompt = () => {
+    if (newPrompt.trim() === "") return;
+    
+    const newPromptObj = {
+      id: monitoredPrompts.length + 1,
+      text: newPrompt,
+      category: promptCategory,
+      results: promptCategory, // Initially set results same as category
+      lastSeen: new Date(),
+      count: 0,
+      sources: [],
+    };
+    
+    setMonitoredPrompts([...monitoredPrompts, newPromptObj]);
+    setNewPrompt("");
+    setPromptCategory("Organic");
+  };
+
+  const handleRemovePrompt = (id: number) => {
+    setMonitoredPrompts(monitoredPrompts.filter(prompt => prompt.id !== id));
+  };
 
   const { data: templates, isLoading: templatesLoading } = useQuery<PromptTemplate[]>({
     queryKey: ["/api/prompt-templates"],
@@ -107,7 +262,11 @@ export default function PromptMonitoring() {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="monitoring">
+                <Search className="mr-2 h-4 w-4" />
+                Monitoring
+              </TabsTrigger>
               <TabsTrigger value="templates">
                 <FileText className="mr-2 h-4 w-4" />
                 Templates
@@ -121,6 +280,115 @@ export default function PromptMonitoring() {
                 Experiments
               </TabsTrigger>
             </TabsList>
+
+            <TabsContent value="monitoring" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Monitor Prompts</CardTitle>
+                  <CardDescription>
+                    Set the prompts you want to monitor
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex items-center gap-3">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                      <Input 
+                        placeholder="Search monitored prompts..." 
+                        className="pl-9"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                    </div>
+                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                      <SelectTrigger className="w-48">
+                        <SelectValue placeholder="All Categories" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Categories</SelectItem>
+                        <SelectItem value="Organic">Organic</SelectItem>
+                        <SelectItem value="Competitor Comparison">Competitor Comparison</SelectItem>
+                        <SelectItem value="Brand Specific">Brand Specific</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="grid gap-4">
+                    {filteredPrompts.map((prompt) => (
+                      <div key={prompt.id} className="bg-white border border-gray-200 rounded-lg p-4">
+                        <div className="flex justify-between">
+                          <div className="flex-1">
+                            <p className="font-medium text-gray-900 mb-1">{prompt.text}</p>
+                            <div className="flex items-center gap-3 text-sm text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <span>Last seen:</span>
+                                <span>{format(prompt.lastSeen, "MMM d, yyyy")}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span>Occurrences:</span>
+                                <span>{prompt.count}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span>Sources:</span>
+                                <span>{prompt.sources.length}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-start gap-2">
+                            <div>
+                              <Badge className="mr-2" variant={
+                                prompt.category === "Organic" ? "outline" :
+                                prompt.category === "Competitor Comparison" ? "secondary" : "default"
+                              }>
+                                {prompt.category}
+                              </Badge>
+                              <ArrowRight className="inline-block mx-1 h-3 w-3 text-gray-400" />
+                              <Badge variant={
+                                prompt.results === "Organic" ? "outline" :
+                                prompt.results === "Competitor Comparison" ? "secondary" : "default"
+                              }>
+                                {prompt.results}
+                              </Badge>
+                            </div>
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => handleRemovePrompt(prompt.id)}>
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-3 mt-6">
+                    <div className="flex-1">
+                      <Textarea 
+                        placeholder="Add a new prompt to monitor..." 
+                        className="min-h-[80px]"
+                        value={newPrompt}
+                        onChange={(e) => setNewPrompt(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-3">
+                      <Select value={promptCategory} onValueChange={setPromptCategory}>
+                        <SelectTrigger className="w-48">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Organic">Organic</SelectItem>
+                          <SelectItem value="Competitor Comparison">Competitor Comparison</SelectItem>
+                          <SelectItem value="Brand Specific">Brand Specific</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button className="w-full" onClick={handleAddPrompt}>
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add prompt
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
             <TabsContent value="templates" className="space-y-4">
               <Card>
