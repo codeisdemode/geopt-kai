@@ -179,19 +179,22 @@ export default function PromptMonitoring() {
         return res.json();
       });
       
+      console.log("Execution details:", execution);
+      
       // Then execute the prompt again with the same parameters
       const response = await fetch("/api/execute-prompt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          promptTemplateId: execution.promptTemplateId,
-          userId: execution.userId,
+          promptTemplateId: execution.prompt_template_id,
+          userId: execution.user_id,
           input: execution.input
         })
       });
       
       if (!response.ok) {
-        throw new Error("Failed to re-run prompt");
+        const errorData = await response.json();
+        throw new Error(`Failed to re-run prompt: ${errorData.message || response.statusText}`);
       }
       
       return response.json();
@@ -224,12 +227,13 @@ export default function PromptMonitoring() {
         body: JSON.stringify({
           rating,
           comment,
-          userId: 1 // Hardcoded for simplicity, should be the current user ID
+          userId: 2 // Using the currently logged in test user ID
         })
       });
       
       if (!response.ok) {
-        throw new Error("Failed to add feedback");
+        const errorData = await response.json();
+        throw new Error(`Failed to add feedback: ${errorData.message || response.statusText}`);
       }
       
       return response.json();
@@ -769,7 +773,7 @@ export default function PromptMonitoring() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm mb-2">Tokens</h3>
-                  <p className="text-sm">{selectedExecution.tokenCount || "N/A"}</p>
+                  <p className="text-sm">{selectedExecution.token_count || "N/A"}</p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm mb-2">Cost</h3>
@@ -778,14 +782,14 @@ export default function PromptMonitoring() {
                 <div>
                   <h3 className="font-semibold text-sm mb-2">Created At</h3>
                   <p className="text-sm">
-                    {selectedExecution.createdAt 
-                      ? format(new Date(selectedExecution.createdAt), "MMM d, yyyy HH:mm:ss") 
+                    {selectedExecution.created_at 
+                      ? format(new Date(selectedExecution.created_at), "MMM d, yyyy HH:mm:ss") 
                       : "N/A"}
                   </p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm mb-2">Execution Time</h3>
-                  <p className="text-sm">{selectedExecution.executionTimeMs ? `${selectedExecution.executionTimeMs}ms` : "N/A"}</p>
+                  <p className="text-sm">{selectedExecution.execution_time_ms ? `${selectedExecution.execution_time_ms}ms` : "N/A"}</p>
                 </div>
               </div>
               
