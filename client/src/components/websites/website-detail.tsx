@@ -1,17 +1,99 @@
-import { Website, Metric, Recommendation, Simulation } from "@/types";
+import { Website, Metric, Recommendation, Simulation, Page } from "@/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { formatDate, truncateUrl } from "@/lib/utils";
 import { 
   RiGlobalLine, RiEyeLine, RiCodeBoxLine, 
-  RiAwardLine, RiChat1Line, RiRefreshLine, RiRobotLine
+  RiAwardLine, RiChat1Line, RiRefreshLine, RiRobotLine,
+  RiFileList3Line, RiExternalLinkLine
 } from "react-icons/ri";
 import { Link } from "wouter";
 import { VisibilityChart } from "@/components/dashboard/visibility-chart";
 import { EEATChart } from "@/components/dashboard/eeat-chart";
 import { Recommendations } from "@/components/dashboard/recommendations";
 import { AISimulation } from "@/components/dashboard/ai-simulation";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
+
+// Component to fetch and display website pages
+function PagesContent({ websiteId }: { websiteId: number }) {
+  const { data: pages, isLoading } = useQuery<Page[]>({
+    queryKey: ['/api/websites', websiteId, 'pages'],
+    queryFn: async () => {
+      const res = await fetch(`/api/websites/${websiteId}/pages`);
+      if (!res.ok) throw new Error('Failed to fetch pages');
+      return res.json();
+    }
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!pages || pages.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-gray-500">
+          No pages found. Try indexing your website again.
+        </p>
+        <Link href={`/website-indexing?websiteId=${websiteId}`}>
+          <Button className="mt-4">Start Indexing</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {pages.map((page) => (
+        <div key={page.id} className="p-4 border border-gray-200 rounded-md hover:bg-gray-50">
+          <div className="flex items-start gap-3">
+            <div className="mt-1 text-gray-500">
+              <RiFileList3Line className="w-5 h-5" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-medium">{page.title}</h3>
+              <div className="flex items-center text-sm text-gray-500 mt-1">
+                <a 
+                  href={page.url} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center hover:text-primary truncate"
+                >
+                  {truncateUrl(page.url, 60)}
+                  <RiExternalLinkLine className="ml-1 flex-shrink-0" />
+                </a>
+              </div>
+              
+              <div className="mt-2 flex flex-wrap gap-2">
+                {page.hasSchema && (
+                  <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-md">
+                    Has Schema
+                  </span>
+                )}
+                {page.eeatScore && (
+                  <span className="inline-flex items-center px-2 py-1 text-xs font-medium bg-green-50 text-green-700 rounded-md">
+                    E-E-A-T: {page.eeatScore.toFixed(0)}
+                  </span>
+                )}
+                {page.schemaTypes && page.schemaTypes.length > 0 && page.schemaTypes.slice(0, 2).map((type, index) => (
+                  <span key={index} className="inline-flex items-center px-2 py-1 text-xs font-medium bg-purple-50 text-purple-700 rounded-md">
+                    {type}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface WebsiteDetailProps {
   website: Website;
@@ -226,14 +308,18 @@ export function WebsiteDetail({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-8">
-                <p className="text-gray-500 mb-4">
-                  Page analysis will be available after indexing the website.
-                </p>
-                <Link href={`/website-indexing?websiteId=${website.id}`}>
-                  <Button className="bg-primary hover:bg-primary/90">Start Indexing</Button>
-                </Link>
-              </div>
+              {website.pageCount !== undefined && website.pageCount > 0 ? (
+                <PagesContent websiteId={website.id} />
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-500 mb-4">
+                    No pages have been indexed yet. Start indexing to analyze your website content.
+                  </p>
+                  <Link href={`/website-indexing?websiteId=${website.id}`}>
+                    <Button className="bg-primary hover:bg-primary/90">Start Indexing</Button>
+                  </Link>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
