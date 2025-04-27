@@ -22,7 +22,11 @@ export interface CrawlResult {
 
 export async function crawlUrl(url: string, websiteId: number): Promise<CrawlResult> {
   try {
-    const response = await apiRequest('POST', '/api/crawl', { url, websiteId });
+    // Normalize the URL before sending it to the API
+    const normalizedUrl = normalizeUrl(url);
+    console.log(`Crawling normalized URL: ${normalizedUrl}`);
+    
+    const response = await apiRequest('POST', '/api/crawl', { url: normalizedUrl, websiteId });
     return await response.json();
   } catch (error) {
     console.error('Error crawling URL:', error);
@@ -49,8 +53,31 @@ export function extractHostname(url: string): string {
 }
 
 export function normalizeUrl(url: string): string {
-  if (!url.startsWith('http')) {
-    return `https://${url}`;
+  try {
+    // First ensure URL has http/https
+    let normalizedUrl = url;
+    if (!url.startsWith('http')) {
+      normalizedUrl = `https://${url}`;
+    }
+    
+    // Use URL API to normalize the URL (handles paths, double slashes, etc.)
+    const parsedUrl = new URL(normalizedUrl);
+    
+    // Clean up path with potential double slashes
+    let path = parsedUrl.pathname;
+    while (path.includes('//')) {
+      path = path.replace('//', '/');
+    }
+    
+    // Rebuild the URL
+    parsedUrl.pathname = path;
+    return parsedUrl.toString();
+  } catch (e) {
+    console.error("Error normalizing URL:", e);
+    // If parsing fails, return the original with basic http check
+    if (!url.startsWith('http')) {
+      return `https://${url}`;
+    }
+    return url;
   }
-  return url;
 }

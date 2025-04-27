@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
-import { crawlUrl } from "@/lib/crawler";
+import { crawlUrl, normalizeUrl } from "@/lib/crawler";
 import { Website } from "@/types";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -61,12 +61,13 @@ export default function WebsiteIndexingPage() {
         // Find links on the main page and crawl them
         const maxPagesToIndex = 5; // Limit to 5 pages for now
         
-        // Simulate finding and crawling additional pages
+        // Simulate finding and crawling additional pages with normalized URLs
+        const baseUrl = website.url.endsWith('/') ? website.url.slice(0, -1) : website.url;
         const simulatedLinks = [
-          `${website.url}/about`,
-          `${website.url}/services`,
-          `${website.url}/contact`,
-          `${website.url}/blog`,
+          normalizeUrl(`${baseUrl}/about`),
+          normalizeUrl(`${baseUrl}/services`),
+          normalizeUrl(`${baseUrl}/contact`),
+          normalizeUrl(`${baseUrl}/blog`),
         ];
         
         for (let i = 0; i < Math.min(simulatedLinks.length, maxPagesToIndex - 1); i++) {
