@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   Card,
   CardContent,
@@ -57,6 +57,8 @@ import {
 import { Sidebar } from "@/components/ui/sidebar";
 import { format } from "date-fns";
 import { type PromptTemplate, type PromptExecution } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 // Sample monitored prompts
 const MONITORED_PROMPTS = [
@@ -159,6 +161,9 @@ export default function PromptMonitoring() {
   const [monitoredPrompts, setMonitoredPrompts] = useState(MONITORED_PROMPTS);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [selectedExecution, setSelectedExecution] = useState<PromptExecution | null>(null);
+  const [showExecutionDetails, setShowExecutionDetails] = useState(false);
+  const { toast } = useToast();
 
   const filteredPrompts = monitoredPrompts.filter(prompt => {
     const matchesSearch = searchTerm === "" || 
@@ -544,9 +549,28 @@ export default function PromptMonitoring() {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem>View Details</DropdownMenuItem>
-                                  <DropdownMenuItem>Add Feedback</DropdownMenuItem>
-                                  <DropdownMenuItem>Re-run</DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => {
+                                    setSelectedExecution(execution);
+                                    setShowExecutionDetails(true);
+                                  }}>
+                                    View Details
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => {
+                                    toast({
+                                      title: "Feedback functionality coming soon",
+                                      description: "This feature is still in development.",
+                                    });
+                                  }}>
+                                    Add Feedback
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => {
+                                    toast({
+                                      title: "Executing prompt again...",
+                                      description: "Re-running prompt execution.",
+                                    });
+                                  }}>
+                                    Re-run
+                                  </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>
                             </TableCell>
@@ -586,6 +610,103 @@ export default function PromptMonitoring() {
           </Tabs>
         </div>
       </div>
+
+      {/* Execution details dialog */}
+      <Dialog open={showExecutionDetails} onOpenChange={setShowExecutionDetails}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Prompt Execution Details</DialogTitle>
+            <DialogDescription>
+              Execution ID: {selectedExecution?.id}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedExecution && (
+            <div className="mt-4 space-y-4">
+              <div className="grid gap-2">
+                <h3 className="font-semibold text-sm">Template Information</h3>
+                <div className="bg-gray-50 p-3 rounded-md">
+                  <p className="text-sm">Template #{selectedExecution.promptTemplateId}</p>
+                </div>
+              </div>
+              
+              <div className="grid gap-2">
+                <div className="flex justify-between">
+                  <h3 className="font-semibold text-sm">Prompt</h3>
+                  <Button variant="ghost" size="sm" className="h-6 px-2 text-xs">
+                    <Copy className="h-3 w-3 mr-1" />
+                    Copy
+                  </Button>
+                </div>
+                <div className="bg-gray-50 p-3 rounded-md">
+                  <pre className="text-sm whitespace-pre-wrap">{selectedExecution.prompt}</pre>
+                </div>
+              </div>
+              
+              <div className="grid gap-2">
+                <div className="flex justify-between">
+                  <h3 className="font-semibold text-sm">Completion</h3>
+                  <Button variant="ghost" size="sm" className="h-6 px-2 text-xs">
+                    <Copy className="h-3 w-3 mr-1" />
+                    Copy
+                  </Button>
+                </div>
+                <div className="bg-gray-50 p-3 rounded-md">
+                  <pre className="text-sm whitespace-pre-wrap">{selectedExecution.completion}</pre>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <h3 className="font-semibold text-sm mb-2">Model</h3>
+                  <p className="text-sm">{selectedExecution.model}</p>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm mb-2">Status</h3>
+                  <Badge variant={selectedExecution.success ? "success" : "destructive"}>
+                    {selectedExecution.success ? "Success" : "Failed"}
+                  </Badge>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm mb-2">Tokens</h3>
+                  <p className="text-sm">{selectedExecution.tokenCount || "N/A"}</p>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm mb-2">Cost</h3>
+                  <p className="text-sm">${Number(selectedExecution.cost || 0).toFixed(4)}</p>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm mb-2">Created At</h3>
+                  <p className="text-sm">
+                    {selectedExecution.createdAt 
+                      ? format(new Date(selectedExecution.createdAt), "MMM d, yyyy HH:mm:ss") 
+                      : "N/A"}
+                  </p>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm mb-2">Latency</h3>
+                  <p className="text-sm">{selectedExecution.latencyMs ? `${selectedExecution.latencyMs}ms` : "N/A"}</p>
+                </div>
+              </div>
+              
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button variant="outline" onClick={() => setShowExecutionDetails(false)}>
+                  Close
+                </Button>
+                <Button onClick={() => {
+                  toast({
+                    title: "Re-running prompt execution",
+                    description: "Feature coming soon",
+                  });
+                }}>
+                  <Play className="h-4 w-4 mr-2" />
+                  Re-run
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
