@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import {
   Card,
   CardContent,
@@ -163,7 +164,95 @@ export default function PromptMonitoring() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedExecution, setSelectedExecution] = useState<PromptExecution | null>(null);
   const [showExecutionDetails, setShowExecutionDetails] = useState(false);
+  const [isRerunningPrompt, setIsRerunningPrompt] = useState(false);
+  const [isAddingFeedback, setIsAddingFeedback] = useState(false);
+  const [feedbackRating, setFeedbackRating] = useState(5);
+  const [feedbackComment, setFeedbackComment] = useState("");
   const { toast } = useToast();
+  
+  // This mutation will be used to re-run a prompt execution
+  const rerunPromptMutation = useMutation({
+    mutationFn: async (executionId: number) => {
+      // First, get the execution details
+      const execution = await fetch(`/api/prompt-executions/${executionId}`).then(res => {
+        if (!res.ok) throw new Error("Failed to fetch execution details");
+        return res.json();
+      });
+      
+      // Then execute the prompt again with the same parameters
+      const response = await fetch("/api/execute-prompt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          promptTemplateId: execution.promptTemplateId,
+          userId: execution.userId,
+          input: execution.input
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to re-run prompt");
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate the prompt executions cache to refresh the list
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-executions"] });
+      
+      toast({
+        title: "Prompt Re-run Successfully",
+        description: "The prompt execution has been re-run successfully.",
+        variant: "default",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to Re-run Prompt",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // This mutation will be used to add feedback to a prompt execution
+  const addFeedbackMutation = useMutation({
+    mutationFn: async ({ executionId, rating, comment }: { executionId: number, rating: number, comment: string }) => {
+      const response = await fetch(`/api/prompt-executions/${executionId}/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rating,
+          comment,
+          userId: 1 // Hardcoded for simplicity, should be the current user ID
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to add feedback");
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      setIsAddingFeedback(false);
+      setFeedbackRating(5);
+      setFeedbackComment("");
+      
+      toast({
+        title: "Feedback Added",
+        description: "Your feedback has been recorded.",
+        variant: "default",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to Add Feedback",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
 
   const filteredPrompts = monitoredPrompts.filter(prompt => {
     const matchesSearch = searchTerm === "" || 
