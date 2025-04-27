@@ -364,7 +364,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         parsedUrl.pathname = path;
         url = parsedUrl.toString();
-      } catch (parseError) {
+      } catch (error) {
+        // Handle URL parsing errors
+        const parseError = error as Error;
         console.log(`URL parsing error: ${parseError.message}. Using original URL.`);
       }
       
@@ -385,8 +387,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             title: `Simulated ${url.split('/').pop()} page`,
             content: `This is a simulated page for ${url}`,
             hasSchema: false,
-            schemaTypes: [],
-            crawledAt: new Date()
+            schemaTypes: []
           });
           
           return res.json({

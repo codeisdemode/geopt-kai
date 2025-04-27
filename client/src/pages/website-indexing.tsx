@@ -111,9 +111,12 @@ export default function WebsiteIndexingPage() {
           queryClient.invalidateQueries({ queryKey: ['/api/websites', websiteId, 'pages'] });
           queryClient.invalidateQueries({ queryKey: ['/api/websites', websiteId, 'metrics'] });
           
+          // Get the actual count from the indexedPages array
+          const pageCount = indexedPages.length;
+          
           toast({
             title: "Indexing completed",
-            description: `Successfully indexed ${indexedPages.length} pages from ${website.url}`,
+            description: `Successfully indexed ${pageCount} pages from ${website.url}`,
           });
         } catch (error) {
           console.error("Error generating metrics:", error);
