@@ -645,20 +645,23 @@ export default function PromptMonitoring() {
                                     View Details
                                   </DropdownMenuItem>
                                   <DropdownMenuItem onClick={() => {
-                                    toast({
-                                      title: "Feedback functionality coming soon",
-                                      description: "This feature is still in development.",
-                                    });
+                                    setSelectedExecution(execution);
+                                    setIsAddingFeedback(true);
                                   }}>
                                     Add Feedback
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => {
-                                    toast({
-                                      title: "Executing prompt again...",
-                                      description: "Re-running prompt execution.",
-                                    });
-                                  }}>
-                                    Re-run
+                                  <DropdownMenuItem 
+                                    onClick={() => {
+                                      setIsRerunningPrompt(true);
+                                      rerunPromptMutation.mutate(execution.id, {
+                                        onSettled: () => {
+                                          setIsRerunningPrompt(false);
+                                        }
+                                      });
+                                    }}
+                                    disabled={isRerunningPrompt}
+                                  >
+                                    {isRerunningPrompt ? "Running..." : "Re-run"}
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>
@@ -721,27 +724,35 @@ export default function PromptMonitoring() {
               
               <div className="grid gap-2">
                 <div className="flex justify-between">
-                  <h3 className="font-semibold text-sm">Prompt</h3>
+                  <h3 className="font-semibold text-sm">Input</h3>
                   <Button variant="ghost" size="sm" className="h-6 px-2 text-xs">
                     <Copy className="h-3 w-3 mr-1" />
                     Copy
                   </Button>
                 </div>
                 <div className="bg-gray-50 p-3 rounded-md">
-                  <pre className="text-sm whitespace-pre-wrap">{selectedExecution.prompt}</pre>
+                  <pre className="text-sm whitespace-pre-wrap">
+                    {typeof selectedExecution.input === 'object' 
+                      ? JSON.stringify(selectedExecution.input, null, 2)
+                      : String(selectedExecution.input)}
+                  </pre>
                 </div>
               </div>
               
               <div className="grid gap-2">
                 <div className="flex justify-between">
-                  <h3 className="font-semibold text-sm">Completion</h3>
+                  <h3 className="font-semibold text-sm">Output</h3>
                   <Button variant="ghost" size="sm" className="h-6 px-2 text-xs">
                     <Copy className="h-3 w-3 mr-1" />
                     Copy
                   </Button>
                 </div>
                 <div className="bg-gray-50 p-3 rounded-md">
-                  <pre className="text-sm whitespace-pre-wrap">{selectedExecution.completion}</pre>
+                  <pre className="text-sm whitespace-pre-wrap">
+                    {typeof selectedExecution.output === 'object' 
+                      ? JSON.stringify(selectedExecution.output, null, 2)
+                      : String(selectedExecution.output || '')}
+                  </pre>
                 </div>
               </div>
               
@@ -773,8 +784,8 @@ export default function PromptMonitoring() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-sm mb-2">Latency</h3>
-                  <p className="text-sm">{selectedExecution.latencyMs ? `${selectedExecution.latencyMs}ms` : "N/A"}</p>
+                  <h3 className="font-semibold text-sm mb-2">Execution Time</h3>
+                  <p className="text-sm">{selectedExecution.executionTimeMs ? `${selectedExecution.executionTimeMs}ms` : "N/A"}</p>
                 </div>
               </div>
               
@@ -782,14 +793,83 @@ export default function PromptMonitoring() {
                 <Button variant="outline" onClick={() => setShowExecutionDetails(false)}>
                   Close
                 </Button>
-                <Button onClick={() => {
-                  toast({
-                    title: "Re-running prompt execution",
-                    description: "Feature coming soon",
-                  });
-                }}>
+                <Button 
+                  onClick={() => {
+                    setShowExecutionDetails(false);
+                    setIsRerunningPrompt(true);
+                    rerunPromptMutation.mutate(selectedExecution.id, {
+                      onSettled: () => {
+                        setIsRerunningPrompt(false);
+                      }
+                    });
+                  }}
+                  disabled={isRerunningPrompt}
+                >
                   <Play className="h-4 w-4 mr-2" />
-                  Re-run
+                  {isRerunningPrompt ? "Running..." : "Re-run"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Feedback dialog */}
+      <Dialog open={isAddingFeedback} onOpenChange={setIsAddingFeedback}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Feedback</DialogTitle>
+            <DialogDescription>
+              Rate and provide feedback on this prompt execution
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedExecution && (
+            <div className="mt-4 space-y-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Rating</label>
+                <div className="flex items-center gap-2">
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <Button
+                      key={rating}
+                      variant={feedbackRating === rating ? "default" : "outline"}
+                      className="h-10 w-10 p-0"
+                      onClick={() => setFeedbackRating(rating)}
+                    >
+                      {rating}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Comment</label>
+                <Textarea
+                  value={feedbackComment}
+                  onChange={(e) => setFeedbackComment(e.target.value)}
+                  placeholder="Provide additional comments about this execution..."
+                  className="min-h-[100px]"
+                />
+              </div>
+              
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setIsAddingFeedback(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    addFeedbackMutation.mutate({
+                      executionId: selectedExecution.id,
+                      rating: feedbackRating,
+                      comment: feedbackComment
+                    });
+                  }}
+                  disabled={addFeedbackMutation.isPending}
+                >
+                  {addFeedbackMutation.isPending ? "Submitting..." : "Submit Feedback"}
                 </Button>
               </div>
             </div>
