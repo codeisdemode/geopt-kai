@@ -103,7 +103,7 @@ export function WebsiteDetail({
                 : "-"}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              {website.pageCount || 0} pages indexed
+              {website.pageCount !== undefined ? website.pageCount : 0} pages indexed
             </div>
             {latestMetric && latestMetric.semanticCoverage !== undefined && latestMetric.semanticCoverage !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
@@ -222,7 +222,7 @@ export function WebsiteDetail({
             <CardHeader>
               <CardTitle>Website Pages</CardTitle>
               <CardDescription>
-                {website.pageCount || 0} pages indexed from {truncateUrl(website.url)}
+                {website.pageCount !== undefined ? website.pageCount : 0} pages indexed from {truncateUrl(website.url)}
               </CardDescription>
             </CardHeader>
             <CardContent>
