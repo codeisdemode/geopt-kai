@@ -21,6 +21,20 @@ export function WebsiteTable({ websites, className }: WebsiteTableProps) {
   const itemsPerPage = 3;
   const totalPages = Math.ceil(websites.length / itemsPerPage);
 
+  // Helper function to handle both snake_case and camelCase property naming
+  const getNormalizedMetric = (website: any, snakeCase: string, camelCase: string) => {
+    if (!website || !website.metrics) return null;
+    
+    const metrics = website.metrics;
+    return metrics[snakeCase] !== undefined ? metrics[snakeCase] : metrics[camelCase];
+  };
+
+  // Helper function for Website properties
+  const getNormalizedWebsiteProperty = (website: any, snakeCase: string, camelCase: string) => {
+    if (!website) return null;
+    return website[snakeCase] !== undefined ? website[snakeCase] : website[camelCase];
+  };
+
   const paginatedWebsites = websites.slice(
     (page - 1) * itemsPerPage,
     page * itemsPerPage
@@ -82,7 +96,7 @@ export function WebsiteTable({ websites, className }: WebsiteTableProps) {
                         {truncateUrl(website.url)}
                       </div>
                       <div className="text-xs text-gray-500">
-                        {website.pageCount || 0} pages indexed
+                        {getNormalizedWebsiteProperty(website, "page_count", "pageCount") || 0} pages indexed
                       </div>
                     </div>
                   </div>
@@ -90,13 +104,16 @@ export function WebsiteTable({ websites, className }: WebsiteTableProps) {
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center">
                     <span className="text-sm font-medium text-gray-900 mr-2">
-                      {website.metrics?.aiVisibilityScore ? website.metrics.aiVisibilityScore.toFixed(0) : "-"}
+                      {(() => {
+                        const value = getNormalizedMetric(website, "ai_visibility_score", "aiVisibilityScore");
+                        return value !== null && value !== undefined ? value.toFixed(0) : "-";
+                      })()}
                     </span>
                     <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                       <div
                         className="bg-primary-500 h-full rounded-full"
                         style={{
-                          width: `${website.metrics?.aiVisibilityScore || 0}%`,
+                          width: `${getNormalizedMetric(website, "ai_visibility_score", "aiVisibilityScore") || 0}%`,
                         }}
                       ></div>
                     </div>
@@ -105,13 +122,16 @@ export function WebsiteTable({ websites, className }: WebsiteTableProps) {
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center">
                     <span className="text-sm font-medium text-gray-900 mr-2">
-                      {website.metrics?.semanticCoverage ? website.metrics.semanticCoverage.toFixed(0) + '%' : "-"}
+                      {(() => {
+                        const value = getNormalizedMetric(website, "semantic_coverage", "semanticCoverage");
+                        return value !== null && value !== undefined ? value.toFixed(0) + '%' : "-";
+                      })()}
                     </span>
                     <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                       <div
                         className="bg-secondary-500 h-full rounded-full"
                         style={{
-                          width: `${website.metrics?.semanticCoverage || 0}%`,
+                          width: `${getNormalizedMetric(website, "semantic_coverage", "semanticCoverage") || 0}%`,
                         }}
                       ></div>
                     </div>
@@ -120,13 +140,16 @@ export function WebsiteTable({ websites, className }: WebsiteTableProps) {
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center">
                     <span className="text-sm font-medium text-gray-900 mr-2">
-                      {website.metrics?.eeatScore ? website.metrics.eeatScore.toFixed(0) : "-"}
+                      {(() => {
+                        const value = getNormalizedMetric(website, "eeat_score", "eeatScore");
+                        return value !== null && value !== undefined ? value.toFixed(0) : "-";
+                      })()}
                     </span>
                     <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                       <div
                         className="bg-info-500 h-full rounded-full"
                         style={{
-                          width: `${website.metrics?.eeatScore || 0}%`,
+                          width: `${getNormalizedMetric(website, "eeat_score", "eeatScore") || 0}%`,
                         }}
                       ></div>
                     </div>

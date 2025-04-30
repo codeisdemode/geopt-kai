@@ -33,6 +33,15 @@ export default function Dashboard() {
     queryKey: ["/api/websites"],
   });
 
+  // Helper function to handle both snake_case and camelCase property naming
+  const getNormalizedMetric = (website: any, snakeCase: string, camelCase: string) => {
+    if (!website || !website.metrics) return 0;
+    
+    const metrics = website.metrics;
+    const value = metrics[snakeCase] !== undefined ? metrics[snakeCase] : metrics[camelCase];
+    return value !== undefined && value !== null ? value : 0;
+  };
+
   // Calculate averages from all websites for the dashboard
   const getAverageMetrics = () => {
     const websitesWithMetrics = websites.filter(
@@ -49,22 +58,22 @@ export default function Dashboard() {
     }
     
     const avgVisibility = websitesWithMetrics.reduce(
-      (sum: number, website) => sum + (website.metrics?.aiVisibilityScore || 0),
+      (sum: number, website) => sum + getNormalizedMetric(website, "ai_visibility_score", "aiVisibilityScore"),
       0
     ) / websitesWithMetrics.length;
     
     const avgCoverage = websitesWithMetrics.reduce(
-      (sum: number, website) => sum + (website.metrics?.semanticCoverage || 0),
+      (sum: number, website) => sum + getNormalizedMetric(website, "semantic_coverage", "semanticCoverage"),
       0
     ) / websitesWithMetrics.length;
     
     const avgEeat = websitesWithMetrics.reduce(
-      (sum: number, website) => sum + (website.metrics?.eeatScore || 0),
+      (sum: number, website) => sum + getNormalizedMetric(website, "eeat_score", "eeatScore"),
       0
     ) / websitesWithMetrics.length;
     
     const avgMentions = websitesWithMetrics.reduce(
-      (sum: number, website) => sum + (website.metrics?.mentionsCount || 0),
+      (sum: number, website) => sum + getNormalizedMetric(website, "mentions_count", "mentionsCount"),
       0
     ) / websitesWithMetrics.length;
     
