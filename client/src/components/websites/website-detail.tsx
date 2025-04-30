@@ -110,10 +110,20 @@ export function WebsiteDetail({
   simulations,
   onRefresh,
 }: WebsiteDetailProps) {
+  // Helper function to handle both snake_case and camelCase property naming
+  const getNormalizedMetric = (metric: any, snakeCase: string, camelCase: string) => {
+    return metric ? (metric[snakeCase] !== undefined ? metric[snakeCase] : metric[camelCase]) : null;
+  };
+
+  // Helper function for Website properties
+  const getNormalizedWebsiteProperty = (website: any, snakeCase: string, camelCase: string) => {
+    return website ? (website[snakeCase] !== undefined ? website[snakeCase] : website[camelCase]) : null;
+  };
+
   // Format data for AI Visibility Chart
   const visibilityChartData = metrics.map((metric) => ({
     date: new Date(metric.date).toISOString(),
-    value: metric.ai_visibility_score || metric.aiVisibilityScore,
+    value: getNormalizedMetric(metric, "ai_visibility_score", "aiVisibilityScore"),
   }));
 
   // Format data for EEAT Chart
@@ -128,6 +138,7 @@ export function WebsiteDetail({
   const latestMetric = metrics.length > 0 ? metrics[0] : null;
   
   // For debugging
+  console.log("All metrics:", metrics);
   console.log("Latest metric:", latestMetric);
 
   return (
