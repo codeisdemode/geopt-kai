@@ -231,16 +231,16 @@ export function WebsiteDetail({
               <RiChat1Line className="text-warning-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric && latestMetric.mentionsCount !== undefined && latestMetric.mentionsCount !== null 
-                ? latestMetric.mentionsCount 
+              {latestMetric && latestMetric.mentions_count !== undefined && latestMetric.mentions_count !== null 
+                ? latestMetric.mentions_count 
                 : "-"}
             </div>
             <div className="text-xs text-gray-500 mt-1">Past 30 days</div>
-            {latestMetric && latestMetric.mentionsCount !== undefined && latestMetric.mentionsCount !== null && (
+            {latestMetric && latestMetric.mentions_count !== undefined && latestMetric.mentions_count !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-warning-500 h-full rounded-full"
-                  style={{ width: `${Math.min((latestMetric.mentionsCount / 100) * 100, 100)}%` }}
+                  style={{ width: `${Math.min((latestMetric.mentions_count / 100) * 100, 100)}%` }}
                 ></div>
               </div>
             )}
@@ -307,11 +307,11 @@ export function WebsiteDetail({
             <CardHeader>
               <CardTitle>Website Pages</CardTitle>
               <CardDescription>
-                {website.pageCount !== undefined ? website.pageCount : 0} pages indexed from {truncateUrl(website.url)}
+                {website.page_count !== undefined ? website.page_count : 0} pages indexed from {truncateUrl(website.url)}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {website.pageCount !== undefined && website.pageCount > 0 ? (
+              {website.page_count !== undefined && website.page_count > 0 ? (
                 <PagesContent websiteId={website.id} />
               ) : (
                 <div className="text-center py-8">
