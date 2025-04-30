@@ -1,0 +1,118 @@
+
+Dashboard
+Main
+Dashboard
+Websites
+Recommendations
+AI Simulator
+Reports
+Analysis
+Schema Analysis
+E-E-A-T Analysis
+Competitive Analysis
+Prompt Monitoring
+Settings
+Account
+Preferences
+T
+testuser
+test@example.com
+GEOPT
+AI-FIRST OPTIMIZATION
+Search...
+
+
+
+T
+promptwatch.com/
+Added on N/A
+
+Refresh Analysis
+AI Visibility Score
+-
+100 is optimal
+Schema Coverage
+-
+17 pages indexed
+E-E-A-T Score
+-
+Above industry average
+AI Mentions
+-
+Past 30 days
+Overview
+Pages
+Schema Analysis
+AI Simulations
+AI Visibility Trend
+Last 30 days performance
+AI Visibility Trend
+Last 30 days
+Daily
+Weekly
+Monthly
+W4
+0
+25
+50
+75
+100
+AI Visibility
+E-E-A-T Components
+Category breakdown
+E-E-A-T Components
+Category breakdown
+
+Experience
+89
+Expertise
+76
+Authoritativeness
+82
+Trustworthiness
+78
+Priority Recommendations
+Highest impact improvements
+Priority Recommendations
+Highest impact improvements
+View All
+Implement Comprehensive Schema Markup
+To improve visibility on AI-powered search engines, integrate structured data by implementing schema markup. Start with Organization, Website, and Product schema types to enhance search engines' understanding of your site's content. Tools like Google's Schema Markup Helper can aid in generating necessary code.
+
+High
+Increase Page Count to Improve SEO Footprint
+Expand the website with valuable content pages that target relevant keywords and long-tail queries. Each page should offer unique, high-quality information that aligns with user intent, supporting natural language processing capabilities of AI search systems.
+
+High
+Optimize for E-E-A-T by Creating Authoritative Content
+Increase the site's Expertise, Authoritativeness, Trustworthiness (E-E-A-T) by generating high-quality, expert content. Include credible sources, author bios with proven expertise, and regularly update content to ensure accuracy and relevancy.
+
+Medium
+Enhance Semantic Coverage through Topic Clustering
+Develop clusters of interlinked content pages around core topics to enhance semantic relationships and aid in AI search understanding. This approach allows building topical authority, which can increase rankings and traffic from AI power search engines focused on context and relationship.
+
+Medium
+AI Simulation Results
+Recent AI response previews
+AI Simulation Results
+Recent AI response previews
+Run New Simulation
+Google SGE Simulation
+"test"
+Simulated on Google SGE
+Your content was not included in the AI response
+Simulation date: N/A
+View Details
+Perplexity Simulation
+"test"
+Simulated on Perplexity
+Your content was not included in the AI response
+Simulation date: N/A
+View Details
+Google SGE Simulation
+"research prompt result"
+Simulated on Google SGE
+Your content was not included in the AI response
+Simulation date: N/A
+View Details
+0

@@ -113,7 +113,7 @@ export function WebsiteDetail({
   // Format data for AI Visibility Chart
   const visibilityChartData = metrics.map((metric) => ({
     date: new Date(metric.date).toISOString(),
-    value: metric.aiVisibilityScore,
+    value: metric.ai_visibility_score || metric.aiVisibilityScore,
   }));
 
   // Format data for EEAT Chart
@@ -126,6 +126,9 @@ export function WebsiteDetail({
 
   // Get latest metric (if available)
   const latestMetric = metrics.length > 0 ? metrics[0] : null;
+  
+  // For debugging
+  console.log("Latest metric:", latestMetric);
 
   return (
     <div className="space-y-6">
@@ -157,16 +160,16 @@ export function WebsiteDetail({
               <RiEyeLine className="text-primary-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric && latestMetric.aiVisibilityScore !== undefined && latestMetric.aiVisibilityScore !== null 
-                ? latestMetric.aiVisibilityScore.toFixed(0) 
-                : "-"}
+              {latestMetric && (latestMetric.ai_visibility_score !== undefined && latestMetric.ai_visibility_score !== null 
+                ? latestMetric.ai_visibility_score.toFixed(0) 
+                : "-")}
             </div>
             <div className="text-xs text-gray-500 mt-1">100 is optimal</div>
-            {latestMetric && latestMetric.aiVisibilityScore !== undefined && latestMetric.aiVisibilityScore !== null && (
+            {latestMetric && latestMetric.ai_visibility_score !== undefined && latestMetric.ai_visibility_score !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-primary-500 h-full rounded-full"
-                  style={{ width: `${latestMetric.aiVisibilityScore}%` }}
+                  style={{ width: `${latestMetric.ai_visibility_score}%` }}
                 ></div>
               </div>
             )}
@@ -180,18 +183,18 @@ export function WebsiteDetail({
               <RiCodeBoxLine className="text-secondary-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric && latestMetric.semanticCoverage !== undefined && latestMetric.semanticCoverage !== null 
-                ? `${latestMetric.semanticCoverage.toFixed(0)}%` 
+              {latestMetric && latestMetric.semantic_coverage !== undefined && latestMetric.semantic_coverage !== null 
+                ? `${latestMetric.semantic_coverage.toFixed(0)}%` 
                 : "-"}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              {website.pageCount !== undefined ? website.pageCount : 0} pages indexed
+              {website.page_count !== undefined ? website.page_count : 0} pages indexed
             </div>
-            {latestMetric && latestMetric.semanticCoverage !== undefined && latestMetric.semanticCoverage !== null && (
+            {latestMetric && latestMetric.semantic_coverage !== undefined && latestMetric.semantic_coverage !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-secondary-500 h-full rounded-full"
-                  style={{ width: `${latestMetric.semanticCoverage}%` }}
+                  style={{ width: `${latestMetric.semantic_coverage}%` }}
                 ></div>
               </div>
             )}
@@ -205,16 +208,16 @@ export function WebsiteDetail({
               <RiAwardLine className="text-info-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric && latestMetric.eeatScore !== undefined && latestMetric.eeatScore !== null 
-                ? latestMetric.eeatScore.toFixed(0) 
+              {latestMetric && latestMetric.eeat_score !== undefined && latestMetric.eeat_score !== null 
+                ? latestMetric.eeat_score.toFixed(0) 
                 : "-"}
             </div>
             <div className="text-xs text-gray-500 mt-1">Above industry average</div>
-            {latestMetric && latestMetric.eeatScore !== undefined && latestMetric.eeatScore !== null && (
+            {latestMetric && latestMetric.eeat_score !== undefined && latestMetric.eeat_score !== null && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-info-500 h-full rounded-full"
-                  style={{ width: `${latestMetric.eeatScore}%` }}
+                  style={{ width: `${latestMetric.eeat_score}%` }}
                 ></div>
               </div>
             )}
