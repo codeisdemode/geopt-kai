@@ -171,16 +171,20 @@ export function WebsiteDetail({
               <RiEyeLine className="text-primary-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric && (latestMetric.ai_visibility_score !== undefined && latestMetric.ai_visibility_score !== null 
-                ? latestMetric.ai_visibility_score.toFixed(0) 
-                : "-")}
+              {latestMetric && (() => {
+                const value = getNormalizedMetric(latestMetric, "ai_visibility_score", "aiVisibilityScore");
+                return value !== null && value !== undefined ? value.toFixed(0) : "-";
+              })()}
             </div>
             <div className="text-xs text-gray-500 mt-1">100 is optimal</div>
-            {latestMetric && latestMetric.ai_visibility_score !== undefined && latestMetric.ai_visibility_score !== null && (
+            {latestMetric && (() => {
+              const value = getNormalizedMetric(latestMetric, "ai_visibility_score", "aiVisibilityScore");
+              return value !== null && value !== undefined;
+            })() && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-primary-500 h-full rounded-full"
-                  style={{ width: `${latestMetric.ai_visibility_score}%` }}
+                  style={{ width: `${getNormalizedMetric(latestMetric, "ai_visibility_score", "aiVisibilityScore")}%` }}
                 ></div>
               </div>
             )}
@@ -194,18 +198,25 @@ export function WebsiteDetail({
               <RiCodeBoxLine className="text-secondary-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric && latestMetric.semantic_coverage !== undefined && latestMetric.semantic_coverage !== null 
-                ? `${latestMetric.semantic_coverage.toFixed(0)}%` 
-                : "-"}
+              {latestMetric && (() => {
+                const value = getNormalizedMetric(latestMetric, "semantic_coverage", "semanticCoverage");
+                return value !== null && value !== undefined ? `${value.toFixed(0)}%` : "-";
+              })()}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              {website.page_count !== undefined ? website.page_count : 0} pages indexed
+              {(() => {
+                const pageCount = getNormalizedWebsiteProperty(website, "page_count", "pageCount");
+                return pageCount !== undefined ? pageCount : 0;
+              })()} pages indexed
             </div>
-            {latestMetric && latestMetric.semantic_coverage !== undefined && latestMetric.semantic_coverage !== null && (
+            {latestMetric && (() => {
+              const value = getNormalizedMetric(latestMetric, "semantic_coverage", "semanticCoverage");
+              return value !== null && value !== undefined;
+            })() && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-secondary-500 h-full rounded-full"
-                  style={{ width: `${latestMetric.semantic_coverage}%` }}
+                  style={{ width: `${getNormalizedMetric(latestMetric, "semantic_coverage", "semanticCoverage")}%` }}
                 ></div>
               </div>
             )}
@@ -219,16 +230,20 @@ export function WebsiteDetail({
               <RiAwardLine className="text-info-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric && latestMetric.eeat_score !== undefined && latestMetric.eeat_score !== null 
-                ? latestMetric.eeat_score.toFixed(0) 
-                : "-"}
+              {latestMetric && (() => {
+                const value = getNormalizedMetric(latestMetric, "eeat_score", "eeatScore");
+                return value !== null && value !== undefined ? value.toFixed(0) : "-";
+              })()}
             </div>
             <div className="text-xs text-gray-500 mt-1">Above industry average</div>
-            {latestMetric && latestMetric.eeat_score !== undefined && latestMetric.eeat_score !== null && (
+            {latestMetric && (() => {
+              const value = getNormalizedMetric(latestMetric, "eeat_score", "eeatScore");
+              return value !== null && value !== undefined;
+            })() && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-info-500 h-full rounded-full"
-                  style={{ width: `${latestMetric.eeat_score}%` }}
+                  style={{ width: `${getNormalizedMetric(latestMetric, "eeat_score", "eeatScore")}%` }}
                 ></div>
               </div>
             )}
@@ -242,16 +257,22 @@ export function WebsiteDetail({
               <RiChat1Line className="text-warning-500" />
             </div>
             <div className="text-2xl font-semibold text-gray-900">
-              {latestMetric && latestMetric.mentions_count !== undefined && latestMetric.mentions_count !== null 
-                ? latestMetric.mentions_count 
-                : "-"}
+              {latestMetric && (() => {
+                const value = getNormalizedMetric(latestMetric, "mentions_count", "mentionsCount");
+                return value !== null && value !== undefined ? value : "-";
+              })()}
             </div>
             <div className="text-xs text-gray-500 mt-1">Past 30 days</div>
-            {latestMetric && latestMetric.mentions_count !== undefined && latestMetric.mentions_count !== null && (
+            {latestMetric && (() => {
+              const value = getNormalizedMetric(latestMetric, "mentions_count", "mentionsCount");
+              return value !== null && value !== undefined;
+            })() && (
               <div className="mt-3 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="bg-warning-500 h-full rounded-full"
-                  style={{ width: `${Math.min((latestMetric.mentions_count / 100) * 100, 100)}%` }}
+                  style={{ 
+                    width: `${Math.min((getNormalizedMetric(latestMetric, "mentions_count", "mentionsCount") / 100) * 100, 100)}%` 
+                  }}
                 ></div>
               </div>
             )}
@@ -318,11 +339,17 @@ export function WebsiteDetail({
             <CardHeader>
               <CardTitle>Website Pages</CardTitle>
               <CardDescription>
-                {website.page_count !== undefined ? website.page_count : 0} pages indexed from {truncateUrl(website.url)}
+                {(() => {
+                  const pageCount = getNormalizedWebsiteProperty(website, "page_count", "pageCount");
+                  return pageCount !== undefined ? pageCount : 0;
+                })()} pages indexed from {truncateUrl(website.url)}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {website.page_count !== undefined && website.page_count > 0 ? (
+              {(() => {
+                const pageCount = getNormalizedWebsiteProperty(website, "page_count", "pageCount");
+                return pageCount !== undefined && pageCount > 0;
+              })() ? (
                 <PagesContent websiteId={website.id} />
               ) : (
                 <div className="text-center py-8">
