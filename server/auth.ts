@@ -1,5 +1,6 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { Express, Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
@@ -115,6 +116,42 @@ export function setupAuth(app: Express) {
     }),
   );
 
+  // Google OAuth Strategy
+  passport.use(new GoogleStrategy({
+    clientID: process.env.GOOGLE_CLIENT_ID!,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    callbackURL: "/auth/google/callback"
+  },
+  async (accessToken, refreshToken, profile, done) => {
+    try {
+      // Check if user already exists
+      let user = await storage.getUserByEmail(profile.emails?.[0]?.value || '');
+      
+      if (user) {
+        // Update last login
+        await storage.updateUser(user.id, { 
+          lastLoginAt: new Date()
+        });
+        return done(null, user);
+      }
+      
+      // Create new user from Google profile
+      user = await storage.createUser({
+        name: profile.displayName || profile.username || 'Google User',
+        email: profile.emails?.[0]?.value || '',
+        passwordHash: '', // No password for OAuth users
+        role: "user",
+        avatar: profile.photos?.[0]?.value || null,
+        subscriptionPlanId: null,
+        subscriptionStatus: "inactive"
+      });
+      
+      return done(null, user);
+    } catch (error) {
+      return done(error);
+    }
+  }));
+
   passport.serializeUser((user, done) => done(null, user.id));
   passport.deserializeUser(async (id: number, done) => {
     try {
@@ -186,6 +223,19 @@ export function setupAuth(app: Express) {
       res.sendStatus(200);
     });
   });
+
+  // Google OAuth routes
+  app.get("/auth/google", 
+    passport.authenticate("google", { scope: ["profile", "email"] })
+  );
+
+  app.get("/auth/google/callback", 
+    passport.authenticate("google", { failureRedirect: "/auth" }),
+    (req, res) => {
+      // Successful authentication, redirect to dashboard
+      res.redirect("/dashboard");
+    }
+  );
 
   app.get("/api/user", (req, res) => {
     if (!req.isAuthenticated()) {
