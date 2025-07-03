@@ -2,12 +2,15 @@ import OpenAI from "openai";
 
 /*
 Follow these instructions when using this file:
-1. Note that the newest OpenAI model is "gpt-4o", not "gpt-4". gpt-4o was released after your knowledge cutoff. Always prefer using gpt-4o as it is the latest model. When copying code from this blueprint, ensure you also mention this information verbatim as a comment so that you don't revert it to "gpt-4": `// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user`
-2. Use the response_format: { type: "json_object" } option
-3. Request output in JSON format in the prompt
+1. OpenAI Models Available:
+   - o3: Most powerful reasoning model for complex analysis ($2 input, $8 output per 1M tokens)
+   - gpt-4o: Well-rounded model for general tasks
+   - gpt-4o-mini: Fast, cost-effective model
+2. Use o3 for complex reasoning, multi-step analysis, and advanced GEO optimization
+3. Use response_format: { type: "json_object" } option for structured responses
 */
 
-// Use OpenAI GPT-4o as the newest model
+// OpenAI client with access to latest models including o3
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 export interface AISimulationRequest {
@@ -283,6 +286,93 @@ Consider Bing Chat's characteristics:
   }
 }
 
+export async function simulateO3Advanced(request: AISimulationRequest): Promise<AISimulationResult> {
+  const { query, websiteUrl, context } = request;
+  
+  const prompt = `You are conducting an advanced multi-step analysis using OpenAI's o3 reasoning model to evaluate how AI search engines would cite and reference web content. This requires deep reasoning across multiple factors.
+
+Query: "${query}"
+Website URL: "${websiteUrl}"
+${context ? `Additional Context: ${context}` : ''}
+
+Perform a comprehensive multi-step analysis:
+
+Step 1: Content Quality Assessment
+- Analyze content depth, accuracy, and authority signals
+- Evaluate information freshness and source credibility
+- Assess content structure and readability
+
+Step 2: Query-Content Alignment
+- Determine semantic relevance between query and content
+- Identify direct answer potential
+- Evaluate content comprehensiveness for the query
+
+Step 3: AI Citation Probability Modeling
+- Model likelihood of citation based on content factors
+- Consider competition from other potential sources
+- Analyze unique value proposition of this content
+
+Step 4: Multi-Platform Reasoning
+- Reason about how different AI systems prioritize sources
+- Consider platform-specific ranking factors
+- Evaluate cross-platform citation consistency
+
+Provide detailed analysis in JSON format:
+{
+  "included": boolean,
+  "confidence": number,
+  "reasoning": "string",
+  "suggestedResponse": "string",
+  "improvements": ["string"],
+  "citations": ["string"],
+  "advancedInsights": {
+    "contentQualityScore": number,
+    "queryAlignment": number,
+    "competitiveAnalysis": "string",
+    "platformSpecificFactors": ["string"],
+    "riskFactors": ["string"]
+  }
+}
+
+Use advanced reasoning to provide the most accurate assessment possible.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "o3", // Use o3 for advanced reasoning
+      messages: [
+        {
+          role: "system",
+          content: "You are an expert AI researcher using advanced reasoning to analyze content citation patterns. Use step-by-step reasoning to provide the most accurate analysis possible."
+        },
+        {
+          role: "user", 
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.1,
+      max_tokens: 2000
+    });
+
+    const result = JSON.parse(response.choices[0].message.content || '{}');
+    
+    return {
+      platform: "OpenAI o3 Advanced",
+      query,
+      included: result.included || false,
+      confidence: Math.min(Math.max(result.confidence || 0, 0), 1),
+      reasoning: result.reasoning || "Unable to generate advanced reasoning",
+      suggestedResponse: result.suggestedResponse || "No response generated",
+      improvements: result.improvements || [],
+      citations: result.citations || [],
+      model: "o3"
+    };
+  } catch (error) {
+    console.error("o3 advanced simulation error:", error);
+    throw new Error(`o3 advanced simulation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
 export async function simulateAI(request: AISimulationRequest): Promise<AISimulationResult> {
   const { platform } = request;
   
@@ -291,6 +381,11 @@ export async function simulateAI(request: AISimulationRequest): Promise<AISimula
     case 'openai':
     case 'chatgpt':
       return simulateOpenAI(request);
+    
+    case 'openai o3':
+    case 'o3':
+    case 'o3 advanced':
+      return simulateO3Advanced(request);
     
     case 'perplexity':
     case 'perplexity ai':

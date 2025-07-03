@@ -140,6 +140,8 @@ export default function Simulator() {
                 <Tabs defaultValue="all">
                   <TabsList className="mb-4">
                     <TabsTrigger value="all">All Platforms</TabsTrigger>
+                    <TabsTrigger value="openai">OpenAI</TabsTrigger>
+                    <TabsTrigger value="o3">o3 Advanced</TabsTrigger>
                     <TabsTrigger value="google">Google SGE</TabsTrigger>
                     <TabsTrigger value="bing">Bing Chat</TabsTrigger>
                     <TabsTrigger value="perplexity">Perplexity</TabsTrigger>
@@ -149,6 +151,22 @@ export default function Simulator() {
                     {simulations.map((simulation) => (
                       <SimulationResult key={simulation.id} simulation={simulation} />
                     ))}
+                  </TabsContent>
+                  
+                  <TabsContent value="openai" className="space-y-4">
+                    {simulations
+                      .filter((sim) => sim.platform.toLowerCase().includes("openai") && !sim.platform.toLowerCase().includes("o3"))
+                      .map((simulation) => (
+                        <SimulationResult key={simulation.id} simulation={simulation} />
+                      ))}
+                  </TabsContent>
+                  
+                  <TabsContent value="o3" className="space-y-4">
+                    {simulations
+                      .filter((sim) => sim.platform.toLowerCase().includes("o3"))
+                      .map((simulation) => (
+                        <SimulationResult key={simulation.id} simulation={simulation} />
+                      ))}
                   </TabsContent>
                   
                   <TabsContent value="google" className="space-y-4">

@@ -110,11 +110,11 @@ Focus on:
 Base your assessment on actual content analysis, not generic recommendations.`;
 
     const aiResponse = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "o3", // Use o3 for advanced GEO analysis reasoning
       messages: [
         {
           role: "system",
-          content: "You are a Generative Engine Optimization expert with deep knowledge of how AI search engines analyze and cite web content. Provide detailed, accurate analysis based on the actual content provided."
+          content: "You are a Generative Engine Optimization expert using advanced reasoning to analyze web content. Use step-by-step analysis to provide the most accurate GEO assessment possible, considering multiple factors and complex interactions between content quality, authority signals, and AI ranking factors."
         },
         {
           role: "user",
@@ -122,8 +122,8 @@ Base your assessment on actual content analysis, not generic recommendations.`;
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.3,
-      max_tokens: 2000
+      temperature: 0.2, // Lower temperature for more consistent reasoning
+      max_tokens: 3000 // More tokens for detailed analysis
     });
 
     const result = JSON.parse(aiResponse.choices[0].message.content || '{}');

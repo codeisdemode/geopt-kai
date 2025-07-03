@@ -165,6 +165,7 @@ export function SimulatorForm({ websites, onWebsiteSelect, onSimulationComplete 
                 </FormControl>
                 <SelectContent>
                   <SelectItem value="OpenAI GPT-4o">OpenAI GPT-4o</SelectItem>
+                  <SelectItem value="OpenAI o3">OpenAI o3 Advanced</SelectItem>
                   <SelectItem value="Google SGE">Google SGE</SelectItem>
                   <SelectItem value="Bing Chat">Bing Chat</SelectItem>
                   <SelectItem value="Perplexity">Perplexity AI</SelectItem>

@@ -47,6 +47,9 @@ export function SimulationResult({ simulation, showFull = false }: SimulationRes
         return <RiMessage2Line className="text-xs" />;
       case "perplexity":
         return <RiSearchLine className="text-xs" />;
+      case "openai o3 advanced":
+      case "o3":
+        return <RiLightbulbLine className="text-xs" />;
       default:
         return <RiRobotLine className="text-xs" />;
     }
@@ -56,11 +59,14 @@ export function SimulationResult({ simulation, showFull = false }: SimulationRes
   const getPlatformBgColor = (platform: string) => {
     switch (platform.toLowerCase()) {
       case "google sge":
-        return "bg-primary-500";
+        return "bg-blue-500";
       case "bing chat":
-        return "bg-secondary-500";
+        return "bg-green-500";
       case "perplexity":
-        return "bg-accent-500";
+        return "bg-purple-500";
+      case "openai o3 advanced":
+      case "o3":
+        return "bg-orange-500";
       default:
         return "bg-gray-500";
     }
