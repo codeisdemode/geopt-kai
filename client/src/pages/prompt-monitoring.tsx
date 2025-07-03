@@ -60,6 +60,20 @@ import { format } from "date-fns";
 import { type PromptTemplate, type PromptExecution } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+// Template creation form schema
+const templateSchema = z.object({
+  name: z.string().min(1, "Template name is required"),
+  content: z.string().min(10, "Template content must be at least 10 characters"),
+  description: z.string().optional(),
+  tags: z.string().optional(),
+});
+
+type TemplateFormData = z.infer<typeof templateSchema>;
 
 // Sample monitored prompts
 const MONITORED_PROMPTS = [
@@ -168,7 +182,19 @@ export default function PromptMonitoring() {
   const [isAddingFeedback, setIsAddingFeedback] = useState(false);
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [feedbackComment, setFeedbackComment] = useState("");
+  const [isTemplateDialogOpen, setIsTemplateDialogOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<PromptTemplate | null>(null);
   const { toast } = useToast();
+
+  const templateForm = useForm<TemplateFormData>({
+    resolver: zodResolver(templateSchema),
+    defaultValues: {
+      name: "",
+      content: "",
+      description: "",
+      tags: "",
+    },
+  });
   
   // This mutation will be used to re-run a prompt execution
   const rerunPromptMutation = useMutation({
@@ -258,6 +284,69 @@ export default function PromptMonitoring() {
     }
   });
 
+  // Template creation/editing mutation
+  const templateMutation = useMutation({
+    mutationFn: async (data: TemplateFormData) => {
+      const templateData = {
+        organizationId: 1, // Default to first organization
+        name: data.name,
+        content: data.content,
+        description: data.description || "",
+        tags: data.tags ? data.tags.split(",").map(tag => tag.trim()) : [],
+        version: 1,
+        isActive: true,
+      };
+
+      if (editingTemplate) {
+        // Update existing template
+        const response = await fetch(`/api/prompt-templates/${editingTemplate.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(templateData),
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(`Failed to update template: ${errorData.message || response.statusText}`);
+        }
+        
+        return response.json();
+      } else {
+        // Create new template
+        const response = await fetch("/api/prompt-templates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(templateData),
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(`Failed to create template: ${errorData.message || response.statusText}`);
+        }
+        
+        return response.json();
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/prompt-templates"] });
+      setIsTemplateDialogOpen(false);
+      setEditingTemplate(null);
+      templateForm.reset();
+      
+      toast({
+        title: editingTemplate ? "Template Updated" : "Template Created",
+        description: `The template has been ${editingTemplate ? 'updated' : 'created'} successfully.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: `Failed to ${editingTemplate ? 'Update' : 'Create'} Template`,
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+
   const filteredPrompts = monitoredPrompts.filter(prompt => {
     const matchesSearch = searchTerm === "" || 
       prompt.text.toLowerCase().includes(searchTerm.toLowerCase());
@@ -288,6 +377,25 @@ export default function PromptMonitoring() {
 
   const handleRemovePrompt = (id: number) => {
     setMonitoredPrompts(monitoredPrompts.filter(prompt => prompt.id !== id));
+  };
+
+  const handleCreateTemplate = () => {
+    setEditingTemplate(null);
+    templateForm.reset();
+    setIsTemplateDialogOpen(true);
+  };
+
+  const handleEditTemplate = (template: PromptTemplate) => {
+    setEditingTemplate(template);
+    templateForm.setValue("name", template.name);
+    templateForm.setValue("content", template.content);
+    templateForm.setValue("description", template.description || "");
+    templateForm.setValue("tags", template.tags?.join(", ") || "");
+    setIsTemplateDialogOpen(true);
+  };
+
+  const onTemplateSubmit = (data: TemplateFormData) => {
+    templateMutation.mutate(data);
   };
 
   const { 
@@ -325,7 +433,7 @@ export default function PromptMonitoring() {
                 <BarChart2 className="mr-2 h-4 w-4" />
                 Analytics
               </Button>
-              <Button>
+              <Button onClick={handleCreateTemplate}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 New Template
               </Button>
@@ -559,7 +667,9 @@ export default function PromptMonitoring() {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem>Edit</DropdownMenuItem>
+                                  <DropdownMenuItem onClick={() => handleEditTemplate(template)}>
+                                    Edit
+                                  </DropdownMenuItem>
                                   <DropdownMenuItem>Duplicate</DropdownMenuItem>
                                   <DropdownMenuItem>Execute</DropdownMenuItem>
                                   <DropdownMenuItem>Delete</DropdownMenuItem>
@@ -773,7 +883,7 @@ export default function PromptMonitoring() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm mb-2">Tokens</h3>
-                  <p className="text-sm">{selectedExecution.token_count || "N/A"}</p>
+                  <p className="text-sm">{selectedExecution.tokenCount || "N/A"}</p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm mb-2">Cost</h3>
@@ -782,14 +892,14 @@ export default function PromptMonitoring() {
                 <div>
                   <h3 className="font-semibold text-sm mb-2">Created At</h3>
                   <p className="text-sm">
-                    {selectedExecution.created_at 
-                      ? format(new Date(selectedExecution.created_at), "MMM d, yyyy HH:mm:ss") 
+                    {selectedExecution.createdAt 
+                      ? format(new Date(selectedExecution.createdAt), "MMM d, yyyy HH:mm:ss") 
                       : "N/A"}
                   </p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm mb-2">Execution Time</h3>
-                  <p className="text-sm">{selectedExecution.execution_time_ms ? `${selectedExecution.execution_time_ms}ms` : "N/A"}</p>
+                  <p className="text-sm">{selectedExecution.executionTimeMs ? `${selectedExecution.executionTimeMs}ms` : "N/A"}</p>
                 </div>
               </div>
               
@@ -878,6 +988,109 @@ export default function PromptMonitoring() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Template Creation/Edit Dialog */}
+      <Dialog open={isTemplateDialogOpen} onOpenChange={setIsTemplateDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingTemplate ? "Edit Template" : "Create New Template"}
+            </DialogTitle>
+            <DialogDescription>
+              {editingTemplate 
+                ? "Update your prompt template"
+                : "Create a reusable prompt template for your team"
+              }
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Form {...templateForm}>
+            <form onSubmit={templateForm.handleSubmit(onTemplateSubmit)} className="space-y-6">
+              <FormField
+                control={templateForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Template Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., SEO Content Analysis" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={templateForm.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Brief description of what this template does" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={templateForm.control}
+                name="content"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Template Content</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="You are an expert analyzer. Please analyze the following content:&#10;&#10;{{content}}&#10;&#10;Provide insights on..."
+                        className="min-h-[120px] font-mono text-sm"
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Use variables like {`{{content}}`}, {`{{query}}`}, {`{{url}}`} for dynamic content
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={templateForm.control}
+                name="tags"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tags (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="seo, content, analysis (comma-separated)" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Comma-separated tags to help organize your templates
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end space-x-2">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setIsTemplateDialogOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={templateMutation.isPending}>
+                  {templateMutation.isPending 
+                    ? (editingTemplate ? "Updating..." : "Creating...") 
+                    : (editingTemplate ? "Update Template" : "Create Template")
+                  }
+                </Button>
+              </div>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

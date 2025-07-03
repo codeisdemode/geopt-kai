@@ -164,9 +164,10 @@ export function SimulatorForm({ websites, onWebsiteSelect, onSimulationComplete 
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
+                  <SelectItem value="OpenAI GPT-4o">OpenAI GPT-4o</SelectItem>
                   <SelectItem value="Google SGE">Google SGE</SelectItem>
                   <SelectItem value="Bing Chat">Bing Chat</SelectItem>
-                  <SelectItem value="Perplexity">Perplexity</SelectItem>
+                  <SelectItem value="Perplexity">Perplexity AI</SelectItem>
                 </SelectContent>
               </Select>
               <FormDescription>

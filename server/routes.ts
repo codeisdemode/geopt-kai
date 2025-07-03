@@ -663,50 +663,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!website) {
         return res.status(404).json({ message: "Website not found" });
       }
-      
-      // Generate a simulation using OpenAI (or mock for development)
-      let simulationResult;
-      let included = Math.random() > 0.3; // 70% chance of being included
-      
-      try {
-        // Attempt to use the OpenAI API if key is available
-        const completion = await openai.chat.completions.create({
-          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-          messages: [
-            {
-              role: "system",
-              content: `You are simulating an AI search experience. A user is searching for "${query}" and your task is to simulate whether the website ${website.url} would be included in the AI-generated results on ${platform}. Respond with a JSON object with two fields: "result" (a brief explanation of why the content would or would not be included) and "included" (a boolean indicating if the content would be included).`
-            }
-          ],
-          response_format: { type: "json_object" }
-        });
-        
-        const simulationContent = completion.choices[0].message.content || "{}";
-        const aiResponse = JSON.parse(simulationContent);
-        simulationResult = aiResponse.result;
-        included = aiResponse.included;
-      } catch (error) {
-        console.error("OpenAI API error:", error);
-        // Fallback to mock response
-        if (included) {
-          simulationResult = `Your content would likely be included in ${platform}'s response due to its relevance and structured data.`;
-        } else {
-          simulationResult = `Your content would likely not be included in ${platform}'s response due to insufficient authority signals and structured data.`;
-        }
-      }
-      
-      // Create a simulation record
-      const simulation = await storage.createSimulation({
+
+      // Import AI simulation function
+      const { simulateAI } = await import('./ai-models');
+
+      // Run real AI simulation
+      const simulationRequest = {
         websiteId: parseInt(websiteId),
+        websiteUrl: url || website.url,
         query,
         platform,
-        result: simulationResult,
-        included
-      });
+      };
+
+      const aiResult = await simulateAI(simulationRequest);
+
+      // Save simulation to database with AI result
+      const simulationData = {
+        websiteId: parseInt(websiteId),
+        query,
+        platform: aiResult.platform,
+        result: JSON.stringify({
+          included: aiResult.included,
+          confidence: aiResult.confidence,
+          reasoning: aiResult.reasoning,
+          suggestedResponse: aiResult.suggestedResponse,
+          improvements: aiResult.improvements,
+          citations: aiResult.citations,
+          model: aiResult.model
+        }),
+        included: aiResult.included,
+      };
+
+      const simulation = await storage.createSimulation(simulationData);
       
-      res.json(simulation);
+      // Return the enhanced simulation result
+      res.json({
+        ...simulation,
+        aiAnalysis: aiResult
+      });
     } catch (error) {
-      res.status(500).json({ message: "Failed to run simulation", error: (error as Error).message });
+      console.error("Simulation error:", error);
+      res.status(500).json({ 
+        message: "Failed to run simulation", 
+        error: (error as Error).message 
+      });
     }
   });
 
