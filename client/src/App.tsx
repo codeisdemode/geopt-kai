@@ -9,6 +9,7 @@ import Websites from "@/pages/websites";
 import Simulator from "@/pages/simulator";
 import SchemaAnalysis from "@/pages/schema-analysis";
 import EeatAnalysis from "@/pages/eeat-analysis";
+import GEOAnalysis from "@/pages/geo-analysis";
 import RecommendationsPage from "@/pages/recommendations";
 import PromptMonitoring from "@/pages/prompt-monitoring";
 import CompetitiveAnalysis from "@/pages/competitive-analysis";
@@ -121,6 +122,7 @@ function Router() {
       <ProtectedRoute path="/simulator" component={Simulator} />
       <ProtectedRoute path="/schema-analysis" component={SchemaAnalysis} />
       <ProtectedRoute path="/eeat-analysis" component={EeatAnalysis} />
+      <ProtectedRoute path="/geo-analysis" component={GEOAnalysis} />
       <ProtectedRoute path="/recommendations" component={RecommendationsPage} />
       <ProtectedRoute path="/prompt-monitoring" component={PromptMonitoring} />
       <ProtectedRoute path="/competitive-analysis" component={CompetitiveAnalysis} />

@@ -44,8 +44,16 @@ export default function EeatAnalysis() {
           <div className="mb-6">
             <h1 className="text-2xl font-semibold text-gray-900">E-E-A-T Analysis</h1>
             <p className="text-gray-600 mt-1">
-              Analyze your website's Experience, Expertise, Authoritativeness, and Trustworthiness
+              Analyze your website's Experience, Expertise, Authoritativeness, and Trustworthiness for better AI search visibility
             </p>
+            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <h3 className="text-sm font-medium text-blue-900 mb-2">Why E-E-A-T Matters for AI Search</h3>
+              <p className="text-sm text-blue-800">
+                Large language models heavily favor trusted, authoritative sources when generating responses. 
+                Strong E-E-A-T signals increase the likelihood that AI systems will cite and recommend your content.
+                This analysis helps optimize your content structure and credibility for maximum AI visibility.
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

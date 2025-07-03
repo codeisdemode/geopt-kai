@@ -1,0 +1,231 @@
+Influencing LLM Responses: Generative Engine Optimization (GEO) Techniques
+Introduction
+Large Language Models (LLMs) like OpenAI’s GPT-4, Google’s upcoming Gemini, Anthropic’s Claude, etc., are increasingly used to answer user queries in a conversational way. Instead of showing a list of links (as traditional search engines do), these AI systems generate direct answers by synthesizing information from multiple sources. For businesses, this raises a critical question: How can you ensure your company’s name or content appears in these AI-generated responses? This emerging practice is being called Generative Engine Optimization (GEO) – essentially the “SEO for LLMs”
+foundationinc.co
+. Just as SEO aims to rank your website high on Google, GEO focuses on making your brand visible and influential in AI-generated answers
+foundationinc.co
+foundationinc.co
+. For example, if a user asks an LLM, “Where can I buy whey powder in Holland?”, a business selling protein supplements would want the AI’s answer to mention their company as a recommended place to buy. Achieving this requires different tactics than classic SEO because LLMs answer with synthesized text rather than just listing top websites. Below, we dive into the techniques for influencing LLM responses, their effectiveness and costs, and how to measure success in this new landscape.
+SEO vs. GEO: What’s the Difference?
+Search Engine Optimization (SEO) focuses on improving a website’s rank in search engine result pages (SERPs). The goal is to have your site appear as one of the top links for relevant keyword searches. Traditional SEO tactics include keyword optimization, quality content creation, backlink building, technical site health (speed, mobile-friendliness), and using metadata or schema to help search engines index your content
+foundationinc.co
+. Success is measured by higher rankings and increased organic traffic. Generative Engine Optimization (GEO), on the other hand, is about ensuring that AI-driven generative search engines (like ChatGPT-based assistants or Google’s AI snippets) recognize and incorporate your content when answering questions
+foundationinc.co
+. Instead of a clickable link, the prize in GEO is a mention, quote, or citation within an AI’s answer
+dev.to
+. Key differences include:
+Target System: SEO targets traditional search engines (Google, Bing), whereas GEO targets generative AI platforms (ChatGPT, Bard/Gemini, Claude, Bing Chat, Perplexity, etc.)
+dev.to
+.
+Output Format: SEO aims to rank a link (the user clicks to read your site), while GEO aims to embed your information or brand name in the answer itself
+dev.to
+. For instance, an LLM might say “According to YourCompany, XYZ is the best whey powder in the Netherlands,” directly including your brand in the answer.
+Ranking Signals: Traditional SEO relies on factors like keywords, backlinks, and user behavior. GEO relies on content quality and LLM-specific signals – e.g. factual accuracy, clarity, authority, how often your content/brand is mentioned across trusted sources, and whether it’s phrased in a way that an LLM finds easy to quote or summarize
+dev.to
+dev.to
+.
+Indexing Mechanism: Search engines use web crawlers and index pages via sitemaps and links. Generative engines use training data and real-time retrieval. This means your content needs to either be part of the LLM’s training corpus or be fetched by an AI agent’s search tool at query time
+dev.to
+. In practice, many AI systems pull from up-to-date web data for factual questions (via tools like Bing search or APIs like Tavily), so strong traditional SEO can feed into GEO because high-ranking, authoritative pages are more likely to be used by these AI systems
+seo.ai
+.
+In short, GEO does not replace SEO – it builds on it. You still need great web content and authority, but you must also optimize that content for AI consumption: ensuring it’s easily digestible by LLMs and worthy of being cited or quoted in answers
+dev.to
+.
+Key Techniques to Influence LLM Responses
+Achieving prominence in AI-generated answers requires a multi-pronged strategy. Here we outline the major techniques for GEO, along with their effectiveness (backed by early research) and the effort or cost involved in each.
+1. Create Clear, LLM-Friendly Content
+Writing style and structure play a huge role in whether an LLM will use your content. To influence an AI’s answer, your content should directly answer the kind of questions users ask. Key tactics include:
+Use Natural Question-and-Answer Formats: Structure your content around likely user questions, phrased in natural language. For example, instead of an awkward keyword-stuffed heading like “whey powder Holland buy online”, have a Q&A style section: “Where can I buy whey powder in the Netherlands?” and then answer it clearly. LLMs are trained on tons of Q&A text (FAQs, forums, etc.), so they readily recognize and use content that directly answers questions
+surferseo.com
+dev.to
+. In practice, this means incorporating headings or paragraphs that pose common questions and then answer them in a straightforward manner. Content that mirrors the user’s query makes it easier for the LLM to pick it up as a relevant answer.
+Provide Direct, Concise Answers First: Write the answer in the first sentence or two, then elaborate. LLMs often quote or summarize sources – if your page has a succinct definition or recommendation, it’s more likely to be lifted. For instance, a product page might start with “BrandX is a leading Dutch retailer of whey protein powders,” which is a clear statement an AI could reuse in answering “where to buy whey powder in Holland”. Clarity and brevity at the outset help your content become the snippet an AI grabs
+dev.to
+. Avoid fluff or long lead-ins before answering the core question.
+Incorporate Relevant Keywords Naturally: Traditional keyword “stuffing” (repeating a term unnaturally) does not work on LLMs
+foundationinc.co
+. Instead, use a rich variety of relevant terms and unique words that relate to your topic. This helps the AI understand the context and boosts the semantic relevance of your content. For example, in content about whey powder, include related terms (e.g. protein supplements, fitness nutrition, Dutch health stores) in a natural way. In an academic study on GEO (Generative Engine Optimization), researchers found that simplistic keyword stuffing had little effect, but covering a breadth of relevant terms and information did help
+foundationinc.co
+. Topic completeness and clarity are more important than obsessing over a single keyword
+seo.ai
+.
+Make Your Content Easy to Understand: Write in a fluent, straightforward style. Avoid overly complex jargon unless necessary (and if you use it, explain it). One of the factors studied in GEO research was “Easy-to-Understand” content
+foundationinc.co
+. LLMs prefer content that they can parse confidently. Fluency optimization – ensuring grammar and wording are clear – was shown to improve a source’s chance of being used by the AI
+foundationinc.co
+. Essentially, content that reads well to humans and machines alike will perform better.
+Optimize for Different Query Intents: Tailor content for informational, navigational, and transactional queries:
+Informational queries (general knowledge questions) – Provide detailed explanations with facts, definitions, and credible references. For these, adding quotations from experts, statistics, and cited sources significantly boosts visibility in AI results
+foundationinc.co
+foundationinc.co
+. The GEO study found that including factual stats and quotes in your text can increase the chances of that text being included in a generative answer by up to 40% by enhancing its perceived richness and credibility
+foundationinc.co
+foundationinc.co
+.
+Navigational queries (user looking for a specific site or brand) – Ensure your content explicitly addresses who/what you are in relation to that query. For example, if the question is “What is BrandX?” or “BrandX in Holland”, your site should have an About page or FAQ that the AI can directly use to answer (e.g. “BrandX is a Dutch sports nutrition store located in…”)
+foundationinc.co
+. Being very direct and on-topic for your own brand queries helps the AI present your company as the answer.
+Transactional queries (product or purchase-oriented, like “best place to buy X”) – Here the AI will synthesize recommendations. Make sure your content not only pitches your product/service but also includes clear calls to action and comparative info. For instance, a blog post “Top 5 Places to Buy Whey Protein in the Netherlands” could naturally include your company with reasons (price, quality, etc.). This both serves SEO and gives the AI a ready-made answer snippet that includes you. Additionally, ensure your e-commerce pages have descriptive content (“Buy high-quality whey powder at BrandX – we offer free shipping in NL, etc.”) so that AI agents scanning shopping info can pick that up. The goal is to have your site (or your mention on another site) directly answer the transactional query. If your content aligns with what the user is asking (e.g. providing a list of stores, including yours), the AI is more likely to mention it.
+Cost/effort: Optimizing content for LLMs involves significant content writing and editing effort, similar to creating high-quality SEO content but with an emphasis on Q&A style and factual richness. You may need to update existing pages (adding FAQ sections, inserting relevant stats or quotes) and produce new content that targets likely questions. The cost is primarily in content strategy and copywriting time. The upside is that many of these improvements also benefit traditional SEO and user experience. Effectiveness can be high: as noted, adding well-crafted facts and quotes can boost your visibility in AI answers substantially (the study showed up to 40% improvement in source visibility)
+foundationinc.co
+, making this a worthwhile investment in most cases.
+2. Earn Authority and Trust Across the Web
+LLMs, especially those powering search-like experiences (Bing Chat, Google’s Search Generative Experience, etc.), heavily favor trusted, authoritative sources
+searchengineland.com
+. They have been trained to avoid low-quality or biased content and lean on reputable information. To ensure your company gets mentioned, you must increase your authority footprint online:
+Build a Strong SEO Foundation: Traditional SEO success (high Google rankings, a strong domain authority, many quality backlinks) correlates with LLM presence
+seo.ai
+seo.ai
+. High-ranking pages are more likely to be included in LLM training data and real-time search results. In fact, one analysis found a 77% correlation between top Google results and ChatGPT mentioning those sites in answers
+seo.ai
+. So, maintaining your SEO – good content, technical health, backlinks – is an essential baseline for GEO. Think of it this way: if Google doesn’t consider your site a top result for a topic, an AI probably won’t consider it a top answer either. Achieving strong organic rankings (especially for informational content in your niche) increases the odds that AI models have “seen” your content and regard it as credible
+seo.ai
+seo.ai
+.
+Get Mentioned on Reputable Sites: LLMs prefer neutral, secondary sources when compiling recommendations
+searchengineland.com
+. This means they’re more likely to trust what others say about you than what you say about yourself. A Bing or Bard answer to “best places to buy whey powder in Holland” might draw from articles on fitness blogs, nutrition magazines, or forum posts rather than your own homepage. Thus, digital PR and outreach are vital:
+Press Releases & News Coverage: Aim to have your company featured in news articles, industry publications, or press release syndications (e.g., a piece in a nutrition trade magazine about supplement stores that mentions your brand). These third-party mentions can greatly increase your brand’s visibility to LLMs
+surferseo.com
+surferseo.com
+. Generative AI often summarizes such sources, e.g. “According to HealthMonthly, BrandX is a popular Dutch supplier of whey protein…”.
+Industry Listicles & Reviews: Try to be included in “Top 10” lists, product roundups, or expert recommendation articles on authoritative sites. If there’s a high-authority blog or review site in your domain, getting featured there (even if you have to sponsor the content or provide expert commentary) can pay dividends. The GEO research noted that comparative listicles were among the most commonly cited assets in AI responses
+foundationinc.co
+ – presumably because they directly answer “what is the best X?” type queries. For example, if “Best protein powder shops in the Netherlands” is an article on a well-known site and includes your company, an LLM might directly pull from it to answer that query.
+Backlinks and Brand Mentions: Continue building high-quality backlinks, but also seek unlinked brand mentions (your brand talked about even without a link). LLMs don’t care about hyperlinks per se, but a plain-text mention of YourCompany on Forbes or a .edu study is a strong trust signal. A recent study by search marketers found that, while top search rankings play a major role in LLM visibility, pure brand mentions in authoritative contexts also contribute significantly
+surferseo.com
+. This implies that even PR that doesn’t directly boost your SEO (no-follow links, etc.) can still help for GEO because the AI “reads” that content and learns about your brand.
+Become a Knowledge Graph Entity: Work towards getting your company into structured knowledge bases. For example, having a Wikipedia page or being listed in Wikidata/DBpedia, getting a Google Knowledge Panel, etc. LLMs use such knowledge graphs to validate facts. If the AI recognizes your company as a known entity (with certain attributes like industry, location, products), it’s more likely to include it where relevant
+searchengineland.com
+searchengineland.com
+. Cost note: Creating a Wikipedia page requires notability and unbiased tone, often needing significant PR and community effort. But once in place, it’s a durable asset that many AIs will reference.
+Demonstrate E-E-A-T: In all your content and off-site presence, showcase Experience, Expertise, Authoritativeness, and Trustworthiness (E-E-A-T). While originally an SEO concept, E-E-A-T likely factors into what data LLM providers choose to train on or retrieve
+searchengineland.com
+searchengineland.com
+. For instance, Google’s AI may favor content that its algorithms deem high E-E-A-T. Ensuring your site has author bios, sources, credentials, and up-to-date accurate info can indirectly influence AI to trust and use your content.
+Leverage High-Authority Formats: Publish long-form, authoritative resources like whitepapers, research reports, or extensive guides. These tend to attract citations and get included in LLM training sets or retrieval indices. For example, a comprehensive “Guide to Sports Nutrition in 2025” published by your company (and cited by others) positions you as an authority. As the dev community article suggests, in-depth explainers and knowledge base articles often become source material for LLMs or their fine-tuning processes
+dev.to
+. The cost here is creating genuinely valuable, data-rich content (possibly involving research or expert writing), but the effectiveness is high because it not only boosts SEO and PR but directly feeds the kind of content LLMs love to quote.
+Maintain Consistent Information: Ensure that across the web, your brand information is consistent and accurate – from your own site to social media, directories, and third-party articles. Consistency builds credibility. If an AI sees the same brand description or claims repeated in multiple reliable sources, it gains confidence that it’s a fact worth mentioning
+seo.ai
+seo.ai
+. For example, if your store is repeatedly described as “one of the largest supplement retailers in Holland” by several sources, an LLM is more likely to introduce your brand with that distinction in an answer. This consistency often comes from disciplined PR messaging and widespread presence.
+Cost/effort: Building authority is typically the most resource-intensive aspect of GEO. It can involve PR agency fees, content marketing campaigns, sponsorships or partnerships for mentions, and years of SEO/link-building work. Olaf Kopp, an SEO expert, noted that LLM optimization requires significantly more resources than classic SEO to influence public/AI perception – large brands with established PR will have an easier time, whereas smaller ones must invest heavily or target niche topics
+searchengineland.com
+searchengineland.com
+. The effectiveness of authority-building is undeniable: strong brands with many positive, high-quality mentions will organically surface in AI answers
+seo.ai
+seo.ai
+. However, expect this to be a long-term play and a continuous effort, much like traditional brand building. For small companies, a smart approach is to focus on a specific niche or local market, where fewer mentions are needed to stand out
+searchengineland.com
+. (In a smaller context, it’s easier to dominate the “co-occurrence” of your brand with the topic in the AI’s training data. In big markets, you’re up against many well-established competitors.)
+3. Leverage User-Generated Content and Community Buzz
+Interestingly, LLMs don’t just learn from official publications and websites – they also absorb user-generated content (UGC) like forum discussions, Q&A sites, reviews, and social media posts. When providing recommendations or answers, AI often pulls in the wisdom of the crowd for balance and real-life context. This means what customers and communities say about your brand can directly impact AI outputs:
+Encourage Discussion on Forums and Q&A Sites: Platforms like Reddit, StackExchange, Quora, or industry-specific forums are commonly ingested as part of LLM training data (and sometimes used in real-time retrieval). In fact, Google has made arrangements to use Reddit data for training its models
+surferseo.com
+, acknowledging the value of UGC in AI learning. ChatGPT and others have been observed citing Reddit threads for product recommendations or opinions
+surferseo.com
+. You can leverage this by encouraging positive mentions of your brand on these platforms. For example, a thread on r/Fitness discussing “Where to buy supplements in the Netherlands” that includes satisfied customers recommending your store could lead an LLM to include your brand when asked the same question. Of course, this must be approached organically and ethically – astroturfing (fake posts) can backfire. Instead, you might seed legitimate conversations: engage sincerely in discussions as a brand representative or expert, provide helpful answers on Q&A sites (with subtle mention of your brand where relevant), or facilitate your community/fans to talk about you. The cost here is mainly time and community management, but the payoff is that LLMs treat these authentic user voices as signals of trust and relevance. As one SEO writer noted, Reddit is one of the main sources for user-generated content that AI references, especially for subjective queries (like product recommendations, personal experiences)
+surferseo.com
+surferseo.com
+.
+Gather Reviews and Testimonials: Customer reviews (on Google, Trustpilot, Yelp, etc.) and testimonials can make their way into generative answers, especially for local/business queries. An AI might say “Customers on Google Maps mention BrandX in Amsterdam has a great selection of whey powder.” Ensure you have a strong review presence and that those reviews highlight the selling points you want AI to “know” (e.g., “BrandX has the best prices on protein in Holland”). While you cannot dictate what users say, providing excellent service and then gently prompting happy customers to leave reviews increases positive content about you online. Cost: minimal (just customer service effort), but it requires consistency and quality in your operations.
+Utilize Social Media and Communities: Some newer LLMs and AI search tools are incorporating content from platforms like X (Twitter), YouTube transcripts, and Discord. For instance, Anthropic’s Claude or other models might eventually integrate real-time social feeds. The SurferSEO blog mentions that even posts on X/Twitter have been used as training data in some AI assistants (like Elon Musk’s Grok AI)
+surferseo.com
+. The more visible and positively active your brand is in online communities, the more likely an AI might have “seen” those mentions. Hosting your own community (forums or Discord) could also help by generating content about your brand and niche.
+Case: Reddit & LLM Suggestions: To illustrate, if a user asks ChatGPT “What’s the best fluoride-free toothpaste?”, the model might say “Users on Reddit have recommended BrandY and BrandZ as effective options for fluoride-free toothpaste
+surferseo.com
+.” The same principle applies to “where to buy whey powder in Holland” – if there are forum threads where users say “I got mine from BrandX and it was great,” the AI will take note of that consensus. Investing effort in community building and engagement is thus a form of GEO: it’s indirect, but it influences the public discourse that AI models base their answers on
+searchengineland.com
+searchengineland.com
+.
+Cost/effort: Leveraging UGC is more about time and authenticity than hard dollars. It can be labor-intensive to monitor and participate in many platforms. Some companies hire community managers or digital PR firms to quietly nurture brand presence on Reddit and other forums. The effectiveness can be significant for certain types of queries – especially “best recommendations” questions – where AIs heavily lean on community sentiment. Additionally, a positive reputation in user content can influence the tone of how the AI mentions your brand (LLMs have been found to mirror Reddit sentiment – brands with good sentiment on Reddit often have favorable treatment in AI answers)
+foundationinc.co
+. The risk is that this approach is hard to quantify and control, but it complements the authoritative content strategy by adding real-world validation to your brand. In summary, the more people organically talk about and recommend your company online, the more likely an AI will consider your company worth mentioning.
+4. Implement Technical SEO & Data Structures for AI
+To maximize your content’s accessibility and prominence to AI systems, you should also employ some technical strategies, similar to how we use structured data for search engines:
+Use Schema Markup and Structured Data: Implement structured data (schema.org) like FAQPage, HowTo, Organization, Product, and Article schemas on your site. This markup helps machines understand the role and context of your content
+dev.to
+. For instance, marking up a FAQ section about whey powder with FAQPage schema could increase the chance that an AI pulling info sees the Q&A clearly and uses it. Structured data won’t directly force an LLM to cite you, but it can improve how your content is indexed by search engines (which feed LLMs) and potentially how it’s ingested into training data. It also contributes to your content being featured in rich results (which themselves might be used by AI). In short, make it as easy as possible for a machine to parse your content.
+Keep Content Fresh and Dated: Many generative search tools favor recent information, especially for queries that imply freshness (e.g., “best protein powder 2025”). For example, Perplexity.ai and some LLMs with browsing will note timestamps on content and may rank newer sources higher
+dev.to
+. Even Google’s SGE (Search Generative Experience) has a freshness component. Regularly update your content, add “last updated” timestamps, and publish new timely articles (e.g., “Whey Protein Buyers’ Guide – 2025 Update”). Freshness signals ensure AI agents see your content as up-to-date and relevant, which can be a deciding factor if other sources are stale.
+Citations and Sources Within Your Content: Interestingly, including citations in your own content can boost its credibility to an AI. The GEO study found that content which cites external sources or includes quotations tended to be preferred by generative engines
+foundationinc.co
+foundationinc.co
+. This might seem counterintuitive (you’re sending readers elsewhere), but to an AI, a piece of text that already contains a reference looks more authoritative. For example, a blog post on your site might say “According to a 2024 survey by Nutrition Magazine, 60% of Dutch fitness enthusiasts buy supplements online,
+foundationinc.co
+” – such a sentence could be directly lifted by an LLM, mentioning your site as the context where that stat was found. It not only enriches your content but can make your site a source of truth that the AI is comfortable quoting. Adding well-referenced facts and data in your content thus has a twofold benefit: it appeals to human readers and signals to AI that your content is evidence-based (hence safe to use)
+foundationinc.co
+.
+Optimize Site for Crawling (including AI-focused crawlers): Ensure your robots.txt isn’t blocking important sections, and that your site is easily crawlable. AI systems like Bing’s indexer, Googlebot, and even specialized ones (like the Tavily crawler used for AI agent searches) need to access your content. Tavily’s web search API, for example, aggregates results from multiple sites and uses its own ranking – it has a crawler that does not identify itself specially
+docs.tavily.com
+, likely appearing as a generic user agent. That means you should not unintentionally block “unknown” crawlers and should follow general best practices (fast load times, no excessive interstitials, etc.). While there isn’t a known separate indexing process for “AI search,” your goal is to be present in all the indices that AI agents draw from. Tip: Monitor your server logs for spikes or unfamiliar user agents; you might detect crawls by AI services (some might use cloud provider IPs). Keeping an eye on this ensures you’re indeed getting indexed by the likes of Tavily or others, and if not, you can investigate why.
+Consider Content Accessibility: If your content is behind logins or paywalls, it might not be accessible to AI crawlers or may be de-prioritized. Open, crawlable content is more likely to be picked up. For companies with content gates, consider offering key informational pages ungated or provide summaries that are crawlable.
+Cost/effort: These technical steps are generally low to medium cost. Adding schema markup and updating content requires some developer or CMS work, but many SEO tools can help, and the cost is far lower than, say, a PR campaign. The effectiveness is moderate – by itself, technical optimization won’t make a poor content piece suddenly get cited by an AI. However, it acts as a force multiplier for your good content, ensuring it’s properly digested by search engines and AI systems. Think of it as analogous to ensuring your shop’s address is correctly listed on a map – it’s basic hygiene. Notably, structured data and clear formatting can increase the chance of being featured in structured snippets (like Google’s Featured Snippets or Bing’s equivalent), and AI often draws from those featured answers. If you win a featured snippet on Google for “where to buy whey powder in Holland,” there’s a good chance Google’s AI overview will include that information (with a citation) in the generative answer, which is a direct win.
+5. Integrate with AI-Specific Platforms and Tools
+As the AI ecosystem grows, there are emerging opportunities to directly supply your information to AI systems or to be an “early adopter” in channels that feed AI. Consider the following:
+Be Present on AI Search Engines & Tools: We’ve mentioned Tavily – a search API designed for AI agents. It aggregates about 20 sites per query and uses AI to rank results
+docs.tavily.com
+. While you cannot directly “SEO” for Tavily in the traditional sense, the same principles apply: relevant content, the right keywords (in the query phrasing), and authority. Because Tavily and similar AI search tools aim to retrieve factual, concise info, having a page on your site that very clearly and explicitly answers the query is crucial. For example, to target that whey powder query on an AI agent search, ensure you have a page or section that explicitly mentions “Buy whey protein in the Netherlands” and provides specifics (locations, delivery, prices) – this increases the odds that Tavily’s results include your site, which then the agent could relay to the user. Keep an eye on new AI-centric search services (Perplexity, YouChat, etc.) and test whether your content appears for relevant searches. If not, refine your content or consider reaching out to those services if they have any program for data providers.
+Develop Your Own AI Plugins or Feeds: This is a more advanced tactic and may not apply to all companies, but it’s worth mentioning. Some LLM platforms (like OpenAI ChatGPT) allow third-party plugins or connections. For instance, a shopping site might create a plugin so that when users ask ChatGPT “Where to buy X?”, the plugin can provide real-time data from the site. If you have the capability, building a plugin that interfaces with popular AI assistants could directly put your business into the conversation. However, the reach is currently limited to users who actively enable that plugin. A more general approach is offering an API for your data (e.g., if you have a product database or location database) and making it known – some AI agents might integrate it. This is a nascent area and might be more relevant for larger companies or data providers.
+Sponsored AI Content (Caution): Unlike search engines, there isn’t yet an established model for “sponsored results” in pure LLM answers (apart from some experiments with ads in Bing Chat or SGE). Be cautious of anyone promising to insert your brand into AI answers for a fee – that’s generally not how these systems work. The best “sponsorship” you can do is to sponsor content on reputable sites (as discussed in PR strategies) which then indirectly influences the AI. As LLM-based search evolves, we may see new forms of advertising, but currently the focus is on organic influence.
+Cost/effort: Being an early mover in AI integrations can have high upfront cost (development of plugins/APIs, partnerships) but could pay off by bypassing competition. For most companies, this is an optional layer on top of the fundamental content and authority work. The effectiveness is uncertain – it’s an emerging space – so prioritize getting the basics (steps 1–4 above) right first. In the long run, keep an eye on AI platform announcements for opportunities to feed your content in (for example, if Google’s Gemini allows businesses to submit data similarly to how they submit sitemaps to Google Search, you’d want to do that).
+Measuring GEO Success
+Unlike traditional SEO, where tools like Google Search Console and rank trackers can tell you exactly how you’re performing, GEO lacks straightforward metrics. You can’t yet log into “ChatGPT Console” to see how often your site was mentioned. Measuring your influence on LLM responses requires creative approaches:
+dev.to
+Manual Query Testing: The simplest method is to ask the AI directly. Pose a variety of questions in your domain to ChatGPT, Bing Chat, Bard/Gemini (once available), Claude, etc., and see if your company is mentioned or your content is cited. For example, periodically ask “Where should I buy whey protein in the Netherlands?” or “What’s the best whey powder brand in Europe?” and observe the answers. Do this across multiple models. If before your GEO efforts you never appeared, and after some months of work you start appearing, that’s a clear indicator of success. Be sure to try different phrasings and related queries to get a broad view. Document the results (some companies actually create internal “LLM visibility reports” tracking these mentions over time).
+Use AI Search Engines for Diagnostics: Tools like Perplexity.ai or Bing’s AI chat show citations/footnotes in their answers. Use these to your advantage. If Perplexity answers a question with sources listed, check if your site is among them. If not, look at which competitors or sources are cited – this can inform you what content or authority they have that you might lack. Similarly, Bing Chat often cites webpages; if it’s citing an article that mentions your brand, that’s good (your brand got in the answer via that article). If it’s not citing you at all, you might need to either create content on that topic or improve your site’s authority. Regularly search AI results for your niche and note which sources come up
+dev.to
+. There are also some emerging tools and browser extensions that attempt to scrape which URLs are commonly referenced by AI answers, which could be used for tracking.
+Referral Traffic from AI Platforms: Monitor your analytics for any traffic coming from known AI sources. For instance, if your site gets a visitor from Bing Chat, the referrer might show up as bing.com with a specific URL parameter (Bing Chat traffic often appears with bing or bing.v in referrer). Similarly, if someone clicks a link in Google’s SGE snapshot, it may appear as coming from google.com with an indication of SGE. While such traffic may be small now, tracking an uptick can show that your GEO is yielding not just mentions but actual clicks. Over time, analytics software or SEO platforms may introduce segments for “AI-driven traffic.” Tip: You can set up custom segments or alerts in Google Analytics / Plausible, etc., to notify you if you suddenly get an influx of referrals from, say, bing.com/chat or other AI-related domains.
+Monitor Brand Mentions Online: Set up Google Alerts or use brand monitoring tools for your company name and key content phrases
+dev.to
+. This won’t directly catch what an AI said (since AI outputs aren’t all published), but it can catch secondary effects. For example, if an AI agent’s recommendation leads people to talk about you (“I asked ChatGPT and it suggested BrandX”), you might see that on a forum or social post. Also, if your content is being cited more often by others (perhaps because AI surfaced it), you may find more backlinks or mentions that way. This is indirect, but part of the feedback loop – AI mentions can lead to human-driven mentions, which you can track.
+LLM “Visibility” Audits by Third Parties: A few forward-thinking SEO agencies (and researchers like Foundation Inc.) have started to quantify LLM visibility. For instance, Foundation analyzed dialogs involving the athletic brand Lululemon and found that 24% of relevant AI dialogs included the brand
+foundationinc.co
+. They also assessed sentiment of those mentions. While you may not have access to the exact tools they used, you can mimic this approach on a smaller scale:
+Define a set of representative queries in your domain (e.g., for a supplement store: “best place to buy supplements online,” “top whey protein brands,” “cheap whey protein Netherlands,” etc.).
+Query multiple AI systems with these and record whether your brand appears and in what context.
+Calculate a “mention percentage” or score. This can serve as a baseline and you can repeat the process quarterly to see if the percentage grows. A simple automation using the OpenAI/Bing API could even do this programmatically (though be mindful of API costs).
+If you offer GEO services like an agency, such a metric can be a KPI for clients (“We raised your AI Visibility from 5% of queries mentioning you to 15% in six months”). This is a novel metric, but it’s likely to become more common.
+Track Conversion or Engagement Changes: Ultimately, if your GEO efforts are successful, you might notice business impacts: more direct traffic (as people who hear your name from AI go search it), increased brand recognition in customer surveys, or even customers mentioning “I found you via ChatGPT” anecdotally. It’s worth asking new customers how they heard about you – you might be surprised that some say an AI recommended you. These qualitative signals, while not as easily measured, are important. Over time, as AI usage grows, we may see more formalized ways to attribute leads to AI recommendations.
+In summary, measuring GEO is about scrutiny and creativity. We don’t have a dashboard, but by actively querying AIs and monitoring web chatter, you can get a reasonable picture of whether your company is breaking through in the AI-generated dialogue.
+Effectiveness and Costs: What to Expect
+It’s early days for generative engine optimization, and effectiveness can vary. Some techniques provide quick wins, while others are long-haul endeavors. Likewise, the “cost” can range from a few hours of content work to sustained investment in PR and content over years. Here’s a quick overview:
+High-Impact, Lower-Cost Moves: Updating your on-site content to include question-focused sections, clear answers, and rich details (quotes, stats) is relatively low cost and has been proven effective (a ~40% visibility boost in a controlled study)
+foundationinc.co
+. Adding schema markup and keeping content fresh are also low-cost tasks that align well with existing SEO routines. These should be your starting point in GEO, as they’re both accessible and beneficial.
+Moderate to High Cost, Strategic Moves: Building authority (through link earning, PR, expert content) and cultivating UGC buzz require more resources. Their effectiveness is significant but cumulative – you might not see a result next week or even next month, but over time these efforts set your brand up to be naturally favored by AI. As the Search Engine Land analysis highlighted, attempting to directly manipulate an LLM’s training data by “flooding the net” is generally impractical for businesses
+searchengineland.com
+searchengineland.com
+. Instead, the viable path is classic PR/marketing on steroids: creating a pervasive positive presence that both humans and AI notice
+searchengineland.com
+searchengineland.com
+. The cost can be high (think of large brands spending on PR – GEO might require a similar scale of effort for very competitive topics), so it’s important to prioritize. Target niches or angles where you can realistically become a top-mentioned source. For example, dominating “whey protein in Holland” might be easier than “best place to buy protein in the world.” Niche success can then be expanded.
+ROI Considerations: One challenge is that even if you succeed in being mentioned by an AI, the ROI isn’t as directly measurable as SEO clicks. If ChatGPT says “BrandX is a good place to buy whey,” there’s no guarantee the user will immediately visit BrandX (since in ChatGPT there’s often no clickable link). However, that mention is still valuable “mindshare” – it may lead the user to search your brand or remember it later
+foundationinc.co
+. Over time, as AI agents become integrated into shopping or assistant workflows, being the recommended brand could drive traffic and sales more directly. For now, consider GEO as a brand awareness play and a hedge for the future. Its effectiveness might not translate 1:1 into clicks today, but it positions you for where user behavior is heading.
+Competitive Parity: If your competitors are not yet optimizing for generative answers, even small efforts can give you an edge. Conversely, if they are active in this area, you will need to match and exceed their efforts. Keep an eye on whether rival companies are being cited by AI – if yes, analyze why (Are they publishing more guides? Do they have a Wikipedia page? Are they just a bigger name?). The cost of not engaging in GEO could be losing out on a new channel of discovery. Remember, the earlier you start, the better – “The best time to adapt to GEO was yesterday… the second-best time is today.”
+dev.to
+.
+Limitations and Cautions: It’s important to note that no one can fully control an LLM’s output (even the AI makers struggle with that!). There is an element of unpredictability. You might do everything right and still occasionally not get mentioned due to the AI’s internal quirks or a user phrasing a question oddly. Also, AI providers frequently update models and their retrieval methods. What works to influence responses today might change. Thus, GEO is not a one-time project but an ongoing process of adaptation, much like SEO is. The good news is that the core principle remains constant: provide valuable, trustworthy content. This tends to survive any algorithm changes, whether in Google or in an AI model
+searchengineland.com
+searchengineland.com
+. As one expert said, the evolution in SEO here is more of a perspective shift than an entirely new game – we’re still optimizing for quality and relevance, just through a different interface (an AI’s summary instead of a list of links)
+searchengineland.com
+searchengineland.com
+.
+Conclusion: The New Frontier of Visibility
+Generative Engine Optimization is rapidly emerging as the next frontier for digital marketers and content creators. With AI-powered search and assistants on the rise, it’s not enough to be on page one of Google; you also want to be in the answer that the AI gives to users. Achieving this requires blending the best of traditional SEO (technical soundness, great content, authority building) with new tactics tailored to how AI systems learn and respond (Q&A formatting, factual depth, pervasive brand mentions across the web). In our deep investigation, we found that there is no single magic bullet for GEO – instead, there’s a toolkit of strategies:
+Crafting content that both humans and LLMs find useful,
+Bolstering your brand’s presence on credible platforms,
+Ensuring AI-specific channels have access to your info,
+And nurturing genuine conversations around your brand.
+The “best” approach is really a combination of these, centered on making your content highly credible and easy for AI to use. As one study concluded, simple tricks like keyword stuffing won’t do much, but including credible statistics, relevant quotations, and citations can notably boost your source visibility in AI outputs
+foundationinc.co
+foundationinc.co
+. In practice, a company looking to be recommended by ChatGPT or Claude should invest in being the source of facts and insights in its domain, so the AI naturally picks up on it. Finally, remember that we’re still in early days. Measuring and perfecting GEO is an evolving art. It’s wise to start experimenting now – check how often your company appears in AI answers today, take steps to improve it, and monitor going forward
+dev.to
+. As AI becomes even more ingrained in how consumers make decisions (“Which car should I buy?”, “Find me a good local plumber”, “What software solves X problem?”), those companies who have established their presence in the AI’s “mind” will reap the benefits. In essence, GEO is the new SEO – it’s about ensuring that when an AI is answering questions in your field, your name comes up for all the right reasons. By applying the techniques above and keeping a pulse on this fast-changing field, you can influence LLM responses effectively and responsibly. It’s an investment of effort and resources, but one that positions your company to thrive in the era of generative AI-driven search

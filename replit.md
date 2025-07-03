@@ -1,0 +1,113 @@
+# Geopt - Generative Engine Optimization Platform
+
+## Project Overview
+Geopt is a comprehensive SaaS platform designed for Generative Engine Optimization (GEO). The platform helps users optimize web content for AI search engines and large language models by providing real-time monitoring, analysis tools, and actionable recommendations.
+
+### Key Features
+- **Website Indexing & Crawling**: Advanced AI-driven content crawling with robust URL normalization
+- **Prompt Monitoring**: Track and analyze how AI models respond to queries related to your content
+- **E-E-A-T Analysis**: Evaluate Experience, Expertise, Authoritativeness, and Trustworthiness scores
+- **Schema Analysis**: Structured data evaluation and optimization recommendations
+- **AI Simulations**: Test how generative engines interpret and rank content
+- **Competitive Analysis**: Compare performance against competitors
+- **Reports & Analytics**: Comprehensive performance tracking and insights
+- **Subscription Management**: Tiered pricing with Stripe integration
+
+### Technology Stack
+- **Frontend**: React.js with TypeScript, Vite, TailwindCSS
+- **Backend**: Node.js with Express, TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: Passport.js with session-based auth
+- **Payment Processing**: Stripe integration
+- **AI Integration**: OpenAI API for content analysis
+
+## Recent Changes
+*Last updated: January 3, 2025*
+
+### ✅ Completed Features
+- **Major GEO Research Integration** (Jan 3, 2025): Added comprehensive GEO Analysis page with research-backed optimization strategies, updated recommendation system with GEO-specific techniques, enhanced E-E-A-T analysis with AI visibility context
+- **Fixed metric display inconsistencies** (Jan 3, 2025): Implemented helper functions to handle both snake_case and camelCase API responses across dashboard, website tables, and detail pages
+- **Enhanced website detail page** (Jan 2, 2025): Added comprehensive metric cards, charts, and tabbed interface
+- **Implemented prompt monitoring** (Dec 2024): Full API integration for re-running prompts and submitting feedback
+- **Added user authentication** (Dec 2024): Complete auth system with subscription tiers
+- **Website indexing functionality** (Dec 2024): Robust crawler with URL normalization
+- **Custom branding** (Dec 2024): GeoptLogo component with light/dark variants
+
+### 🎯 Current Focus
+- Testing and refining new GEO Analysis features
+- Implementing real GEO scoring algorithms
+- Expanding AI simulation capabilities
+
+## User Preferences
+- **Communication Style**: Professional, concise, action-oriented
+- **Code Style**: TypeScript with comprehensive error handling
+- **Testing Approach**: Real data integration over mock data
+- **Architecture**: Database-first with proper ORM relationships
+
+## Project Architecture
+
+### Database Schema
+- **Users**: Authentication and subscription management
+- **Organizations**: Multi-tenant support
+- **Websites**: Website tracking and metrics
+- **Pages**: Individual page analysis
+- **Metrics**: Performance tracking over time
+- **Recommendations**: AI-generated optimization suggestions
+- **Simulations**: AI response testing
+- **Prompt Templates & Executions**: Monitoring system
+- **Experiments**: A/B testing for optimizations
+
+### API Structure
+- RESTful API with Express.js
+- Session-based authentication
+- Real-time data integration
+- Comprehensive error handling
+
+### Frontend Components
+- Dashboard with metric visualization
+- Website management interface
+- Analysis tools (Schema, E-E-A-T, Competitive)
+- Prompt monitoring system
+- Subscription management
+
+## Subscription Tiers
+- **Solo**: $89/month - 2 monitors, 50 tracked prompts
+- **Startup**: $199/month - 5 monitors, 150 tracked prompts  
+- **Business**: $499/month - 15 monitors, 350 tracked prompts
+
+## Development Notes
+- Using DatabaseStorage for persistent data
+- Comprehensive helper functions for API response normalization
+- Real-time metrics with chart visualizations
+- Robust error handling throughout application
+- Test credentials: username: `testuser`, password: `password123`
+
+## GEO Research Integration
+*Added: January 3, 2025*
+
+Based on the latest research on Generative Engine Optimization, our platform should focus on:
+
+### Key GEO Techniques to Implement
+1. **LLM-Friendly Content Analysis**
+   - Q&A format detection and scoring
+   - Direct answer identification in content
+   - Natural keyword usage analysis
+   - Content clarity and fluency scoring
+
+2. **Authority & Trust Metrics**
+   - Cross-web mention tracking
+   - Backlink quality assessment
+   - Brand mention analysis (linked and unlinked)
+   - Third-party citation tracking
+
+3. **Content Optimization Recommendations**
+   - FAQ section suggestions
+   - Statistical data integration prompts
+   - Expert quote incorporation guidance
+   - Comparative content opportunities
+
+### Platform Enhancement Opportunities
+- **Content Structure Analysis**: Evaluate how well content matches Q&A patterns
+- **Authority Footprint Tracking**: Monitor brand mentions across authoritative sites
+- **Citation Optimization**: Suggest ways to make content more quotable by AI
+- **Query Intent Mapping**: Analyze content against informational, navigational, and transactional intents

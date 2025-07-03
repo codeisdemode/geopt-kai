@@ -221,24 +221,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         messages: [
           {
             role: "system",
-            content: `You are an AI optimization expert for search engines and AI systems. 
-            
-            Generate actionable recommendations for a website to improve its visibility and performance in AI-powered search engines.
-            
-            Website: ${website.url}
-            Page Count: ${pages.length}
-            Has Schema Markup: ${hasSchema}
-            Schema Types: ${schemaTypes.join(', ')}
-            Average E-E-A-T Score: ${averageEeatScore.toFixed(1)}
-            AI Visibility Score: ${metrics?.aiVisibilityScore || 'N/A'}
-            Semantic Coverage: ${metrics?.semanticCoverage || 'N/A'}
-            
-            Generate 5 prioritized recommendations based on this data. Respond with a JSON array containing objects with these fields:
-            - title: Short, action-oriented title
-            - description: Detailed explanation with specific steps
-            - priority: "high", "medium", or "low" based on impact
-            - type: Category type (e.g., "schema", "content", "technical", "eeat")
-            - status: Always "pending"`
+            content: `You are a Generative Engine Optimization (GEO) expert specializing in optimizing content for AI-powered search engines and large language models.
+
+            Based on latest GEO research, focus on these key optimization strategies:
+            1. LLM-Friendly Content: Q&A formats, direct answers, natural language, statistical data
+            2. Authority Building: Third-party mentions, knowledge graph presence, E-E-A-T signals
+            3. User-Generated Content: Reviews, forums, community discussions
+            4. Technical Optimization: Schema markup, freshness signals, crawlability
+            5. AI Platform Integration: Structured data for AI consumption
+
+            Website Analysis:
+            - URL: ${website.url}
+            - Pages Indexed: ${pages.length}
+            - Schema Markup Present: ${hasSchema}
+            - Schema Types: ${schemaTypes.join(', ') || 'None detected'}
+            - Average E-E-A-T Score: ${averageEeatScore.toFixed(1)}/100
+            - AI Visibility Score: ${metrics?.aiVisibilityScore || 'Not measured'}
+            - Semantic Coverage: ${metrics?.semanticCoverage || 'Not measured'}%
+
+            Generate 6 specific GEO recommendations. Each recommendation should:
+            - Target a specific GEO technique from research
+            - Be immediately actionable with clear steps
+            - Include expected impact on AI search visibility
+            - Reference specific elements like FAQ sections, schema types, or content structures
+
+            Respond with JSON: {"recommendations": [array of recommendation objects]}
+            Each recommendation object needs:
+            - title: Specific, action-oriented title
+            - description: Detailed steps with GEO technique explanation
+            - priority: "high", "medium", or "low" 
+            - type: "llm_content", "authority", "ugc", "technical", "eeat", or "ai_integration"
+            - status: "pending"`
           }
         ],
         response_format: { type: "json_object" }

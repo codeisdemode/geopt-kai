@@ -4,7 +4,8 @@ import {
   RiBarChartBoxLine, RiDashboardLine, RiGlobalLine, 
   RiRobotLine, RiFileList3Line, RiCodeBoxLine, 
   RiAwardLine, RiSpyLine, RiUserSettingsLine, 
-  RiSettings3Line, RiLightbulbLine, RiMessage2Line
+  RiSettings3Line, RiLightbulbLine, RiMessage2Line,
+  RiBrainLine
 } from "react-icons/ri";
 import { useAuth } from "@/hooks/use-auth";
 import { GeoptLogo } from "@/components/ui/geopt-logo";
@@ -55,6 +56,7 @@ export function Sidebar({ className }: SidebarProps) {
         <MenuItem href="/reports" icon={RiFileList3Line}>Reports</MenuItem>
         
         <div className="text-xs uppercase text-gray-500 font-medium mt-6 mb-2 pl-2">Analysis</div>
+        <MenuItem href="/geo-analysis" icon={RiBrainLine}>GEO Analysis</MenuItem>
         <MenuItem href="/schema-analysis" icon={RiCodeBoxLine}>Schema Analysis</MenuItem>
         <MenuItem href="/eeat-analysis" icon={RiAwardLine}>E-E-A-T Analysis</MenuItem>
         <MenuItem href="/competitive-analysis" icon={RiSpyLine}>Competitive Analysis</MenuItem>
