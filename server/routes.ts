@@ -882,12 +882,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const completionCost = completionTokens * 0.00003;  // $0.03 per 1000 tokens
       const totalCost = promptCost + completionCost;
       
+      // Parse output safely - handle both JSON and text responses
+      let parsedOutput = null;
+      const responseContent = completion.choices[0].message.content;
+      
+      if (responseContent) {
+        try {
+          // Try to parse as JSON first
+          parsedOutput = JSON.parse(responseContent);
+        } catch (e) {
+          // If not JSON, store as text object
+          parsedOutput = { text: responseContent };
+        }
+      }
+      
       // Record execution
       const execution = await storage.createPromptExecution({
         promptTemplateId: parseInt(promptTemplateId),
         userId: parseInt(userId),
         input,
-        output: completion.choices[0].message.content ? JSON.parse(completion.choices[0].message.content) : null,
+        output: parsedOutput,
         model: "gpt-4o",
         tokenCount: totalTokens,
         executionTimeMs,

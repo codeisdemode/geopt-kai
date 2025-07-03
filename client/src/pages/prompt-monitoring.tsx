@@ -863,9 +863,13 @@ export default function PromptMonitoring() {
                 </div>
                 <div className="bg-gray-50 p-3 rounded-md">
                   <pre className="text-sm whitespace-pre-wrap">
-                    {typeof selectedExecution.output === 'object' 
-                      ? JSON.stringify(selectedExecution.output, null, 2)
-                      : String(selectedExecution.output || '')}
+                    {selectedExecution.output 
+                      ? (typeof selectedExecution.output === 'object'
+                          ? ((selectedExecution.output as any).text 
+                              ? (selectedExecution.output as any).text 
+                              : JSON.stringify(selectedExecution.output, null, 2))
+                          : String(selectedExecution.output))
+                      : 'No output available'}
                   </pre>
                 </div>
               </div>
