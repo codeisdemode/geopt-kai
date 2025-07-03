@@ -1,0 +1,57 @@
+Aspect	ChatGPT Browse mode
+Trigger	The model decides autonomously when it lacks up-to-date knowledge → sends browser.search calls (internal Bing Search API)
+Retrieval depth	~8–20 URLs returned; model usually opens 1-4 pages (browser.open, browser.click)
+Citation style	Inline numeric footnotes pointing to each opened URL (similar to Perplexity)
+Ranking bias	Heavily influenced by Bing organic ranking, but not identical: the model sometimes chooses smaller, better-formatted pages over the #1 SERP if the snippet answers more cleanly
+Rate limits	UI: ~40 searches / hr / user. API: no native browsing yet (see below)
+
+2 Integration options for your simulator
+Option	What you’d simulate	Pros	Cons / effort
+A. UI robot (headless browser + official ChatGPT web UI, with Browse toggled)	Perfect fidelity to what end-users see, including Bing ranking quirks and real citation footnotes.	Exact output; quickest to prototype.	Needs headless browser automation, session cookies, Plus/Team seats; must respect OpenAI TOS & rate-limits.
+B. API + Your own retrieval chain (e.g. tavily.search → feed top N snippets to OpenAI gpt-4o)	Close approximation of Browse; lets you tune N, language, market.	Runs fully via API keys, no headless scraping; cheaper at scale; can benchmark many retrieval stacks.	Not 100 % identical to ChatGPT Browse ranking; you must build the tool-calling loop yourself.
+C. Wait for official “assistant-with-browser” tool (OpenAI has previewed this for enterprise customers)	Native, policy-compliant browsing through API.	Zero maintenance once GA.	Not publicly GA yet; timeline unknown.
+
+For a testing product today, most vendors choose Option A for pixel-perfect competitive intelligence and Option B for large-scale automated benchmarking.
+
+3 Scoring visibility inside Browse answers
+Add the same metrics you already log for SGE/Bing/Perplexity:
+
+Inclusion flag – was any URL from the customer’s domain in the opened-URL list?
+
+Citation count / rank – how many times, and earliest footnote position.
+
+Snippet sentiment – classify positive / neutral / negative language around the mention.
+
+Fallback detection – did the model skip browsing (answer from memory)? mark as “cached”.
+
+Because GPT may rewrite site names (e.g. “According to a Dutch construction firm …”), parse footnotes and extract the domain from each cited URL rather than string-matching brand names in the prose.
+
+4 Which other LLM-search hybrids to queue up next
+Platform	Why add it	API availability
+Tavily API	Powering many autonomous agents (LangChain, Marvin, Crew-AI). If clients care about agent-initiated search mentions, test here.	REST search endpoint (free & paid tiers).
+You.com AI Chat	Hybrid search with citations; ~20 M MAU; often ranks Reddit & niche blogs high.	No public API; UI scraping needed.
+Kagi Universal Summarizer	Premium search engine whose AI answer block shows source bubbles.	Paid API with generous quota.
+Claude 3 + Web	Anthropic’s Claude now browses via DuckDuckGo‐Lite in paid web UI.	No browse API yet; UI automation only.
+Google Gemini Advanced	Uses Google Search corpus but slightly different citation rules from SGE; valuable for comparison.	UI only; automate with Chrome DevTools; respect Google TOS.
+
+5 Recommended rollout order
+GPT-4o-Browse (UI robot) ← highest user share, most urgent.
+
+GPT-3.5-Browse (same robot but Free tier cookie) for mass-market perspective.
+
+Tavily search + GPT-4o summarizer (API-only flow; cheap to run thousands of test prompts).
+
+Claude 3 Web, Gemini Adv., You.com AI as premium add-ons.
+
+Bottom line
+ChatGPT’s browsing models are arguably the single most important AI-search surface to benchmark today. Add them next, decide whether you want pixel-perfect UI scrapes or an API-based approximation, and then expand to niche agent-search APIs like Tavily, Kagi, You.com, and upcoming Claude/Gemini web modes. This will give your GEO customers the broadest, most realistic picture of where (and why) their pages are—or aren’t—showing up in generative answers.
+
+
+
+
+
+
+
+
+
+Ask ChatGPT
