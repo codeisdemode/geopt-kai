@@ -1158,7 +1158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Initialize Stripe
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: "2025-03-31.basil",
+    apiVersion: "2025-06-30.basil",
   });
 
   // Subscription Plans API

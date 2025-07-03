@@ -18,7 +18,7 @@ import WebsiteDetailPage from "@/components/website-detail/website-detail-page";
 import AuthPage from "@/pages/auth-page";
 import AccountPage from "@/pages/account-page";
 import SubscriptionPage from "@/pages/subscription";
-import LandingPage from "@/pages/landing-page";
+import LandingPage from "@/pages/landing";
 import WebsiteIndexingPage from "@/pages/website-indexing";
 import PreferencesPage from "@/pages/preferences";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
@@ -97,15 +97,33 @@ function SessionTracker() {
 }
 
 function Router() {
+  const { user, isLoading } = useAuth();
+
   return (
     <Switch>
+      {/* Dynamic home route based on authentication */}
+      <Route path="/">
+        {() => {
+          if (isLoading) {
+            return (
+              <div className="h-screen flex items-center justify-center">
+                <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+              </div>
+            );
+          }
+          return user ? <Dashboard /> : <LandingPage />;
+        }}
+      </Route>
+      
       {/* Public routes */}
-      <Route path="/" component={LandingPage} />
+      <Route path="/landing" component={LandingPage} />
       <Route path="/auth" component={AuthPage} />
-      <Route path="/subscription" component={SubscriptionPage} />
+      <Route path="/login" component={AuthPage} />
+      <Route path="/signup" component={AuthPage} />
       
       {/* Protected routes */}
       <ProtectedRoute path="/dashboard" component={Dashboard} />
+      <ProtectedRoute path="/subscription" component={SubscriptionPage} />
       <ProtectedRoute path="/account" component={AccountPage} />
       <ProtectedRoute path="/preferences" component={PreferencesPage} />
       <Route path="/profile">
