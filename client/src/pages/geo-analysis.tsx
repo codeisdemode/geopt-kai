@@ -72,60 +72,52 @@ export default function GEOAnalysis() {
     setIsAnalyzing(true);
     
     try {
-      // Simulate GEO analysis - in production this would call our enhanced API
-      const mockAnalysis: GEOAnalysis = {
+      // Real GEO analysis using OpenAI API
+      const response = await fetch('/api/geo-analysis', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          websiteId: selectedWebsiteId,
+          targetQuery: undefined // Could add target query input later
+        })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Analysis failed');
+      }
+      
+      const apiResult = await response.json();
+      
+      // Transform API result to match our UI interface
+      const transformedAnalysis: GEOAnalysis = {
         url: websites.find(w => w.id === selectedWebsiteId)?.url || "",
         score: {
-          overall: 72,
-          llmContent: 68,
-          authority: 75,
-          ugc: 45,
-          technical: 82,
-          aiIntegration: 58
+          overall: apiResult.overallScore,
+          llmContent: Math.round(apiResult.overallScore * 0.9), // Derive from overall
+          authority: Math.round((apiResult.authoritySignals.backlinks / 100) * 100), // Scale backlinks
+          ugc: Math.round(apiResult.authoritySignals.brandMentions * 2), // Scale mentions
+          technical: apiResult.technicalOptimization.score,
+          aiIntegration: Math.round(apiResult.overallScore * 0.8) // Derive from overall
         },
-        recommendations: [
-          {
-            category: "LLM Content",
-            title: "Add FAQ Sections",
-            description: "Create Q&A format content that directly answers user questions. LLMs are trained on FAQ data and readily use this format.",
-            priority: "high",
-            impact: "40% increase in AI citation likelihood"
-          },
-          {
-            category: "Authority Building",
-            title: "Increase Third-Party Mentions",
-            description: "Develop PR strategy to get featured in industry publications and review sites. AI models prefer neutral secondary sources.",
-            priority: "high",
-            impact: "60% correlation with AI visibility"
-          },
-          {
-            category: "Technical",
-            title: "Implement Citation Schema",
-            description: "Add structured data markup for citations and references to boost content credibility signals for AI systems.",
-            priority: "medium",
-            impact: "Enhanced AI trust signals"
-          }
-        ],
-        contentAnalysis: {
-          hasQAFormat: false,
-          directAnswers: 3,
-          statisticalData: 2,
-          citations: 1,
-          freshness: "6 months"
-        },
-        authoritySignals: {
-          backlinks: 142,
-          brandMentions: 23,
-          knowledgeGraph: false,
-          thirdPartyFeatures: 5
-        }
+        recommendations: apiResult.recommendations.map((rec: any) => ({
+          category: rec.category === 'content' ? 'LLM Content' : 
+                   rec.category === 'authority' ? 'Authority Building' : 'Technical',
+          title: rec.title,
+          description: rec.description,
+          priority: rec.impact,
+          impact: `${rec.impact.toUpperCase()} priority optimization`
+        })),
+        contentAnalysis: apiResult.contentStructure,
+        authoritySignals: apiResult.authoritySignals
       };
       
-      setTimeout(() => {
-        setAnalysisResult(mockAnalysis);
-        setIsAnalyzing(false);
-      }, 3000);
+      setAnalysisResult(transformedAnalysis);
+      setIsAnalyzing(false);
     } catch (error) {
+      console.error('GEO Analysis error:', error);
       setIsAnalyzing(false);
     }
   };

@@ -16,6 +16,8 @@ import * as cheerio from "cheerio";
 import OpenAI from "openai";
 import Stripe from "stripe";
 import { setupAuth } from "./auth";
+import { simulateAI } from "./ai-models";
+import { analyzeGEO } from "./geo-analyzer";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
@@ -705,6 +707,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Simulation error:", error);
       res.status(500).json({ 
         message: "Failed to run simulation", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // GEO Analysis API
+  apiRouter.post("/geo-analysis", async (req: Request, res: Response) => {
+    try {
+      const { websiteId, targetQuery } = req.body;
+      
+      if (!websiteId) {
+        return res.status(400).json({ message: "websiteId is required" });
+      }
+      
+      const website = await storage.getWebsite(parseInt(websiteId));
+      if (!website) {
+        return res.status(404).json({ message: "Website not found" });
+      }
+
+      const analysisRequest = {
+        websiteId: parseInt(websiteId),
+        websiteUrl: website.url,
+        targetQuery
+      };
+
+      const analysisResult = await analyzeGEO(analysisRequest);
+      
+      res.json(analysisResult);
+    } catch (error) {
+      console.error("GEO analysis error:", error);
+      res.status(500).json({ 
+        message: "Failed to run GEO analysis", 
         error: (error as Error).message 
       });
     }
