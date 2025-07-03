@@ -122,7 +122,7 @@ Base your assessment on actual content analysis, not generic recommendations.`;
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.2, // Lower temperature for more consistent reasoning
+      // o3 only supports default temperature (1), removed custom temperature
       max_completion_tokens: 3000 // o3 uses max_completion_tokens instead of max_tokens
     });
 

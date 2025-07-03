@@ -350,7 +350,7 @@ Use advanced reasoning to provide the most accurate assessment possible.`;
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.1,
+      // o3 only supports default temperature (1), removed custom temperature
       max_completion_tokens: 2000 // o3 uses max_completion_tokens instead of max_tokens
     });
 
