@@ -123,7 +123,7 @@ Base your assessment on actual content analysis, not generic recommendations.`;
       ],
       response_format: { type: "json_object" },
       temperature: 0.2, // Lower temperature for more consistent reasoning
-      max_tokens: 3000 // More tokens for detailed analysis
+      max_completion_tokens: 3000 // o3 uses max_completion_tokens instead of max_tokens
     });
 
     const result = JSON.parse(aiResponse.choices[0].message.content || '{}');

@@ -351,7 +351,7 @@ Use advanced reasoning to provide the most accurate assessment possible.`;
       ],
       response_format: { type: "json_object" },
       temperature: 0.1,
-      max_tokens: 2000
+      max_completion_tokens: 2000 // o3 uses max_completion_tokens instead of max_tokens
     });
 
     const result = JSON.parse(response.choices[0].message.content || '{}');
