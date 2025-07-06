@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Sidebar } from "@/components/ui/sidebar";
+import { CollapsibleSidebar } from "@/components/layout/collapsible-sidebar";
 import { Header } from "@/components/layout/header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -162,7 +162,78 @@ export default function GEOAnalysis() {
 
   return (
     <div className="min-h-screen flex">
-      <Sidebar />
+      <CollapsibleSidebar>
+        <div className="p-6">
+          <h2 className="text-xl font-semibold text-gray-800 mb-4">GEO Analysis</h2>
+          <p className="text-sm text-gray-600 mb-6">
+            Analyze and optimize your content for generative AI search engines using advanced mathematical modeling.
+          </p>
+          
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Select Website
+              </label>
+              <select 
+                value={selectedWebsiteId || ""} 
+                onChange={(e) => setSelectedWebsiteId(e.target.value ? parseInt(e.target.value) : null)}
+                className="w-full p-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Choose a website</option>
+                {websites.map((website) => (
+                  <option key={website.id} value={website.id}>
+                    {website.url}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button 
+              onClick={handleRunAnalysis} 
+              disabled={!selectedWebsiteId || isAnalyzing}
+              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {isAnalyzing ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  Analyzing...
+                </>
+              ) : (
+                <>
+                  <Target className="h-4 w-4" />
+                  Run GEO Analysis
+                </>
+              )}
+            </button>
+
+            <div className="mt-6 space-y-3">
+              <h3 className="text-sm font-medium text-gray-800">Analysis Features</h3>
+              <div className="space-y-2 text-xs text-gray-600">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="h-3 w-3" />
+                  <span>LLM Content Optimization</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Award className="h-3 w-3" />
+                  <span>E-E-A-T Analysis</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Users className="h-3 w-3" />
+                  <span>Authority Building</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Settings className="h-3 w-3" />
+                  <span>Technical SEO</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Target className="h-3 w-3" />
+                  <span>Mathematical Modeling</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </CollapsibleSidebar>
       
       <div className="flex-1 flex flex-col">
         <Header />

@@ -11,6 +11,7 @@ import {
   TrendingUp, Target, Users, Clock
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
+import { CollapsibleSidebar } from '@/components/layout/collapsible-sidebar';
 
 interface Website {
   id: number;
@@ -85,8 +86,8 @@ export default function AIVisibilityAnalysisPage() {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      {/* Sidebar */}
-      <div className="w-64 bg-white shadow-md">
+      {/* Collapsible Sidebar */}
+      <CollapsibleSidebar>
         <div className="p-6">
           <h2 className="text-xl font-semibold text-gray-800 mb-4">AI Visibility Analysis</h2>
           <p className="text-sm text-gray-600 mb-6">
@@ -166,7 +167,7 @@ export default function AIVisibilityAnalysisPage() {
             </div>
           </div>
         </div>
-      </div>
+      </CollapsibleSidebar>
 
       {/* Main Content */}
       <div className="flex-1 overflow-auto">
