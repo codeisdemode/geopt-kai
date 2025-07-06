@@ -1,0 +1,657 @@
+scoring and heatmap framework mathematically, so you have a precise, extensible model for:
+
+Segment-level scoring (per block of content)
+
+Composite saliency calculation
+
+Competitive comparison
+
+Overlay rendering and thresholding
+
+🧩 I. CONTENT SEGMENTATION
+We divide each webpage into discrete content segments:
+
+𝑆
+=
+{
+𝑠
+1
+,
+𝑠
+2
+,
+.
+.
+.
+,
+𝑠
+𝑛
+}
+S={s 
+1
+​
+ ,s 
+2
+​
+ ,...,s 
+n
+​
+ }
+Each segment 
+𝑠
+𝑖
+s 
+i
+​
+  is a DOM section (heading, paragraph, list, etc.).
+
+🧮 II. FEATURE VECTOR PER SEGMENT
+Each segment 
+𝑠
+𝑖
+s 
+i
+​
+  has a feature vector 
+𝑥
+𝑖
+⃗
+∈
+𝑅
+𝑘
+x 
+i
+​
+ 
+​
+ ∈R 
+k
+ , where each dimension is a metric you’re tracking:
+
+Example Feature Set:
+Metric	Symbol	Notes
+AI Visibility Score	
+𝑉
+𝑖
+V 
+i
+​
+ 	Mentions, citations, or retrieval match by LLMs
+E-E-A-T Score	
+𝐸
+𝑖
+E 
+i
+​
+ 	Trustworthiness/expertise indicator (scaled 0–1)
+Schema Alignment	
+𝑆
+𝑖
+S 
+i
+​
+ 	% schema coverage or binary (0/1)
+Query Intent Match	
+𝑄
+𝑖
+Q 
+i
+​
+ 	Cosine similarity to frequent AI queries
+Freshness	
+𝐹
+𝑖
+F 
+i
+​
+ 	Recency (normalized age decay)
+Authority Signal	
+𝐴
+𝑖
+A 
+i
+​
+ 	PageRank-style score / backlinks
+Format Signal	
+𝑇
+𝑖
+T 
+i
+​
+ 	Does the format match AI-preferred types?
+
+𝑥
+𝑖
+⃗
+=
+[
+𝑉
+𝑖
+,
+𝐸
+𝑖
+,
+𝑆
+𝑖
+,
+𝑄
+𝑖
+,
+𝐹
+𝑖
+,
+𝐴
+𝑖
+,
+𝑇
+𝑖
+]
+x 
+i
+​
+ 
+​
+ =[V 
+i
+​
+ ,E 
+i
+​
+ ,S 
+i
+​
+ ,Q 
+i
+​
+ ,F 
+i
+​
+ ,A 
+i
+​
+ ,T 
+i
+​
+ ]
+All scores are normalized, e.g. via min-max scaling or z-scores.
+
+🧠 III. COMPOSITE SALIENCY SCORE
+You define a global weight vector 
+𝑤
+⃗
+∈
+𝑅
+𝑘
+w
+ ∈R 
+k
+ :
+
+𝑤
+⃗
+=
+[
+𝑤
+𝑉
+,
+𝑤
+𝐸
+,
+𝑤
+𝑆
+,
+𝑤
+𝑄
+,
+𝑤
+𝐹
+,
+𝑤
+𝐴
+,
+𝑤
+𝑇
+]
+w
+ =[w 
+V
+​
+ ,w 
+E
+​
+ ,w 
+S
+​
+ ,w 
+Q
+​
+ ,w 
+F
+​
+ ,w 
+A
+​
+ ,w 
+T
+​
+ ]
+Let:
+
+∑
+𝑗
+𝑤
+𝑗
+=
+1
+∑ 
+j
+​
+ w 
+j
+​
+ =1 (optional for normalization)
+
+Then, the attention/saliency score for segment 
+𝑠
+𝑖
+s 
+i
+​
+  is:
+
+Saliency
+(
+𝑠
+𝑖
+)
+=
+𝑤
+⃗
+⋅
+𝑥
+𝑖
+⃗
+=
+∑
+𝑗
+=
+1
+𝑘
+𝑤
+𝑗
+⋅
+𝑥
+𝑖
+𝑗
+Saliency(s 
+i
+​
+ )= 
+w
+ ⋅ 
+x 
+i
+​
+ 
+​
+ = 
+j=1
+∑
+k
+​
+ w 
+j
+​
+ ⋅x 
+ij
+​
+ 
+This scalar is your heatmap intensity per segment.
+
+📊 IV. COMPETITIVE DIFFERENTIAL SCORING
+Assume a competitor site has aligned segments 
+{
+𝑠
+1
+′
+,
+𝑠
+2
+′
+,
+.
+.
+.
+,
+𝑠
+𝑛
+′
+}
+{s 
+1
+′
+​
+ ,s 
+2
+′
+​
+ ,...,s 
+n
+′
+​
+ }.
+
+Each one has:
+
+𝑥
+𝑖
+′
+⃗
+=
+[
+𝑉
+𝑖
+′
+,
+𝐸
+𝑖
+′
+,
+.
+.
+.
+,
+𝑇
+𝑖
+′
+]
+x 
+i
+′
+​
+ 
+​
+ =[V 
+i
+′
+​
+ ,E 
+i
+′
+​
+ ,...,T 
+i
+′
+​
+ ]
+Difference per segment:
+Δ
+𝑖
+=
+Saliency
+(
+𝑠
+𝑖
+)
+−
+Saliency
+(
+𝑠
+𝑖
+′
+)
+Δ 
+i
+​
+ =Saliency(s 
+i
+​
+ )−Saliency(s 
+i
+′
+​
+ )
+Global difference (site-level):
+Δ
+global
+=
+1
+𝑛
+∑
+𝑖
+=
+1
+𝑛
+Δ
+𝑖
+Δ 
+global
+​
+ = 
+n
+1
+​
+  
+i=1
+∑
+n
+​
+ Δ 
+i
+​
+ 
+Optional competitive composite:
+
+𝑆
+′
+=
+Saliency
+(
+𝑠
+𝑖
+)
++
+𝛼
+⋅
+Δ
+𝑖
+S 
+′
+ =Saliency(s 
+i
+​
+ )+α⋅Δ 
+i
+​
+ 
+Where:
+
+𝛼
+>
+0
+α>0: weights how much to bias toward competitive performance
+
+𝛼
+=
+0
+α=0: purely self-evaluated
+
+🔥 V. FRESHNESS DECAY FUNCTION
+To penalize stale content:
+
+𝐹
+𝑖
+=
+𝑒
+−
+𝜆
+⋅
+Age
+(
+𝑠
+𝑖
+)
+F 
+i
+​
+ =e 
+−λ⋅Age(s 
+i
+​
+ )
+ 
+Where:
+
+Age
+Age: days since last update
+
+𝜆
+λ: decay constant (controls drop-off rate)
+
+This plugs into 
+𝑥
+𝑖
+⃗
+x 
+i
+​
+ 
+​
+  as the recency factor.
+
+🎯 VI. THRESHOLDING & CATEGORIZATION
+Use thresholds to map saliency scores to color bins:
+
+Score Range	Color	Label
+>
+0.8
+>0.8	🔴	High Priority
+0.5
+–
+0.8
+0.5–0.8	🟡	Medium
+<
+0.5
+<0.5	🔵	Low / Ignored
+
+These ranges can be:
+
+Absolute (based on scale)
+
+Relative (percentile-based)
+
+🗺️ VII. VISUALIZATION LAYERS
+For each 
+𝑥
+𝑗
+∈
+𝑥
+𝑖
+⃗
+x 
+j
+​
+ ∈ 
+x 
+i
+​
+ 
+​
+ , render:
+
+Independent heatmap layer
+
+Composite layer from 
+Saliency
+(
+𝑠
+𝑖
+)
+Saliency(s 
+i
+​
+ )
+
+Differential layer from 
+Δ
+𝑖
+Δ 
+i
+​
+ 
+
+🧰 VIII. Data Requirements
+To compute this framework, you’ll need:
+
+Data	Source
+Page DOM segments	HTML parser / JS overlay
+AI mentions / citations	Logs, scraping, API integrations (Tavily, Bing, Gemini)
+Embeddings (for queries & segments)	OpenAI, Cohere, SentenceTransformers
+Schema data	Schema.org validator, JSON-LD parser
+Freshness	CMS metadata / Last modified
+Authority	Moz, Ahrefs, Majestic, internal PageRank
+Competitor pages	Crawl via sitemap or manual input
+
+🔧 Optional Scoring Engine (Python-like Pseudocode)
+python
+Copy
+Edit
+def compute_saliency(x_i, w):
+    return sum(w_j * x_ij for w_j, x_ij in zip(w, x_i))
+
+def decay_score(last_updated_days, lam=0.01):
+    return np.exp(-lam * last_updated_days)
+
+def compare_with_competitor(x_self, x_comp, w, alpha=0.5):
+    s_self = compute_saliency(x_self, w)
+    s_comp = compute_saliency(x_comp, w)
+    return s_self + alpha * (s_self - s_comp)
+🧭 Summary Table of Final Math Model Components
+Symbol	Description
+𝑠
+𝑖
+s 
+i
+​
+ 	Segment of content (e.g. paragraph, heading)
+𝑥
+𝑖
+⃗
+x 
+i
+​
+ 
+​
+ 	Feature vector per segment
+𝑤
+⃗
+w
+ 	Global weight vector
+Saliency
+(
+𝑠
+𝑖
+)
+Saliency(s 
+i
+​
+ )	Weighted score for that segment
+Δ
+𝑖
+Δ 
+i
+​
+ 	Difference vs competitor segment
+𝐹
+𝑖
+F 
+i
+​
+ 	Freshness decay score
+𝑆
+′
+S 
+′
+ 	Competitive-adjusted score
+𝛼
+α	Competitive aggressiveness coefficient
