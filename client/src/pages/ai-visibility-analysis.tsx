@@ -11,7 +11,6 @@ import {
   TrendingUp, Target, Users, Clock
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
-import { CollapsibleSidebar } from '@/components/layout/collapsible-sidebar';
 import { Sidebar } from '@/components/ui/sidebar';
 import { Header } from '@/components/layout/header';
 
@@ -89,91 +88,6 @@ export default function AIVisibilityAnalysisPage() {
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
-      {/* Collapsible Sidebar */}
-      <CollapsibleSidebar>
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-gray-800">AI Visibility Analysis</h2>
-          </div>
-          <p className="text-sm text-gray-600 mb-6">
-            Comprehensive evaluation of your content's visibility and performance across AI platforms using quantitative and qualitative metrics.
-          </p>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Select Website
-              </label>
-              <Select 
-                value={selectedWebsiteId?.toString() || ""} 
-                onValueChange={(value) => setSelectedWebsiteId(parseInt(value))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose a website" />
-                </SelectTrigger>
-                <SelectContent>
-                  {websites.map((website) => (
-                    <SelectItem key={website.id} value={website.id.toString()}>
-                      {website.url}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button 
-              onClick={handleRunAnalysis} 
-              disabled={!selectedWebsiteId || isAnalyzing}
-              className="w-full"
-            >
-              {isAnalyzing ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  <Brain className="mr-2 h-4 w-4" />
-                  Run AI Visibility Analysis
-                </>
-              )}
-            </Button>
-
-            {/* Feature Overview */}
-            <div className="mt-6 space-y-3">
-              <h3 className="text-sm font-medium text-gray-800">Analysis Features</h3>
-              
-              <div className="space-y-2 text-xs text-gray-600">
-                <div className="flex items-center gap-2">
-                  <Eye className="h-3 w-3" />
-                  <span>AI Citation Tracking</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Target className="h-3 w-3" />
-                  <span>Citation Accuracy Analysis</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Brain className="h-3 w-3" />
-                  <span>Entity Recognition</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Users className="h-3 w-3" />
-                  <span>User Satisfaction Metrics</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="h-3 w-3" />
-                  <span>Content Freshness Tracking</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-3 w-3" />
-                  <span>Trust & Safety Evaluation</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </CollapsibleSidebar>
-
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
         <Header />
