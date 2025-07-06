@@ -46,11 +46,9 @@ export function Header({ className }: HeaderProps) {
         <div className="md:hidden">
           <MobileSidebar />
         </div>
-        <Link href="/">
-          <div className="flex items-center gap-2 cursor-pointer">
-            <GeoptLogo className="w-60" />
-          </div>
-        </Link>
+        <div className="flex items-center gap-2">
+          <GeoptLogo className="w-60" />
+        </div>
       </div>
       
       <div className="flex-1 flex justify-end pr-6 md:w-64 md:ml-6">
