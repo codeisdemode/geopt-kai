@@ -13,6 +13,8 @@ import {
 import { apiRequest } from '@/lib/queryClient';
 import { Sidebar } from '@/components/ui/sidebar';
 import { Header } from '@/components/layout/header';
+import { FormulaTooltip } from '@/components/ui/formula-tooltip';
+import { ResearchInfoPanel } from '@/components/ui/research-info-panel';
 
 interface Website {
   id: number;
@@ -163,13 +165,86 @@ export default function AIVisibilityAnalysisPage() {
                 </Card>
               </div>
 
-              <Alert className="max-w-2xl mx-auto">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription>
-                  <strong>Research-Backed Analysis:</strong> Our metrics are based on the latest research in AI visibility evaluation, 
-                  combining quantitative measures (citation rates, traffic) with qualitative assessments (accuracy, user satisfaction).
-                </AlertDescription>
-              </Alert>
+              <div className="max-w-4xl mx-auto space-y-6 mb-8">
+                <ResearchInfoPanel
+                  title="AI Visibility Evaluation Framework"
+                  description="Our analysis combines quantitative metrics (citation rates, entity recognition, snippet appearances) with qualitative assessments (answer quality, user satisfaction, trust scores) based on the latest research in AI visibility measurement."
+                  type="research"
+                />
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="font-semibold">Overall Visibility Score</h3>
+                      <FormulaTooltip
+                        formula="VCS = (Σ(Vi × Wi) + Σ(Qi × Wi)) / 2"
+                        explanation="The Visibility Compatibility Score combines weighted quantitative metrics (Vi) and qualitative metrics (Qi) to provide an overall AI visibility assessment."
+                        variables={[
+                          { symbol: "Vi", meaning: "Quantitative visibility metrics" },
+                          { symbol: "Qi", meaning: "Qualitative assessment scores" },
+                          { symbol: "Wi", meaning: "Weight factors for each metric" }
+                        ]}
+                      />
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      Comprehensive scoring system combining multiple AI visibility factors
+                    </p>
+                  </Card>
+
+                  <Card className="p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="font-semibold">Citation Accuracy Rate</h3>
+                      <FormulaTooltip
+                        formula="CAR = (Accurate_Citations / Total_Citations) × 100"
+                        explanation="Measures how accurately AI systems cite and reference your content when generating responses."
+                        variables={[
+                          { symbol: "CAR", meaning: "Citation Accuracy Rate percentage" },
+                          { symbol: "Accurate_Citations", meaning: "Number of correct citations" },
+                          { symbol: "Total_Citations", meaning: "Total citation instances" }
+                        ]}
+                      />
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      Track accuracy of AI citations and references to your content
+                    </p>
+                  </Card>
+                </div>
+              </div>
+
+              {/* Website Selection and Run Button */}
+              <div className="max-w-md mx-auto space-y-4">
+                <Select onValueChange={(value) => setSelectedWebsiteId(parseInt(value))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a website to analyze" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {websites.map((website) => (
+                      <SelectItem key={website.id} value={website.id.toString()}>
+                        {website.url}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <Button 
+                  onClick={handleRunAnalysis} 
+                  disabled={!selectedWebsiteId || isAnalyzing}
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  size="lg"
+                >
+                  {isAnalyzing ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Running AI Visibility Analysis...
+                    </>
+                  ) : (
+                    <>
+                      <Brain className="mr-2 h-4 w-4" />
+                      Run AI Visibility Analysis
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="space-y-6">
