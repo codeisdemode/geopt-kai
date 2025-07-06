@@ -1,0 +1,229 @@
+✅ Covered Scores (No Action Needed)
+Score	Symbol	Status	Notes
+AI Visibility	
+𝑉
+𝑖
+V 
+i
+​
+ 	✅ Complete	aiCitationRate, snippetAppearances give good real-world signals
+E-E-A-T	
+𝐸
+𝑖
+E 
+i
+​
+ 	✅ Complete	Well-modeled via authoritySignals + qualitative review
+Freshness	
+𝐹
+𝑖
+F 
+i
+​
+ 	✅ Complete	Your decay modeling (R(t) = R₀·e^{-λt}) is academically rigorous
+Authority	
+𝐴
+𝑖
+A 
+i
+​
+ 	✅ Complete	Graph-based centrality = great proxy for web trust
+
+🔧 Scores to Implement/Enhance
+Score	Symbol	Status	Immediate Action
+Query Intent Match	
+𝑄
+𝑖
+Q 
+i
+​
+ 	❌ Missing	Build cosine similarity between AI query embeddings and segment embeddings
+Schema Alignment	
+𝑆
+𝑖
+S 
+i
+​
+ 	⚠️ Partial	Add coverage %, quality, completeness scoring — all quantifiable
+Format Signal	
+𝑇
+𝑖
+T 
+i
+​
+ 	⚠️ Partial	Add detection of FAQ/list/definition format, multimedia score, heading depth
+
+📌 Priority Execution Plan (in order)
+1. Query Intent Matching (
+𝑄
+𝑖
+Q 
+i
+​
+ ) — High Visibility ROI
+Compute embedding_similarity using OpenAI text-embedding-3 or mpnet from HuggingFace
+
+Compare each segment embedding with:
+
+Your query bank (e.g. AI prompts from GPT logs, SGE snapshots)
+
+Predefined intent clusters (informational, transactional, navigational)
+
+Add sub-scores for:
+
+Semantic similarity
+
+Keyword alignment
+
+Topic classification (use zero-shot topic labels)
+
+2. Schema Alignment (
+𝑆
+𝑖
+S 
+i
+​
+ ) — Structured Data Optimization
+For each segment:
+
+Map to nearest applicable schema type (e.g. FAQPage, HowTo, Product)
+
+Check for:
+
+Presence
+
+Validity (via schema validator)
+
+Completeness (required + recommended fields)
+
+Format preference (JSON-LD > microdata)
+
+Final score:
+
+𝑆
+𝑖
+=
+coverage
+⋅
+validity
+⋅
+completeness
+S 
+i
+​
+ =coverage⋅validity⋅completeness
+3. Format Signal (
+𝑇
+𝑖
+T 
+i
+​
+ ) — Model Compatibility
+Detect structure:
+
+Q&A block? Table? List? Numbered steps?
+
+Scoring:
+
+aiPreferredStructure: weight formats that are frequently cited by LLMs (FAQ, list, summary, etc.)
+
+readabilityScore: Flesch-Kincaid or LLM-powered readability checker
+
+headingHierarchy: Penalize unstructured flat content
+
+multimediaOptimization: Alt text, captions, video transcript availability
+
+🧠 Segment-Level Engine (Your Final Output Model)
+ts
+Copy
+Edit
+interface ContentSegment {
+  id: string;
+  domPath: string;
+  textContent: string;
+  featureVector: [V_i, E_i, S_i, Q_i, F_i, A_i, T_i];
+  saliencyScore: number; // w ⋅ x_i
+  competitiveDelta?: number;
+}
+Then:
+
+Saliency
+(
+𝑠
+𝑖
+)
+=
+𝑥
+𝑖
+⃗
+⋅
+𝑤
+⃗
+or
+Saliency
+competitive
+(
+𝑠
+𝑖
+)
+=
+𝑆
+𝑖
++
+𝛼
+⋅
+(
+𝑆
+𝑖
+−
+𝑆
+𝑖
+comp
+)
+Saliency(s 
+i
+​
+ )= 
+x 
+i
+​
+ 
+​
+ ⋅ 
+w
+ orSaliency 
+competitive
+​
+ (s 
+i
+​
+ )=S 
+i
+​
+ +α⋅(S 
+i
+​
+ −S 
+i
+comp
+​
+ )
+🎨 Overlay and Heatmap Integration Plan
+Threshold Mapping (e.g. 
+>
+0.8
+=
+🔴
+>0.8=🔴, 
+0.5
+−
+0.8
+=
+🟡
+0.5−0.8=🟡, etc.)
+
+Tooltip Content: Display full feature vector per segment for explainability
+
+Toggle Layer Logic: Allow user to isolate layer scores (e.g. only see E-E-A-T heat)
+
+Competitor Diff View: Render side-by-side score overlays
