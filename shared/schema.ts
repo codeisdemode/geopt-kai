@@ -246,3 +246,92 @@ export const experimentVariants = pgTable("experiment_variants", {
 export type ExperimentVariant = typeof experimentVariants.$inferSelect;
 export const insertExperimentVariantSchema = createInsertSchema(experimentVariants).omit({ id: true });
 export type InsertExperimentVariant = z.infer<typeof insertExperimentVariantSchema>;
+
+// AI Visibility Metrics
+export const aiVisibilityMetrics = pgTable("ai_visibility_metrics", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  evaluationDate: timestamp("evaluation_date").defaultNow().notNull(),
+  overallScore: integer("overall_score").notNull(), // 0-100
+  
+  // Quantitative metrics
+  aiCitationTotal: integer("ai_citation_total").default(0).notNull(),
+  citationAccuracyRate: numeric("citation_accuracy_rate", { precision: 5, scale: 2 }).default("0").notNull(),
+  entityRecognitionRate: numeric("entity_recognition_rate", { precision: 5, scale: 2 }).default("0").notNull(),
+  snippetAppearances: integer("snippet_appearances").default(0).notNull(),
+  aiTrafficTotal: integer("ai_traffic_total").default(0).notNull(),
+  contentFreshnessScore: integer("content_freshness_score").default(0).notNull(),
+  
+  // Qualitative metrics
+  answerQualityScore: numeric("answer_quality_score", { precision: 5, scale: 2 }).default("0").notNull(),
+  userSatisfactionScore: numeric("user_satisfaction_score", { precision: 5, scale: 2 }).default("0").notNull(),
+  trustSafetyScore: numeric("trust_safety_score", { precision: 5, scale: 2 }).default("0").notNull(),
+  readabilityScore: numeric("readability_score", { precision: 5, scale: 2 }).default("0").notNull(),
+  humanEvaluationScore: numeric("human_evaluation_score", { precision: 5, scale: 2 }).default("0").notNull(),
+  
+  // Additional data
+  platformBreakdown: jsonb("platform_breakdown"), // Citation breakdown by platform
+  recommendations: jsonb("recommendations"), // Generated recommendations
+  trends: jsonb("trends"), // Trend analysis data
+  detailedMetrics: jsonb("detailed_metrics"), // Full metrics object
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type AIVisibilityMetric = typeof aiVisibilityMetrics.$inferSelect;
+export const insertAIVisibilityMetricSchema = createInsertSchema(aiVisibilityMetrics).omit({ id: true });
+export type InsertAIVisibilityMetric = z.infer<typeof insertAIVisibilityMetricSchema>;
+
+// Citation Tracking
+export const citationTracking = pgTable("citation_tracking", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  platform: varchar("platform", { length: 100 }).notNull(), // ChatGPT, Gemini, etc.
+  query: text("query").notNull(),
+  citationFound: boolean("citation_found").default(false).notNull(),
+  citationAccurate: boolean("citation_accurate").default(false).notNull(),
+  citationText: text("citation_text"),
+  sourceUrl: text("source_url"),
+  position: integer("position"), // Position in AI response
+  confidence: numeric("confidence", { precision: 5, scale: 2 }), // AI confidence score
+  responseId: varchar("response_id", { length: 255 }), // Platform-specific response ID
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type CitationTracking = typeof citationTracking.$inferSelect;
+export const insertCitationTrackingSchema = createInsertSchema(citationTracking).omit({ id: true });
+export type InsertCitationTracking = z.infer<typeof insertCitationTrackingSchema>;
+
+// Human Evaluations
+export const humanEvaluations = pgTable("human_evaluations", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  evaluatorId: integer("evaluator_id"), // Could link to users table
+  evaluationType: varchar("evaluation_type", { length: 100 }).notNull(), // expert, crowdsourced, internal
+  
+  // Evaluation scores (0-100)
+  accuracyScore: integer("accuracy_score").notNull(),
+  clarityScore: integer("clarity_score").notNull(),
+  completenessScore: integer("completeness_score").notNull(),
+  coherenceScore: integer("coherence_score").notNull(),
+  biasScore: integer("bias_score").notNull(), // Lower is better
+  safetyScore: integer("safety_score").notNull(),
+  
+  // Feedback
+  feedback: text("feedback"),
+  recommendations: text("recommendations"),
+  flaggedIssues: text("flagged_issues").array(),
+  
+  // Context
+  aiPlatform: varchar("ai_platform", { length: 100 }), // Which AI system was evaluated
+  query: text("query"), // Original query used
+  aiResponse: text("ai_response"), // AI's response being evaluated
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type HumanEvaluation = typeof humanEvaluations.$inferSelect;
+export const insertHumanEvaluationSchema = createInsertSchema(humanEvaluations).omit({ id: true });
+export type InsertHumanEvaluation = z.infer<typeof insertHumanEvaluationSchema>;

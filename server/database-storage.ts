@@ -12,7 +12,10 @@ import {
   type PromptFeedback, type InsertPromptFeedback,
   type PromptExperiment, type InsertPromptExperiment,
   type ExperimentVariant, type InsertExperimentVariant,
-  type SubscriptionPlan, type InsertSubscriptionPlan
+  type SubscriptionPlan, type InsertSubscriptionPlan,
+  type AIVisibilityMetric, type InsertAIVisibilityMetric,
+  type CitationTracking, type InsertCitationTracking,
+  type HumanEvaluation, type InsertHumanEvaluation
 } from "@shared/schema";
 import { IStorage } from "./storage";
 import session from "express-session";
@@ -732,6 +735,175 @@ export class DatabaseStorage implements IStorage {
         variant.name,
         variant.promptTemplateId,
         variant.trafficPercentage || 0
+      ]
+    );
+    return result.rows[0];
+  }
+
+  // AI Visibility Metrics methods
+  async getAIVisibilityMetric(id: number): Promise<AIVisibilityMetric | undefined> {
+    const result = await pool.query(
+      'SELECT * FROM ai_visibility_metrics WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
+  }
+
+  async getLatestAIVisibilityMetric(websiteId: number): Promise<AIVisibilityMetric | undefined> {
+    const result = await pool.query(
+      'SELECT * FROM ai_visibility_metrics WHERE website_id = $1 ORDER BY evaluation_date DESC LIMIT 1',
+      [websiteId]
+    );
+    return result.rows[0];
+  }
+
+  async listAIVisibilityMetrics(websiteId: number, limit?: number): Promise<AIVisibilityMetric[]> {
+    const query = limit 
+      ? 'SELECT * FROM ai_visibility_metrics WHERE website_id = $1 ORDER BY evaluation_date DESC LIMIT $2'
+      : 'SELECT * FROM ai_visibility_metrics WHERE website_id = $1 ORDER BY evaluation_date DESC';
+    
+    const params = limit ? [websiteId, limit] : [websiteId];
+    const result = await pool.query(query, params);
+    return result.rows;
+  }
+
+  async createAIVisibilityMetric(metric: InsertAIVisibilityMetric): Promise<AIVisibilityMetric> {
+    const result = await pool.query(
+      `INSERT INTO ai_visibility_metrics (
+        website_id, evaluation_date, overall_score,
+        ai_citation_total, citation_accuracy_rate, entity_recognition_rate,
+        snippet_appearances, ai_traffic_total, content_freshness_score,
+        answer_quality_score, user_satisfaction_score, trust_safety_score,
+        readability_score, human_evaluation_score,
+        platform_breakdown, recommendations, trends, detailed_metrics,
+        created_at, updated_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, NOW(), NOW()) 
+      RETURNING *`,
+      [
+        metric.websiteId,
+        metric.evaluationDate || new Date(),
+        metric.overallScore,
+        metric.aiCitationTotal || 0,
+        metric.citationAccuracyRate || 0,
+        metric.entityRecognitionRate || 0,
+        metric.snippetAppearances || 0,
+        metric.aiTrafficTotal || 0,
+        metric.contentFreshnessScore || 0,
+        metric.answerQualityScore || 0,
+        metric.userSatisfactionScore || 0,
+        metric.trustSafetyScore || 0,
+        metric.readabilityScore || 0,
+        metric.humanEvaluationScore || 0,
+        metric.platformBreakdown ? JSON.stringify(metric.platformBreakdown) : null,
+        metric.recommendations ? JSON.stringify(metric.recommendations) : null,
+        metric.trends ? JSON.stringify(metric.trends) : null,
+        metric.detailedMetrics ? JSON.stringify(metric.detailedMetrics) : null
+      ]
+    );
+    return result.rows[0];
+  }
+
+  // Citation Tracking methods
+  async getCitationTracking(id: number): Promise<CitationTracking | undefined> {
+    const result = await pool.query(
+      'SELECT * FROM citation_tracking WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
+  }
+
+  async listCitationTracking(websiteId: number, platform?: string): Promise<CitationTracking[]> {
+    let query = 'SELECT * FROM citation_tracking WHERE website_id = $1';
+    const params: any[] = [websiteId];
+    
+    if (platform) {
+      query += ' AND platform = $2';
+      params.push(platform);
+    }
+    
+    query += ' ORDER BY created_at DESC';
+    
+    const result = await pool.query(query, params);
+    return result.rows;
+  }
+
+  async createCitationTracking(citation: InsertCitationTracking): Promise<CitationTracking> {
+    const result = await pool.query(
+      `INSERT INTO citation_tracking (
+        website_id, platform, query, citation_found, citation_accurate,
+        citation_text, source_url, position, confidence, response_id,
+        created_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW()) 
+      RETURNING *`,
+      [
+        citation.websiteId,
+        citation.platform,
+        citation.query,
+        citation.citationFound || false,
+        citation.citationAccurate || false,
+        citation.citationText,
+        citation.sourceUrl,
+        citation.position,
+        citation.confidence,
+        citation.responseId
+      ]
+    );
+    return result.rows[0];
+  }
+
+  // Human Evaluation methods
+  async getHumanEvaluation(id: number): Promise<HumanEvaluation | undefined> {
+    const result = await pool.query(
+      'SELECT * FROM human_evaluations WHERE id = $1',
+      [id]
+    );
+    return result.rows[0];
+  }
+
+  async listHumanEvaluations(websiteId: number, evaluationType?: string): Promise<HumanEvaluation[]> {
+    let query = 'SELECT * FROM human_evaluations WHERE website_id = $1';
+    const params: any[] = [websiteId];
+    
+    if (evaluationType) {
+      query += ' AND evaluation_type = $2';
+      params.push(evaluationType);
+    }
+    
+    query += ' ORDER BY created_at DESC';
+    
+    const result = await pool.query(query, params);
+    return result.rows;
+  }
+
+  async createHumanEvaluation(evaluation: InsertHumanEvaluation): Promise<HumanEvaluation> {
+    const result = await pool.query(
+      `INSERT INTO human_evaluations (
+        website_id, evaluator_id, evaluation_type,
+        accuracy_score, clarity_score, completeness_score, coherence_score,
+        bias_score, safety_score, feedback, recommendations,
+        flagged_issues, ai_platform, query, ai_response,
+        created_at
+      ) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW()) 
+      RETURNING *`,
+      [
+        evaluation.websiteId,
+        evaluation.evaluatorId,
+        evaluation.evaluationType,
+        evaluation.accuracyScore,
+        evaluation.clarityScore,
+        evaluation.completenessScore,
+        evaluation.coherenceScore,
+        evaluation.biasScore,
+        evaluation.safetyScore,
+        evaluation.feedback,
+        evaluation.recommendations,
+        evaluation.flaggedIssues || [],
+        evaluation.aiPlatform,
+        evaluation.query,
+        evaluation.aiResponse
       ]
     );
     return result.rows[0];

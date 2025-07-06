@@ -1158,7 +1158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Initialize Stripe
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: "2023-10-16",
+    apiVersion: "2025-06-30.basil",
   });
 
   // Subscription Plans API
@@ -1256,6 +1256,162 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         error: "Failed to process subscription",
         message: error.message
+      });
+    }
+  });
+
+  // AI Visibility Metrics API
+  apiRouter.get("/websites/:id/ai-visibility-metrics", async (req: Request, res: Response) => {
+    try {
+      const websiteId = parseInt(req.params.id);
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      
+      const metrics = await storage.listAIVisibilityMetrics(websiteId, limit);
+      res.json(metrics);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch AI visibility metrics", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.get("/websites/:id/ai-visibility-metrics/latest", async (req: Request, res: Response) => {
+    try {
+      const websiteId = parseInt(req.params.id);
+      const metric = await storage.getLatestAIVisibilityMetric(websiteId);
+      
+      if (!metric) {
+        return res.status(404).json({ message: "No AI visibility metrics found for this website" });
+      }
+      
+      res.json(metric);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch latest AI visibility metric", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.post("/websites/:id/ai-visibility-analysis", async (req: Request, res: Response) => {
+    try {
+      const websiteId = parseInt(req.params.id);
+      const website = await storage.getWebsite(websiteId);
+      
+      if (!website) {
+        return res.status(404).json({ message: "Website not found" });
+      }
+      
+      // Import AI visibility analyzer
+      const { AIVisibilityAnalyzer } = await import('./ai-visibility-metrics');
+      
+      // Get sample content for analysis (could be enhanced to fetch actual content)
+      const pages = await storage.listPages(websiteId);
+      const sampleContent = pages.length > 0 ? `Website: ${website.url}` : '';
+      
+      // Generate comprehensive AI visibility report
+      const report = await AIVisibilityAnalyzer.generateVisibilityReport(
+        websiteId, 
+        website.url, 
+        sampleContent
+      );
+      
+      // Store the metrics in database
+      const metricData = {
+        websiteId,
+        evaluationDate: report.evaluationDate,
+        overallScore: report.overallScore,
+        aiCitationTotal: report.quantitative.aiCitationRate.total,
+        citationAccuracyRate: report.quantitative.citationAccuracy.accuracyRate.toString(),
+        entityRecognitionRate: report.quantitative.entityRecognition.recognitionRate.toString(),
+        snippetAppearances: report.quantitative.snippetAppearances.totalAppearances,
+        aiTrafficTotal: report.quantitative.aiTrafficMetrics.totalVisitors,
+        contentFreshnessScore: Math.round(100 - report.quantitative.contentFreshness.stalenessScore),
+        answerQualityScore: report.qualitative.answerQuality.overallScore.toString(),
+        userSatisfactionScore: report.qualitative.userSatisfaction.taskSuccessRate.toString(),
+        trustSafetyScore: report.qualitative.trustSafety.overallTrustScore.toString(),
+        readabilityScore: report.qualitative.readabilityCoherence.coherenceScore.toString(),
+        humanEvaluationScore: report.qualitative.humanEvaluation.ragasScore.toString(),
+        platformBreakdown: report.quantitative.aiCitationRate.byPlatform,
+        recommendations: report.recommendations,
+        trends: report.trends,
+        detailedMetrics: {
+          quantitative: report.quantitative,
+          qualitative: report.qualitative
+        }
+      };
+      
+      await storage.createAIVisibilityMetric(metricData);
+      
+      res.json(report);
+    } catch (error) {
+      console.error('AI Visibility Analysis Error:', error);
+      res.status(500).json({ 
+        message: "Failed to generate AI visibility analysis", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // Citation Tracking API
+  apiRouter.get("/websites/:id/citations", async (req: Request, res: Response) => {
+    try {
+      const websiteId = parseInt(req.params.id);
+      const platform = req.query.platform as string;
+      
+      const citations = await storage.listCitationTracking(websiteId, platform);
+      res.json(citations);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch citation tracking", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.post("/websites/:id/citations", async (req: Request, res: Response) => {
+    try {
+      const websiteId = parseInt(req.params.id);
+      const data = { ...req.body, websiteId };
+      
+      const citation = await storage.createCitationTracking(data);
+      res.status(201).json(citation);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to create citation tracking", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // Human Evaluation API
+  apiRouter.get("/websites/:id/human-evaluations", async (req: Request, res: Response) => {
+    try {
+      const websiteId = parseInt(req.params.id);
+      const evaluationType = req.query.type as string;
+      
+      const evaluations = await storage.listHumanEvaluations(websiteId, evaluationType);
+      res.json(evaluations);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to fetch human evaluations", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  apiRouter.post("/websites/:id/human-evaluations", async (req: Request, res: Response) => {
+    try {
+      const websiteId = parseInt(req.params.id);
+      const data = { ...req.body, websiteId };
+      
+      const evaluation = await storage.createHumanEvaluation(data);
+      res.status(201).json(evaluation);
+    } catch (error) {
+      res.status(500).json({ 
+        message: "Failed to create human evaluation", 
+        error: (error as Error).message 
       });
     }
   });

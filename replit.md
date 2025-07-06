@@ -22,9 +22,12 @@ Geopt is a comprehensive SaaS platform designed for Generative Engine Optimizati
 - **AI Integration**: OpenAI API for content analysis
 
 ## Recent Changes
-*Last updated: January 3, 2025*
+*Last updated: January 6, 2025*
 
 ### ✅ Completed Features
+- **Advanced AI Visibility Metrics Platform** (Jan 6, 2025): Implemented comprehensive quantitative and qualitative evaluation framework based on latest research, including AI citation tracking, accuracy analysis, entity recognition, user satisfaction metrics, content freshness tracking, trust & safety evaluation, and human evaluation systems with RAGAS scoring
+- **Mathematical Modeling for GEO** (Jan 6, 2025): Enhanced platform with sophisticated predictive capabilities including relevance decay functions (R(t) = R₀ · e^(-λt)), Markov chain visibility state modeling, network centrality analysis, and LLM retrieval probability calculations
+- **Research-Backed Optimization** (Jan 6, 2025): Integrated cutting-edge AI visibility research with automated scoring systems, comprehensive dashboard with visual metrics, citation tracking across AI platforms, and actionable recommendations with timeframe estimates
 - **Google OAuth Integration** (Jan 3, 2025): Added one-click signup/login with Google OAuth for streamlined user onboarding, enhanced /auth page with Google Sign In buttons while preserving landing page
 - **Stripe Payment System** (Jan 3, 2025): Implemented full subscription management with Stripe integration, created subscription plans database with Solo ($89), Startup ($199), and Business ($499) tiers, added payment processing with webhook handling
 - **Authentication & Monetization Platform** (Jan 3, 2025): Complete user conversion pipeline from landing page → Google OAuth signup → subscription selection → payment processing
