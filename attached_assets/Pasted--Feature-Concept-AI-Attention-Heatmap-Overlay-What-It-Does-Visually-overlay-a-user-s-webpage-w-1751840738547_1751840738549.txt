@@ -1,0 +1,76 @@
+🔥 Feature Concept: AI Attention Heatmap Overlay
+🎯 What It Does
+Visually overlay a user’s webpage with a heatmap showing which elements:
+
+Receive high attention from LLMs (via simulated attention or embeddings).
+
+Are frequently cited or summarized in AI-generated responses.
+
+Contain keywords/entities that drive visibility or are used in AI answers.
+
+Integrate with your dashboard so users can click into a page and see what matters most to AI systems.
+
+🧠 What It’s Based On
+Simulated Attention via RAG or Embedding Similarity
+
+Break page into DOM segments (paragraphs, headers, tables, etc.).
+
+Compute embedding for each segment.
+
+Compare to queries or prompts frequently hitting the site via AI tools (ChatGPT, Gemini, etc.).
+
+The higher the similarity = the more “attended” it is.
+
+LLM Attention Map (Synthetic or Traced)
+
+If you run RAG with a transformer and capture token-level attention weights, you can simulate where the model “looks.”
+
+Use this to paint attention scores back onto webpage sections.
+
+Citation & Retrieval Logs
+
+Cross-reference which paragraphs or sentences were included in AI citations or summaries.
+
+Highlight those with higher visibility history.
+
+📐 UI/UX Approach
+Heatmap Overlay (Inspector Mode):
+
+Users click into a webpage in the dashboard.
+
+Page is rendered with an overlay grid.
+
+Sections are color-coded by attention score (red = high, yellow = medium, blue = low).
+
+Tooltips show metrics:
+
+“Matched 12 times in ChatGPT”
+
+“High similarity to FAQ prompt”
+
+“Contains top keyword: zero-party data”
+
+⚙️ Technical Stack
+Component	Tech Suggestion
+DOM Parsing & Sectioning	BeautifulSoup (server-side), or client-side via JS
+Embedding Model	OpenAI text-embedding-3-large, or Cohere/MPNet
+RAG Engine (for simulation)	LangChain + FAISS / Weaviate
+Webpage Rendering + Overlay	React + dom-to-image or canvas overlay
+Attention Score Storage	SQLite/PostgreSQL for per-section attention logs
+Heatmap Visualization	D3.js or heatmap.js over DOM coordinates
+
+🧪 Bonus: Evaluation Mode
+Enable an “Audit Mode” where:
+
+Users simulate a prompt (e.g. “What are the pricing models?”)
+
+System shows which parts of the webpage would likely be retrieved or cited by the AI (RAG path).
+
+Combine this with E-E-A-T flags: “This section lacks citations” or “Author info missing here”.
+
+🧩 Optional Add-ons
+Screenshot Export of heatmap for reports.
+
+Before/After Comparison after content updates.
+
+Mobile/Desktop toggles (attention can differ by layout).
