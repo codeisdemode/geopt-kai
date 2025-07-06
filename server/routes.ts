@@ -1488,6 +1488,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Heatmap Analysis API
+  apiRouter.post("/websites/:id/heatmap-analysis", async (req: Request, res: Response) => {
+    try {
+      const websiteId = parseInt(req.params.id);
+      const { customWeights } = req.body || {};
+      
+      const website = await storage.getWebsite(websiteId);
+      if (!website) {
+        return res.status(404).json({ message: "Website not found" });
+      }
+
+      // Get the latest page content for analysis
+      const pages = await storage.listPages(websiteId);
+      if (pages.length === 0) {
+        return res.status(400).json({ message: "No pages found for analysis. Please crawl the website first." });
+      }
+
+      // Use the most recent page for analysis
+      const latestPage = pages[0];
+      const htmlContent = latestPage.content || `<h1>${latestPage.title}</h1><p>Sample content for ${website.url}</p>`;
+
+      // Import and run heatmap analysis
+      const { HeatmapMathematicalFramework } = await import('./heatmap-mathematical-framework');
+      
+      const analysis = await HeatmapMathematicalFramework.analyzeWebpageForHeatmap(
+        websiteId,
+        website.url,
+        htmlContent,
+        customWeights
+      );
+
+      res.json(analysis);
+    } catch (error) {
+      console.error('Heatmap Analysis Error:', error);
+      res.status(500).json({ 
+        message: "Failed to analyze webpage for heatmap", 
+        error: (error as Error).message 
+      });
+    }
+  });
+
   // Content Freshness Analysis API
   apiRouter.post("/websites/:id/content-freshness-analysis", async (req: Request, res: Response) => {
     try {

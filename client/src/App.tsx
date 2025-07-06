@@ -12,6 +12,7 @@ import EeatAnalysis from "@/pages/eeat-analysis";
 import GEOAnalysis from "@/pages/geo-analysis";
 import AIVisibilityAnalysisPage from "@/pages/ai-visibility-analysis";
 import EvaluationDashboard from "@/pages/evaluation-dashboard";
+import HeatmapAnalysisPage from "@/pages/heatmap-analysis";
 import RecommendationsPage from "@/pages/recommendations";
 import PromptMonitoring from "@/pages/prompt-monitoring";
 import CompetitiveAnalysis from "@/pages/competitive-analysis";
@@ -127,6 +128,10 @@ function Router() {
       <ProtectedRoute path="/geo-analysis" component={GEOAnalysis} />
       <ProtectedRoute path="/ai-visibility-analysis" component={AIVisibilityAnalysisPage} />
       <ProtectedRoute path="/evaluation-dashboard" component={EvaluationDashboard} />
+      <ProtectedRoute path="/heatmap-analysis" component={HeatmapAnalysisPage} />
+      <Route path="/heatmap-analysis/:id">
+        {(params) => <HeatmapAnalysisPage />}
+      </Route>
       <ProtectedRoute path="/recommendations" component={RecommendationsPage} />
       <ProtectedRoute path="/prompt-monitoring" component={PromptMonitoring} />
       <ProtectedRoute path="/competitive-analysis" component={CompetitiveAnalysis} />

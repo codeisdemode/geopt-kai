@@ -5,6 +5,7 @@
  */
 
 import * as cheerio from 'cheerio';
+import { AnyNode, Element } from 'domhandler';
 import { OpenAI } from 'openai';
 
 const openai = new OpenAI({
@@ -215,10 +216,9 @@ export class FormatSignalAnalyzer {
     }
     
     // Detect step-by-step content
-    const stepIndicators = $('*').filter((_, elem) => {
+    const stepIndicators = $('*').filter(function(_, elem) {
       const text = $(elem).text().toLowerCase();
-      return text.match(/step \d+/) || text.match(/\d+\./) || 
-             text.includes('first') || text.includes('next') || text.includes('finally');
+      return text.includes('step') || text.includes('first') || text.includes('next') || text.includes('finally');
     });
     
     if (stepIndicators.length >= 2) {
@@ -287,7 +287,7 @@ export class FormatSignalAnalyzer {
     const headings = $('h1, h2, h3, h4, h5, h6');
     const headingLevels = headings.map((_, elem) => {
       const tagName = $(elem).prop('tagName');
-      return parseInt(tagName.charAt(1));
+      return tagName ? parseInt(tagName.charAt(1)) : 1;
     }).get();
     
     const headingStructure = this.analyzeHeadingHierarchy(headingLevels);
@@ -378,7 +378,7 @@ export class FormatSignalAnalyzer {
   /**
    * Assess FAQ content quality
    */
-  private static assessFAQQuality($: cheerio.CheerioAPI, elements: cheerio.Cheerio<cheerio.Element>): number {
+  private static assessFAQQuality($: cheerio.CheerioAPI, elements: cheerio.Cheerio<AnyNode>): number {
     let score = 0.5; // Base score
     
     // Check for proper Q&A structure
@@ -405,7 +405,7 @@ export class FormatSignalAnalyzer {
   /**
    * Assess list quality
    */
-  private static assessListQuality($: cheerio.CheerioAPI, lists: cheerio.Cheerio<cheerio.Element>): number {
+  private static assessListQuality($: cheerio.CheerioAPI, lists: cheerio.Cheerio<AnyNode>): number {
     let totalScore = 0;
     
     lists.each((_, list) => {
@@ -438,7 +438,7 @@ export class FormatSignalAnalyzer {
   /**
    * Assess table quality
    */
-  private static assessTableQuality($: cheerio.CheerioAPI, tables: cheerio.Cheerio<cheerio.Element>): number {
+  private static assessTableQuality($: cheerio.CheerioAPI, tables: cheerio.Cheerio<AnyNode>): number {
     let totalScore = 0;
     
     tables.each((_, table) => {
@@ -458,7 +458,7 @@ export class FormatSignalAnalyzer {
   /**
    * Assess step-by-step content quality
    */
-  private static assessStepsQuality($: cheerio.CheerioAPI, elements: cheerio.Cheerio<cheerio.Element>): number {
+  private static assessStepsQuality($: cheerio.CheerioAPI, elements: cheerio.Cheerio<AnyNode>): number {
     let score = 0.5;
     
     // Check for numbered steps
@@ -482,7 +482,7 @@ export class FormatSignalAnalyzer {
   /**
    * Assess definition content quality
    */
-  private static assessDefinitionQuality($: cheerio.CheerioAPI, elements: cheerio.Cheerio<cheerio.Element>): number {
+  private static assessDefinitionQuality($: cheerio.CheerioAPI, elements: cheerio.Cheerio<AnyNode>): number {
     let score = 0.5;
     
     elements.each((_, elem) => {
@@ -497,7 +497,7 @@ export class FormatSignalAnalyzer {
   /**
    * Assess code quality
    */
-  private static assessCodeQuality($: cheerio.CheerioAPI, codeBlocks: cheerio.Cheerio<cheerio.Element>): number {
+  private static assessCodeQuality($: cheerio.CheerioAPI, codeBlocks: cheerio.Cheerio<AnyNode>): number {
     let score = 0.5;
     
     codeBlocks.each((_, block) => {
@@ -515,7 +515,7 @@ export class FormatSignalAnalyzer {
   /**
    * Assess paragraph quality
    */
-  private static assessParagraphQuality($: cheerio.CheerioAPI, paragraphs: cheerio.Cheerio<cheerio.Element>): number {
+  private static assessParagraphQuality($: cheerio.CheerioAPI, paragraphs: cheerio.Cheerio<AnyNode>): number {
     if (paragraphs.length === 0) return 0.3;
     
     let totalScore = 0;
@@ -573,7 +573,7 @@ export class FormatSignalAnalyzer {
       };
     }
     
-    const uniqueLevels = [...new Set(levels)].sort();
+    const uniqueLevels = Array.from(new Set(levels)).sort();
     let properHierarchy = true;
     const missingLevels: number[] = [];
     

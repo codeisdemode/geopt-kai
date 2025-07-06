@@ -8,6 +8,7 @@ import { QueryIntentAnalyzer, QueryIntentScore, ContentSegment } from './query-i
 import { SchemaAlignmentAnalyzer, SchemaAlignmentScore, ContentSegmentForSchema } from './schema-alignment-analyzer';
 import { FormatSignalAnalyzer, FormatSignalScore, ContentSegmentForFormat } from './format-signal-analyzer';
 import { ContentFreshnessAnalyzer } from './content-freshness-analyzer';
+import { Element } from 'domhandler';
 import { AIVisibilityAnalyzer } from './ai-visibility-metrics';
 import * as cheerio from 'cheerio';
 
@@ -195,7 +196,7 @@ export class HeatmapMathematicalFramework {
         if (segments.some(s => domPath.startsWith(s.domPath))) return;
         
         const htmlContent = $elem.html() || '';
-        const elementType = element.tagName?.toLowerCase() || 'unknown';
+        const elementType = (element as any)?.tagName?.toLowerCase() || 'unknown';
         const headingLevel = elementType.match(/^h(\d)$/) ? parseInt(elementType.charAt(1)) : undefined;
         
         segments.push({
@@ -225,7 +226,7 @@ export class HeatmapMathematicalFramework {
     let current = $elem;
     
     while (current.length && current.prop('tagName')) {
-      const tagName = current.prop('tagName').toLowerCase();
+      const tagName = current.prop('tagName')?.toLowerCase() || 'div';
       const className = current.attr('class');
       const id = current.attr('id');
       

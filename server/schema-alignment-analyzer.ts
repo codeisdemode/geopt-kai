@@ -5,6 +5,7 @@
  */
 
 import * as cheerio from 'cheerio';
+import { AnyNode } from 'domhandler';
 import { OpenAI } from 'openai';
 
 const openai = new OpenAI({
@@ -255,7 +256,7 @@ export class SchemaAlignmentAnalyzer {
     // Always consider basic WebPage schema
     applicable.push('WebPage');
     
-    return [...new Set(applicable)]; // Remove duplicates
+    return Array.from(new Set(applicable)); // Remove duplicates
   }
 
   /**
@@ -360,7 +361,7 @@ export class SchemaAlignmentAnalyzer {
   /**
    * Validate microdata schema
    */
-  private static validateMicrodataSchema($: cheerio.CheerioAPI, elem: cheerio.Element): number {
+  private static validateMicrodataSchema($: cheerio.CheerioAPI, elem: AnyNode): number {
     let score = 0;
     
     if ($(elem).attr('itemtype')) score += 0.4;
@@ -373,7 +374,7 @@ export class SchemaAlignmentAnalyzer {
   /**
    * Calculate microdata completeness
    */
-  private static calculateMicrodataCompleteness($: cheerio.CheerioAPI, elem: cheerio.Element, schemaType: string): number {
+  private static calculateMicrodataCompleteness($: cheerio.CheerioAPI, elem: AnyNode, schemaType: string): number {
     const requirements = this.SCHEMA_REQUIREMENTS[schemaType as keyof typeof this.SCHEMA_REQUIREMENTS];
     if (!requirements) return 0.5;
     
@@ -417,7 +418,7 @@ export class SchemaAlignmentAnalyzer {
   /**
    * Get missing fields from microdata
    */
-  private static getMissingMicrodataFields($: cheerio.CheerioAPI, elem: cheerio.Element, schemaType: string): string[] {
+  private static getMissingMicrodataFields($: cheerio.CheerioAPI, elem: AnyNode, schemaType: string): string[] {
     const requirements = this.SCHEMA_REQUIREMENTS[schemaType as keyof typeof this.SCHEMA_REQUIREMENTS];
     if (!requirements) return [];
     

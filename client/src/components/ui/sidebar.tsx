@@ -84,6 +84,7 @@ export function Sidebar({ className }: SidebarProps) {
         {!isCollapsed && <div className="text-xs uppercase text-gray-500 font-medium mt-6 mb-2 pl-2">Analysis</div>}
         <MenuItem href="/geo-analysis" icon={RiBrainLine}>GEO Analysis</MenuItem>
         <MenuItem href="/ai-visibility-analysis" icon={RiSpyLine}>AI Visibility</MenuItem>
+        <MenuItem href="/heatmap-analysis" icon={RiBarChartBoxLine}>Heatmap Analysis</MenuItem>
         <MenuItem href="/evaluation-dashboard" icon={RiBarChartBoxLine}>Evaluation</MenuItem>
         <MenuItem href="/schema-analysis" icon={RiCodeBoxLine}>Schema Analysis</MenuItem>
         <MenuItem href="/eeat-analysis" icon={RiAwardLine}>E-E-A-T Analysis</MenuItem>
