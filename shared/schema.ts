@@ -115,6 +115,14 @@ export const metrics = pgTable("metrics", {
   mentionsCount: integer("mentions_count").notNull(),
   semanticCoverage: real("semantic_coverage").notNull(),
   eeatScore: real("eeat_score").notNull(),
+  // Mathematical modeling fields
+  relevanceDecayRate: real("relevance_decay_rate"),
+  currentRelevance: real("current_relevance"),
+  predictedDecayDate: timestamp("predicted_decay_date"),
+  networkCentralityScore: real("network_centrality_score"),
+  retrievalProbability: real("retrieval_probability"),
+  visibilityState: text("visibility_state"), // visible, latent, forgotten
+  lastRefreshSignal: timestamp("last_refresh_signal"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

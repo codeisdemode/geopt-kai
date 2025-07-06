@@ -21,6 +21,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import { Website } from "@/types";
+import { MathematicalAnalysis } from "@/components/geo/mathematical-analysis";
 
 interface GEOScore {
   overall: number;
@@ -53,6 +54,31 @@ interface GEOAnalysis {
     brandMentions: number;
     knowledgeGraph: boolean;
     thirdPartyFeatures: number;
+  };
+  mathematicalAnalysis?: {
+    relevanceDecay: {
+      currentRelevance: number;
+      decayRate: number;
+      daysToThreshold: number;
+      recommendedRefreshFrequency: number;
+    };
+    visibilityRisk: {
+      currentState: 'visible' | 'latent' | 'forgotten';
+      riskLevel: 'low' | 'medium' | 'high';
+      timeToDecay: number;
+      transitionProbability: number;
+    };
+    retrievalProbability: {
+      averageScore: number;
+      confidenceRange: [number, number];
+      optimizationPotential: number;
+    };
+    controlRecommendations: {
+      contentUpdateFrequency: number;
+      prCampaignIntensity: number;
+      expectedImprovement: number;
+      timeToTarget: number;
+    };
   };
 }
 
@@ -289,6 +315,7 @@ export default function GEOAnalysis() {
                   <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
                   <TabsTrigger value="content">Content Analysis</TabsTrigger>
                   <TabsTrigger value="authority">Authority Signals</TabsTrigger>
+                  <TabsTrigger value="mathematical">Mathematical Modeling</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="recommendations" className="space-y-4">
@@ -398,6 +425,30 @@ export default function GEOAnalysis() {
                       </Alert>
                     </CardContent>
                   </Card>
+                </TabsContent>
+
+                <TabsContent value="mathematical">
+                  {analysisResult.mathematicalAnalysis ? (
+                    <MathematicalAnalysis analysis={analysisResult.mathematicalAnalysis} />
+                  ) : (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Mathematical Analysis</CardTitle>
+                        <CardDescription>
+                          Advanced predictive modeling for GEO optimization
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Alert>
+                          <Info className="h-4 w-4" />
+                          <AlertDescription>
+                            Mathematical analysis is available with enhanced GEO analysis. This includes relevance decay modeling, 
+                            Markov chain visibility states, retrieval probability calculations, and optimal control strategies.
+                          </AlertDescription>
+                        </Alert>
+                      </CardContent>
+                    </Card>
+                  )}
                 </TabsContent>
               </Tabs>
             </div>

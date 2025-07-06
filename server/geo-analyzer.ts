@@ -1,5 +1,12 @@
 import OpenAI from "openai";
 import * as cheerio from "cheerio";
+import { 
+  MathematicalGEOAnalyzer, 
+  RelevanceDecayCalculator,
+  VisibilityMarkovChain,
+  NetworkCentralityCalculator,
+  RetrievalProbabilityCalculator 
+} from "./mathematical-models";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -34,6 +41,31 @@ export interface GEOAnalysisResult {
     score: number;
     issues: string[];
     improvements: string[];
+  };
+  mathematicalAnalysis?: {
+    relevanceDecay: {
+      currentRelevance: number;
+      decayRate: number;
+      daysToThreshold: number;
+      recommendedRefreshFrequency: number;
+    };
+    visibilityRisk: {
+      currentState: 'visible' | 'latent' | 'forgotten';
+      riskLevel: 'low' | 'medium' | 'high';
+      timeToDecay: number;
+      transitionProbability: number;
+    };
+    retrievalProbability: {
+      averageScore: number;
+      confidenceRange: [number, number];
+      optimizationPotential: number;
+    };
+    controlRecommendations: {
+      contentUpdateFrequency: number;
+      prCampaignIntensity: number;
+      expectedImprovement: number;
+      timeToTarget: number;
+    };
   };
 }
 
@@ -128,9 +160,83 @@ Base your assessment on actual content analysis, not generic recommendations.`;
 
     const result = JSON.parse(aiResponse.choices[0].message.content || '{}');
     
+    // Calculate mathematical analysis
+    const overallScore = Math.min(Math.max(result.overallScore || 0, 0), 100);
+    const freshnessScore = result.contentStructure?.freshness === "Recent" ? 0.9 :
+                          result.contentStructure?.freshness === "Moderate" ? 0.6 : 0.3;
+    
+    // Mock historical data for demonstration (in production, would come from database)
+    const mockHistoricalData = [
+      { date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), relevance: 0.8 },
+      { date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000), relevance: overallScore / 100 },
+      { date: new Date(), relevance: overallScore / 100 }
+    ];
+
+    let mathematicalAnalysis = null;
+    
+    try {
+      // 1. Relevance Decay Analysis
+      const decayAnalysis = RelevanceDecayCalculator.analyzeDecayPattern(mockHistoricalData);
+      const currentRelevance = decayAnalysis.prediction.currentRelevance;
+      const optimalRefreshFreq = RelevanceDecayCalculator.getOptimalRefreshFrequency(
+        decayAnalysis.estimatedDecayRate, 0.5, 1.0
+      );
+
+      // 2. Visibility Risk Analysis
+      const visibilityRisk = VisibilityMarkovChain.analyzeVisibilityRisk({
+        aiVisibilityScore: overallScore / 100,
+        mentionsCount: result.authoritySignals?.brandMentions || 0,
+        daysSinceUpdate: 7 // Assume 7 days since last update
+      });
+
+      // 3. Retrieval Probability (simplified)
+      const retrievalProb = RetrievalProbabilityCalculator.calculateRetrievalProbability(
+        request.targetQuery || "default query",
+        {
+          content: content.substring(0, 1000),
+          authority: (result.authoritySignals?.backlinks || 0) / 100,
+          freshness: 7
+        }
+      );
+
+      mathematicalAnalysis = {
+        relevanceDecay: {
+          currentRelevance: Math.round(currentRelevance * 100) / 100,
+          decayRate: Math.round(decayAnalysis.estimatedDecayRate * 1000) / 1000,
+          daysToThreshold: Math.round(RelevanceDecayCalculator.calculateDecayDate(currentRelevance, decayAnalysis.estimatedDecayRate, 0.5)),
+          recommendedRefreshFrequency: Math.round(optimalRefreshFreq)
+        },
+        visibilityRisk: {
+          currentState: visibilityRisk.state,
+          riskLevel: visibilityRisk.state === 'forgotten' ? 'high' as const : 
+                    visibilityRisk.state === 'latent' ? 'medium' as const : 'low' as const,
+          timeToDecay: Math.round(visibilityRisk.meanTimeToAbsorption),
+          transitionProbability: Math.round(visibilityRisk.probability * 100) / 100
+        },
+        retrievalProbability: {
+          averageScore: Math.round(retrievalProb.overallProbability * 100) / 100,
+          confidenceRange: [
+            Math.round(retrievalProb.confidenceInterval[0] * 100) / 100,
+            Math.round(retrievalProb.confidenceInterval[1] * 100) / 100
+          ] as [number, number],
+          optimizationPotential: Math.round((1 - retrievalProb.overallProbability) * 100) / 100
+        },
+        controlRecommendations: {
+          contentUpdateFrequency: Math.round(optimalRefreshFreq / 7), // Updates per week
+          prCampaignIntensity: visibilityRisk.state === 'forgotten' ? 3 : 
+                              visibilityRisk.state === 'latent' ? 2 : 1,
+          expectedImprovement: Math.round((1 - currentRelevance) * 0.3 * 100) / 100,
+          timeToTarget: Math.round(optimalRefreshFreq * 2)
+        }
+      };
+    } catch (error) {
+      console.warn("Mathematical analysis failed:", error);
+      // Continue without mathematical analysis if it fails
+    }
+    
     // Ensure all required fields are present with defaults
     return {
-      overallScore: Math.min(Math.max(result.overallScore || 0, 0), 100),
+      overallScore,
       contentStructure: {
         hasQAFormat: result.contentStructure?.hasQAFormat || false,
         directAnswers: result.contentStructure?.directAnswers || 0,
@@ -149,7 +255,8 @@ Base your assessment on actual content analysis, not generic recommendations.`;
         score: Math.min(Math.max(result.technicalOptimization?.score || 0, 0), 100),
         issues: result.technicalOptimization?.issues || [],
         improvements: result.technicalOptimization?.improvements || []
-      }
+      },
+      mathematicalAnalysis: mathematicalAnalysis || undefined
     };
   } catch (error) {
     console.error("GEO analysis error:", error);

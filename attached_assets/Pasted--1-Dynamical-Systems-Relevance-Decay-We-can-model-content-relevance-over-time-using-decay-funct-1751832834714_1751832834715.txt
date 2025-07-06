@@ -1,0 +1,297 @@
+🧠 1. Dynamical Systems & Relevance Decay
+We can model content relevance over time using decay functions — e.g., exponential or power-law decay:
+
+Relevance Decay Function:
+Let:
+
+𝑅
+(
+𝑡
+)
+R(t) be the relevance of a content piece at time 
+𝑡
+t,
+
+𝜆
+λ be the decay rate.
+
+Then:
+
+𝑅
+(
+𝑡
+)
+=
+𝑅
+0
+⋅
+𝑒
+−
+𝜆
+𝑡
+R(t)=R 
+0
+​
+ ⋅e 
+−λt
+ 
+This simulates how content "fades" in importance over time in AI models unless it's refreshed, cited, or reindexed.
+
+Optimization:
+To sustain 
+𝑅
+(
+𝑡
+)
+R(t) above a threshold (say, to keep appearing in LLMs or search), you must inject "refresh signals" periodically:
+
+Updates (increase 
+𝑅
+0
+R 
+0
+​
+ )
+
+Recirculation (media mentions)
+
+Citations from newly crawled sources (resetting 
+𝑡
+t)
+
+This creates a stability condition:
+
+𝑅
+(
+𝑡
+𝑢
+𝑝
+𝑑
+𝑎
+𝑡
+𝑒
+)
+>
+𝑅
+𝑡
+ℎ
+𝑟
+𝑒
+𝑠
+ℎ
+𝑜
+𝑙
+𝑑
+⇒
+Minimum frequency of refresh
+R(t 
+update
+​
+ )>R 
+threshold
+​
+ ⇒Minimum frequency of refresh
+🔁 2. Markov Chains for Entity Visibility
+Your brand or topic can be thought of as a state in a Markov chain, where:
+
+States: visibility levels (e.g., visible, latent, forgotten)
+
+Transitions: user engagement, AI retrieval, content updates
+
+With transition probabilities 
+𝑃
+𝑖
+𝑗
+P 
+ij
+​
+ , you can compute:
+
+Stationary distribution: Long-run visibility probability
+
+Mean time to absorption: Time until a topic becomes irrelevant
+
+This helps quantify risk: if you're in the "latent" state, what is the expected time until your content becomes invisible to AI queries?
+
+📈 3. Network Centrality in Citation Graphs
+Treat the web (or AI knowledge) as a citation network:
+
+Nodes: documents/websites/entities
+
+Edges: citations, mentions, links
+
+Weights: quality, frequency, recency
+
+Then, use graph centrality measures to track and optimize your brand's importance:
+
+PageRank: LLMs may simulate this implicitly when sampling from high-authority nodes
+
+Eigenvector Centrality: Are you cited by important sources?
+
+Decay-aware Centrality: Factor in time decay to citations (e.g., using Katz centrality)
+
+This gives you a visibility vector:
+
+𝑉
+=
+𝛼
+𝐴
+𝑉
++
+(
+1
+−
+𝛼
+)
+𝑒
+V=αAV+(1−α)e
+Where 
+𝐴
+A is the citation adjacency matrix, and 
+𝑒
+e is external input (e.g. PR, new content). High centrality = more AI inclusion.
+
+📊 4. LLM Retrieval Probability Modeling
+If using RAG-based systems (ChatGPT/Bing/Gemini), your content’s retrieval probability can be modeled like:
+
+𝑃
+𝑟
+𝑒
+𝑡
+𝑟
+𝑖
+𝑒
+𝑣
+𝑎
+𝑙
+(
+𝑞
+,
+𝑑
+)
+=
+𝑓
+(
+Relevance
+(
+𝑞
+,
+𝑑
+)
+,
+Authority
+(
+𝑑
+)
+,
+Freshness
+(
+𝑑
+)
+)
+P 
+retrieval
+​
+ (q,d)=f(Relevance(q,d),Authority(d),Freshness(d))
+Using logistic regression or softmax models:
+
+𝑃
+(
+𝑑
+∣
+𝑞
+)
+=
+𝑒
+𝑆
+(
+𝑞
+,
+𝑑
+)
+∑
+𝑑
+′
+𝑒
+𝑆
+(
+𝑞
+,
+𝑑
+′
+)
+P(d∣q)= 
+∑ 
+d 
+′
+ 
+​
+ e 
+S(q,d 
+′
+ )
+ 
+e 
+S(q,d)
+ 
+​
+ 
+Where 
+𝑆
+(
+𝑞
+,
+𝑑
+)
+S(q,d) is a scoring function combining TF-IDF, semantic embedding similarity, and content authority. This model can be trained using tools like OpenAI embeddings or vector databases to simulate LLM behavior.
+
+🔮 5. Predictive Modeling with Control Theory
+To actively maintain visibility, treat relevance as a control system:
+
+State: Current AI visibility score
+
+Control input: Content publication, updates, PR
+
+Disturbance: Competitor activity, algorithm changes
+
+Goal: Maintain visibility above threshold
+
+Then:
+
+𝑥
+𝑡
++
+1
+=
+𝐴
+𝑥
+𝑡
++
+𝐵
+𝑢
+𝑡
++
+𝑤
+𝑡
+x 
+t+1
+​
+ =Ax 
+t
+​
+ +Bu 
+t
+​
+ +w 
+t
+​
+ 
+Use model predictive control (MPC) to choose optimal future actions (content, citations, publications) to maintain presence across multiple AI models and platforms.
+
+🧩 Summary of Mathematical Tools
+Domain	Technique	Use
+Decay Modeling	Exponential decay	Track how content fades
+Probability	Markov chains	Model state transitions (visible → forgotten)
+Graph Theory	Centrality metrics	Quantify and optimize content importance
+IR/ML	Retrieval scoring models	Predict RAG/AI search behavior
+Control Theory	Predictive systems	Plan ongoing visibility actions
