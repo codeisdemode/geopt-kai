@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CollapsibleSidebar } from "@/components/layout/collapsible-sidebar";
 import { Header } from "@/components/layout/header";
+import { Sidebar } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -163,6 +164,7 @@ export default function GEOAnalysis() {
 
   return (
     <div className="min-h-screen flex">
+      <Sidebar />
       <CollapsibleSidebar>
         <div className="p-6">
           <h2 className="text-xl font-semibold text-gray-800 mb-4">GEO Analysis</h2>

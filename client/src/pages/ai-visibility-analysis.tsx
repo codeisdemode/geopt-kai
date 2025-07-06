@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { CollapsibleSidebar } from '@/components/layout/collapsible-sidebar';
+import { Sidebar } from '@/components/ui/sidebar';
+import { Header } from '@/components/layout/header';
 
 interface Website {
   id: number;
@@ -86,6 +88,7 @@ export default function AIVisibilityAnalysisPage() {
 
   return (
     <div className="flex h-screen bg-gray-50">
+      <Sidebar />
       {/* Collapsible Sidebar */}
       <CollapsibleSidebar>
         <div className="p-6">
@@ -172,8 +175,9 @@ export default function AIVisibilityAnalysisPage() {
       </CollapsibleSidebar>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-auto">
-        <main className="max-w-7xl mx-auto py-6 px-6">
+      <div className="flex-1 flex flex-col">
+        <Header />
+        <main className="flex-1 overflow-auto max-w-7xl mx-auto py-6 px-6">
           {!analysisReport ? (
             <div className="text-center py-12">
               <div className="mx-auto w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mb-6">
