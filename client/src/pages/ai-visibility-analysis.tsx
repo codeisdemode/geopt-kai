@@ -89,7 +89,9 @@ export default function AIVisibilityAnalysisPage() {
       {/* Collapsible Sidebar */}
       <CollapsibleSidebar>
         <div className="p-6">
-          <h2 className="text-xl font-semibold text-gray-800 mb-4">AI Visibility Analysis</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold text-gray-800">AI Visibility Analysis</h2>
+          </div>
           <p className="text-sm text-gray-600 mb-6">
             Comprehensive evaluation of your content's visibility and performance across AI platforms using quantitative and qualitative metrics.
           </p>
