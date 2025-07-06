@@ -36,6 +36,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Sidebar } from "@/components/ui/sidebar";
+import { Header } from "@/components/layout/header";
 import { 
   LineChart, 
   Line, 
@@ -132,8 +133,10 @@ export default function Reports() {
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar />
-      <div className="flex-1 overflow-auto">
-        <div className="container mx-auto py-8">
+      <div className="flex-1 flex flex-col">
+        <Header />
+        <main className="flex-1 overflow-auto">
+          <div className="container mx-auto py-8">
           <div className="flex justify-between items-center mb-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Reports</h1>
@@ -516,7 +519,8 @@ export default function Reports() {
               </div>
             </TabsContent>
           </Tabs>
-        </div>
+          </div>
+        </main>
       </div>
     </div>
   );
