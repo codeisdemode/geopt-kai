@@ -1,17 +1,19 @@
-# Geopt - Generative Engine Optimization Platform
+# Geopt - AI-Native GEO Optimization Platform
 
 ## Project Overview
-Geopt is a comprehensive SaaS platform designed for Generative Engine Optimization (GEO). The platform helps users optimize web content for AI search engines and large language models by providing real-time monitoring, analysis tools, and actionable recommendations.
+Geopt is the world's first AI-native Generative Engine Optimization (GEO) platform that combines content optimization with advanced AI system calibration. Beyond traditional GEO analysis, Geopt provides comprehensive LLM interaction logging, prompt engineering, semantic caching, and AI performance optimization - creating a closed-loop feedback engine to influence, test, and improve AI visibility systematically.
 
-### Key Features
-- **Website Indexing & Crawling**: Advanced AI-driven content crawling with robust URL normalization
-- **Prompt Monitoring**: Track and analyze how AI models respond to queries related to your content
-- **E-E-A-T Analysis**: Evaluate Experience, Expertise, Authoritativeness, and Trustworthiness scores
-- **Schema Analysis**: Structured data evaluation and optimization recommendations
-- **AI Simulations**: Test how generative engines interpret and rank content
-- **Competitive Analysis**: Compare performance against competitors
-- **Reports & Analytics**: Comprehensive performance tracking and insights
-- **Subscription Management**: Tiered pricing with Stripe integration
+### Core Platform Features
+- **AI Visibility Heatmap**: Mathematical segment-level analysis with 7-score framework (V_i, E_i, S_i, Q_i, F_i, A_i, T_i)
+- **Multi-LLM Simulation**: Real-time testing across ChatGPT, Google SGE, Bing Chat, and Perplexity
+- **Comprehensive GEO Analysis**: E-E-A-T scoring, schema validation, and query intent matching
+- **Research-Backed Optimization**: Content freshness decay modeling and authority signal analysis
+
+### Next-Generation AI Intelligence Layer
+- **LLM Execution Tracing**: Log all AI interactions with inputs, outputs, metadata, and performance metrics
+- **Semantic Caching**: Reduce API costs through embedding-based similarity matching (>0.97 cosine threshold)
+- **Prompt Engineering Suite**: Template versioning, A/B testing, and regression detection
+- **AI Performance Analytics**: Track prompt effectiveness, model drift, and optimization opportunities
 
 ### Technology Stack
 - **Frontend**: React.js with TypeScript, Vite, TailwindCSS
@@ -53,10 +55,24 @@ Geopt is a comprehensive SaaS platform designed for Generative Engine Optimizati
 - **Website indexing functionality** (Dec 2024): Robust crawler with URL normalization
 - **Custom branding** (Dec 2024): GeoptLogo component with light/dark variants
 
-### 🎯 Current Focus
-- User testing and conversion optimization
-- Payment flow validation and webhook testing
-- Performance monitoring for AI integrations
+### 🎯 Strategic Roadmap
+**Phase 1 - LLM Intelligence Foundation**
+- Implement comprehensive prompt execution tracking system
+- Add semantic caching with embedding-based similarity 
+- Create prompt template versioning and management
+- Build AI performance regression detection
+
+**Phase 2 - Advanced Optimization Engine**
+- Deploy A/B testing framework for prompts
+- Implement customer-facing content optimization tools
+- Add cross-platform AI visibility comparison
+- Create semantic scoring for content variants
+
+**Phase 3 - Platform Expansion**
+- Launch prompt marketplace for effective templates
+- Enterprise features with RBAC and audit trails
+- White-label API products for AI visibility analytics
+- LLMOps infrastructure for AI teams
 
 ## User Preferences
 - **Communication Style**: Professional, concise, action-oriented
