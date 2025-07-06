@@ -126,10 +126,13 @@ export function AIVisibilityHeatmap({ websiteId }: AIVisibilityHeatmapProps) {
 
   // Fetch heatmap analysis
   const { data: analysis, isLoading, error } = useQuery<HeatmapAnalysisResult>({
-    queryKey: ['/api/websites', websiteId, 'heatmap-analysis', customWeights],
+    queryKey: ['/api/websites', websiteId, 'heatmap-analysis'],
     queryFn: async () => {
+      console.log('Running heatmap analysis for website:', websiteId);
       const response = await apiRequest('POST', `/api/websites/${websiteId}/heatmap-analysis`, { customWeights });
-      return response.json();
+      const result = await response.json();
+      console.log('Heatmap analysis result:', result);
+      return result;
     },
     enabled: !!websiteId
   });

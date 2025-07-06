@@ -171,6 +171,29 @@ export class HeatmapMathematicalFramework {
     const segments: ContentSegmentComplete[] = [];
     let segmentId = 1;
     
+    console.log('Starting content segmentation, HTML length:', htmlContent.length);
+    console.log('First 200 chars of HTML:', htmlContent.substring(0, 200));
+    
+    // If HTML is very simple, create a fallback segment from the main content
+    if (htmlContent.length < 100) {
+      const textContent = $.text().trim();
+      if (textContent.length > 10) {
+        console.log('Creating fallback segment from simple HTML');
+        segments.push({
+          id: `segment_${segmentId++}`,
+          domPath: 'body',
+          textContent,
+          htmlContent,
+          elementType: 'content',
+          featureVector: this.getInitialFeatureVector(),
+          saliencyScore: 0,
+          heatmapColor: '#cccccc',
+          heatmapIntensity: 0,
+          recommendations: []
+        });
+      }
+    }
+    
     // Define content selectors for segmentation
     const contentSelectors = [
       'h1', 'h2', 'h3', 'h4', 'h5', 'h6', // Headings
@@ -184,16 +207,27 @@ export class HeatmapMathematicalFramework {
     
     // Process each content element
     contentSelectors.forEach(selector => {
-      $(selector).each((_, element) => {
+      const elements = $(selector);
+      console.log(`Selector "${selector}" found ${elements.length} elements`);
+      
+      elements.each((_, element) => {
         const $elem = $(element);
         const textContent = $elem.text().trim();
         
-        // Skip empty or very short content
-        if (textContent.length < 20) return;
+        console.log(`Processing element: "${textContent.substring(0, 100)}..." (length: ${textContent.length})`);
+        
+        // Skip empty or very short content (reduced threshold for testing)
+        if (textContent.length < 5) {
+          console.log('Skipping: too short');
+          return;
+        }
         
         // Skip if already processed (nested elements)
         const domPath = this.generateDOMPath($elem);
-        if (segments.some(s => domPath.startsWith(s.domPath))) return;
+        if (segments.some(s => domPath.startsWith(s.domPath))) {
+          console.log('Skipping: already processed nested element');
+          return;
+        }
         
         const htmlContent = $elem.html() || '';
         const elementType = (element as any)?.tagName?.toLowerCase() || 'unknown';
@@ -212,9 +246,12 @@ export class HeatmapMathematicalFramework {
           heatmapIntensity: 0,
           recommendations: []
         });
+        
+        console.log(`Added segment ${segmentId - 1}: ${textContent.substring(0, 50)}...`);
       });
     });
     
+    console.log(`Content segmentation complete. Found ${segments.length} segments`);
     return segments.slice(0, 50); // Limit to 50 segments for performance
   }
 
