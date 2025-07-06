@@ -53,9 +53,11 @@ import {
   Filter, 
   X,
   Copy,
-  ExternalLink 
+  ExternalLink,
+  Target
 } from "lucide-react";
 import { Sidebar } from "@/components/ui/sidebar";
+import { Header } from "@/components/layout/header";
 import { format } from "date-fns";
 import { type PromptTemplate, type PromptExecution } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
@@ -169,7 +171,7 @@ const MONITORED_PROMPTS = [
   }
 ];
 
-export default function PromptMonitoring() {
+function PromptMonitoring() {
   const [activeTab, setActiveTab] = useState("monitoring");
   const [newPrompt, setNewPrompt] = useState("");
   const [promptCategory, setPromptCategory] = useState("Organic");
@@ -419,26 +421,41 @@ export default function PromptMonitoring() {
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar />
-      <div className="flex-1 overflow-auto">
-        <div className="container mx-auto py-8">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Prompt Monitoring</h1>
-              <p className="text-gray-500 dark:text-gray-400">
-                Track, analyze, and optimize your AI prompts
-              </p>
+      <div className="flex-1 flex flex-col">
+        <Header />
+        <main className="flex-1 overflow-auto">
+          <div className="container mx-auto py-8">
+            {/* Header Section with enhanced explanation */}
+            <div className="mb-8">
+              <div className="flex justify-between items-start mb-6">
+                <div className="flex-1">
+                  <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Prompt Monitoring</h1>
+                  <p className="text-gray-600 dark:text-gray-400 text-lg mb-4">
+                    Monitor how AI systems respond to queries related to your content. Track citations, analyze response quality, and optimize your content's visibility in AI-generated answers.
+                  </p>
+                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                    <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">How Prompt Monitoring Works</h3>
+                    <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
+                      <li>• Create prompt templates to test how AI systems respond to specific queries</li>
+                      <li>• Execute prompts across different AI platforms (GPT-4, Claude, Gemini, etc.)</li>
+                      <li>• Track when your content is cited or referenced in AI responses</li>
+                      <li>• Analyze response quality and provide feedback to improve future results</li>
+                      <li>• Monitor trends in how AI systems perceive and use your content</li>
+                    </ul>
+                  </div>
+                </div>
+                <div className="flex gap-2 ml-6">
+                  <Button variant="outline">
+                    <BarChart2 className="mr-2 h-4 w-4" />
+                    Analytics
+                  </Button>
+                  <Button onClick={handleCreateTemplate}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    New Template
+                  </Button>
+                </div>
+              </div>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline">
-                <BarChart2 className="mr-2 h-4 w-4" />
-                Analytics
-              </Button>
-              <Button onClick={handleCreateTemplate}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                New Template
-              </Button>
-            </div>
-          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <Card>
@@ -473,6 +490,65 @@ export default function PromptMonitoring() {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">4.3</div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Enhanced explanation section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Target className="h-5 w-5 text-blue-600" />
+                  Template Management
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  Create reusable prompt templates that can be executed across different AI platforms. Templates help maintain consistency in your testing approach.
+                </p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span>Version control for prompt variations</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    <span>Collaborative prompt development</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    <span>Performance tracking per template</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart2 className="h-5 w-5 text-green-600" />
+                  Execution Analytics
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  Monitor how AI systems respond to your prompts. Track citation rates, response quality, and identify optimization opportunities.
+                </p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span>AI platform response comparison</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    <span>Citation and reference tracking</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    <span>Quality scoring and feedback</span>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -615,6 +691,15 @@ export default function PromptMonitoring() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
+                  <div className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-6">
+                    <h4 className="font-semibold text-gray-900 dark:text-white mb-2">💡 Template Tips</h4>
+                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                      <li>• Use variables like {`{{website_url}}`} or {`{{content}}`} to make templates dynamic</li>
+                      <li>• Include specific questions that test AI knowledge of your content</li>
+                      <li>• Tag templates by category (SEO, Brand, Product, etc.) for better organization</li>
+                      <li>• Test templates across multiple AI platforms to compare responses</li>
+                    </ul>
+                  </div>
                   {templatesLoading ? (
                     <div className="text-center py-4">Loading templates...</div>
                   ) : templatesError ? (
@@ -814,7 +899,8 @@ export default function PromptMonitoring() {
               </Card>
             </TabsContent>
           </Tabs>
-        </div>
+          </div>
+        </main>
       </div>
 
       {/* Execution details dialog */}
@@ -1100,3 +1186,5 @@ export default function PromptMonitoring() {
     </div>
   );
 }
+
+export default PromptMonitoring;
