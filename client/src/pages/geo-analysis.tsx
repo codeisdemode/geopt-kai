@@ -137,7 +137,8 @@ export default function GEOAnalysis() {
           impact: `${rec.impact.toUpperCase()} priority optimization`
         })),
         contentAnalysis: apiResult.contentStructure,
-        authoritySignals: apiResult.authoritySignals
+        authoritySignals: apiResult.authoritySignals,
+        mathematicalAnalysis: apiResult.mathematicalAnalysis
       };
       
       setAnalysisResult(transformedAnalysis);
