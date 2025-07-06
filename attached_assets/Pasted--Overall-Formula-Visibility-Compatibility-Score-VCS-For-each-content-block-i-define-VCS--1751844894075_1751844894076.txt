@@ -1,0 +1,480 @@
+📐 Overall Formula: Visibility Compatibility Score (VCS)
+For each content block 
+𝑖
+i, define:
+
+VCS
+𝑖
+=
+𝛼
+⋅
+𝑀
+𝑖
++
+𝛽
+⋅
+𝑆
+𝑖
++
+𝛾
+⋅
+𝐾
+𝑖
++
+𝛿
+⋅
+𝑃
+𝑖
++
+𝜖
+⋅
+𝐹
+𝑖
+VCS 
+i
+​
+ =α⋅M 
+i
+​
+ +β⋅S 
+i
+​
+ +γ⋅K 
+i
+​
+ +δ⋅P 
+i
+​
+ +ϵ⋅F 
+i
+​
+ 
+Where:
+
+Symbol	Meaning	Range	Weight 
+𝛼
+,
+𝛽
+,
+…
+α,β,…
+𝑀
+𝑖
+M 
+i
+​
+ 	AI Match Score — how semantically similar the block is to AI search results	[0, 1]	
+𝛼
+=
+0.4
+α=0.4
+𝑆
+𝑖
+S 
+i
+​
+ 	Schema Relevance — alignment with AI-preferred schema (FAQ, Article, etc.)	[0, 1]	
+𝛽
+=
+0.2
+β=0.2
+𝐾
+𝑖
+K 
+i
+​
+ 	Keyword Coverage — presence of key query terms	[0, 1]	
+𝛾
+=
+0.15
+γ=0.15
+𝑃
+𝑖
+P 
+i
+​
+ 	Prompt Effectiveness — how well the block performs in LLM simulations	[0, 1]	
+𝛿
+=
+0.15
+δ=0.15
+𝐹
+𝑖
+F 
+i
+​
+ 	Factual Structure Signal — does the block include verifiable data, sources, lists?	[0, 1]	
+𝜖
+=
+0.1
+ϵ=0.1
+
+Each component is normalized to a 0–1 scale (internally or via min-max scaling or softmax for relative scores).
+
+🔍 Breakdown of Components
+1. AI Match Score 
+𝑀
+𝑖
+M 
+i
+​
+ 
+Computed via cosine similarity between:
+
+Embed
+(
+𝐵
+𝑖
+)
+Embed(B 
+i
+​
+ ): embedding of content block
+
+Embed
+(
+𝐴
+𝑗
+)
+Embed(A 
+j
+​
+ ): AI answer snippet(s)
+
+𝑀
+𝑖
+=
+max
+⁡
+𝑗
+(
+Embed
+(
+𝐵
+𝑖
+)
+⋅
+Embed
+(
+𝐴
+𝑗
+)
+∥
+Embed
+(
+𝐵
+𝑖
+)
+∥
+∥
+Embed
+(
+𝐴
+𝑗
+)
+∥
+)
+M 
+i
+​
+ = 
+j
+max
+​
+ ( 
+∥Embed(B 
+i
+​
+ )∥∥Embed(A 
+j
+​
+ )∥
+Embed(B 
+i
+​
+ )⋅Embed(A 
+j
+​
+ )
+​
+ )
+Where 
+𝑗
+j ranges over simulated AI responses. Can be enhanced with:
+
+Token overlap score
+
+Named entity match
+
+n-gram similarity
+
+2. Schema Relevance Score 
+𝑆
+𝑖
+S 
+i
+​
+ 
+Let:
+
+Present
+𝑖
+Present 
+i
+​
+ : schema types present in block (e.g., FAQ, HowTo)
+
+Preferred
+AI
+Preferred 
+AI
+​
+ : schema types known to improve visibility
+
+Then:
+
+𝑆
+𝑖
+=
+∣
+Present
+𝑖
+∩
+Preferred
+AI
+∣
+∣
+Preferred
+AI
+∣
+S 
+i
+​
+ = 
+∣Preferred 
+AI
+​
+ ∣
+∣Present 
+i
+​
+ ∩Preferred 
+AI
+​
+ ∣
+​
+ 
+Can also be weighted by relative impact per schema (e.g., FAQ = 1.0, Article = 0.8).
+
+3. Keyword Coverage 
+𝐾
+𝑖
+K 
+i
+​
+ 
+Let:
+
+𝑄
+Q: token set of inferred target query
+
+𝐵
+𝑖
+B 
+i
+​
+ : tokens in the block
+
+Then:
+
+𝐾
+𝑖
+=
+∣
+𝑄
+∩
+𝐵
+𝑖
+∣
+∣
+𝑄
+∣
+K 
+i
+​
+ = 
+∣Q∣
+∣Q∩B 
+i
+​
+ ∣
+​
+ 
+Could be enhanced with TF-IDF scoring or semantic keyword expansion.
+
+4. Prompt Effectiveness Score 
+𝑃
+𝑖
+P 
+i
+​
+ 
+Run the block as part of an AI simulation prompt. Then:
+
+𝑃
+𝑖
+=
+1
+𝑛
+∑
+𝑗
+=
+1
+𝑛
+MentionFlag
+(
+𝐵
+𝑖
+,
+𝐴
+𝑗
+)
+P 
+i
+​
+ = 
+n
+1
+​
+  
+j=1
+∑
+n
+​
+ MentionFlag(B 
+i
+​
+ ,A 
+j
+​
+ )
+Where:
+
+MentionFlag
+=
+1
+MentionFlag=1 if block content is cited/used in output 
+𝐴
+𝑗
+A 
+j
+​
+ 
+
+𝑛
+n: number of simulated platforms (e.g., GPT, SGE, Perplexity)
+
+This could also use a similarity function like 
+𝑀
+𝑖
+M 
+i
+​
+  again, but run inside the simulator.
+
+5. Factual Structure Signal 
+𝐹
+𝑖
+F 
+i
+​
+ 
+Evaluate structural features in the block:
+
+Contains citations → +0.4
+
+Has numerical/statistical data → +0.3
+
+Is structured (e.g., list, table) → +0.3
+
+Then:
+
+𝐹
+𝑖
+=
+ScoreSum
+features
+∈
+[
+0
+,
+1
+]
+F 
+i
+​
+ =ScoreSum 
+features
+​
+ ∈[0,1]
+🎨 Heatmap Thresholds
+Based on 
+VCS
+𝑖
+VCS 
+i
+​
+ , set thresholds for coloring:
+
+Range	Color	Meaning
+≥
+0.8
+≥0.8	🟢 Green	Highly visible in AI results
+0.6–0.79	🟡 Yellow	Moderate visibility, improvable
+<
+0.6
+<0.6	🔴 Red	Poor visibility, needs attention
+
+📦 JSON Representation (Optional)
+Each block can output:
+
+json
+Copy
+Edit
+{
+  "id": "block_12",
+  "domPath": "#main > div:nth-child(3)",
+  "text": "Here are the best gadgets in 2024...",
+  "score": 0.86,
+  "color": "green",
+  "components": {
+    "aiMatchScore": 0.92,
+    "schemaRelevance": 1.0,
+    "keywordCoverage": 0.8,
+    "promptEffectiveness": 0.7,
+    "factualStructure": 0.6
+  },
+  "suggestions": [
+    "Add statistical source",
+    "Format as Q&A"
+  ]
+}
+🧠 Extensions
+🧪 Delta scoring: compare 
+Δ
+VCS
+𝑖
+ΔVCS 
+i
+​
+  before/after content edits
+
+📊 Page-level aggregate: average all 
+VCS
+𝑖
+VCS 
+i
+​
+  or weighted by word count
+
+🔁 Use for auto-improvement: pass low-scoring blocks into rewrite pipelines
