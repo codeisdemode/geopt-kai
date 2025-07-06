@@ -11,6 +11,7 @@ import { AISimulation } from "@/components/dashboard/ai-simulation";
 import { AddWebsiteDialog } from "@/components/websites/add-website-dialog";
 import { RiEyeLine, RiCodeBoxLine, RiAwardLine, RiChat1Line, RiCalendarLine } from "react-icons/ri";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChartDataPoint, Website, Recommendation, Simulation } from "@/types";
 import { LoadingAnimation } from "@/components/ui/loading-animation";
 
@@ -227,11 +228,20 @@ export default function Dashboard() {
               </div>
               
               <div className="flex flex-wrap gap-3">
-                <Button variant="outline" className="flex items-center">
-                  <RiCalendarLine className="mr-2" />
-                  Last 30 days
-                  <i className="ri-arrow-down-s-line ml-2"></i>
-                </Button>
+                <Select value={dateRange} onValueChange={setDateRange}>
+                  <SelectTrigger className="w-48">
+                    <RiCalendarLine className="mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="7days">Last 7 days</SelectItem>
+                    <SelectItem value="30days">Last 30 days</SelectItem>
+                    <SelectItem value="90days">Last 90 days</SelectItem>
+                    <SelectItem value="6months">Last 6 months</SelectItem>
+                    <SelectItem value="1year">Last year</SelectItem>
+                    <SelectItem value="all">All time</SelectItem>
+                  </SelectContent>
+                </Select>
                 
                 <AddWebsiteDialog />
               </div>
@@ -279,7 +289,7 @@ export default function Dashboard() {
             {/* Charts */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
               <div className="bg-white border border-gray-200 rounded-lg p-5 col-span-2">
-                <VisibilityChart data={visibilityChartData} />
+                <VisibilityChart data={visibilityChartData} dateRange={dateRange} />
               </div>
               
               <div className="bg-white border border-gray-200 rounded-lg p-5">

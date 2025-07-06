@@ -16,14 +16,29 @@ interface VisibilityChartProps {
   data: ChartDataPoint[];
   height?: number;
   className?: string;
+  dateRange?: string;
 }
 
 export function VisibilityChart({
   data,
   height = 240,
   className,
+  dateRange = "30days",
 }: VisibilityChartProps) {
   const [timeframe, setTimeframe] = useState<"daily" | "weekly" | "monthly">("weekly");
+
+  // Convert dateRange to display text
+  const getDateRangeText = (range: string) => {
+    switch (range) {
+      case "7days": return "Last 7 days";
+      case "30days": return "Last 30 days";
+      case "90days": return "Last 90 days";
+      case "6months": return "Last 6 months";
+      case "1year": return "Last year";
+      case "all": return "All time";
+      default: return "Last 30 days";
+    }
+  };
 
   // Helper to aggregate data by timeframe
   const aggregateData = (data: ChartDataPoint[], timeframe: "daily" | "weekly" | "monthly") => {
@@ -70,7 +85,7 @@ export function VisibilityChart({
       <div className="flex justify-between items-center mb-4">
         <div>
           <h3 className="font-medium text-gray-900">AI Visibility Trend</h3>
-          <div className="text-sm text-gray-500">Last 30 days</div>
+          <div className="text-sm text-gray-500">{getDateRangeText(dateRange)}</div>
         </div>
         <div className="flex gap-2">
           <button 
