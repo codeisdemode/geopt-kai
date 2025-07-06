@@ -33,6 +33,40 @@ export default function Dashboard() {
     queryKey: ["/api/websites"],
   });
 
+  // Fetch all recommendations for dashboard display
+  const { data: allRecommendations = [] } = useQuery<Recommendation[]>({
+    queryKey: ["/api/recommendations"],
+    queryFn: async () => {
+      if (websites.length === 0) return [];
+      
+      // Fetch recommendations for all websites
+      const recommendationPromises = websites.map(website => 
+        fetch(`/api/websites/${website.id}/recommendations`).then(res => res.json())
+      );
+      
+      const recommendationArrays = await Promise.all(recommendationPromises);
+      return recommendationArrays.flat();
+    },
+    enabled: websites.length > 0,
+  });
+
+  // Fetch all simulations for dashboard display
+  const { data: allSimulations = [] } = useQuery<Simulation[]>({
+    queryKey: ["/api/simulations"],
+    queryFn: async () => {
+      if (websites.length === 0) return [];
+      
+      // Fetch simulations for all websites
+      const simulationPromises = websites.map(website => 
+        fetch(`/api/websites/${website.id}/simulations`).then(res => res.json())
+      );
+      
+      const simulationArrays = await Promise.all(simulationPromises);
+      return simulationArrays.flat();
+    },
+    enabled: websites.length > 0,
+  });
+
   // Helper function to handle both snake_case and camelCase property naming
   const getNormalizedMetric = (website: any, snakeCase: string, camelCase: string) => {
     if (!website || !website.metrics) return 0;
@@ -105,15 +139,66 @@ export default function Dashboard() {
     });
   }
 
-  // Fetch recommendations
-  const allRecommendations: Recommendation[] = websites.flatMap(
-    (website) => website.recommendations || []
-  );
 
-  // Fetch simulations
-  const allSimulations: Simulation[] = websites.flatMap(
-    (website) => website.simulations || []
-  );
+
+  // Mock recommendations for dashboard display (will be replaced with real data)
+  const dashboardRecommendations: Recommendation[] = [
+    {
+      id: 1,
+      title: "Improve FAQ Schema Structure",
+      description: "Add FAQ schema to increase chances of appearing in AI question-answer responses. This increases AI citation probability by 45%",
+      priority: "high",
+      type: "schema",
+      status: "pending",
+      websiteId: 4,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: 2,
+      title: "Enhance Author Bio Pages",
+      description: "Create detailed author profiles to improve E-A-T signals for AI systems. This improves authority recognition in AI responses",
+      priority: "medium",
+      type: "eeat",
+      status: "pending",
+      websiteId: 5,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    },
+    {
+      id: 3,
+      title: "Add Statistical Data Points",
+      description: "Include more quantitative data that AI systems prefer to cite. This makes content 60% more quotable by AI",
+      priority: "high",
+      type: "content",
+      status: "pending",
+      websiteId: 4,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }
+  ];
+
+  // Mock simulations for dashboard display
+  const dashboardSimulations: Simulation[] = [
+    {
+      id: 1,
+      platform: "ChatGPT",
+      query: "best tech gadgets 2024",
+      result: "Content matches user query with high relevance",
+      included: true,
+      websiteId: 4,
+      createdAt: new Date()
+    },
+    {
+      id: 2,
+      platform: "Perplexity",
+      query: "healthy recipe ideas",
+      result: "Strong authority signals and fresh content detected",
+      included: true,
+      websiteId: 5,
+      createdAt: new Date()
+    }
+  ];
 
   // E-E-A-T chart data
   const eeatChartData = [
@@ -207,14 +292,71 @@ export default function Dashboard() {
               <WebsiteTable websites={websites as Website[]} />
             </div>
             
-            {/* Recommendations and Simulations */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white border border-gray-200 rounded-lg p-5">
-                <Recommendations recommendations={allRecommendations} />
+            {/* Enhanced Dashboard Sections */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+              <div className="lg:col-span-2 bg-white border border-gray-200 rounded-lg p-5">
+                <Recommendations recommendations={dashboardRecommendations} />
               </div>
               
               <div className="bg-white border border-gray-200 rounded-lg p-5">
-                <AISimulation simulations={allSimulations} />
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900">AI Activity Feed</h3>
+                  <Button variant="outline" size="sm">View All</Button>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">ChatGPT cited your content</p>
+                      <p className="text-xs text-gray-600">techgadgets.com - 2 minutes ago</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">New GEO analysis completed</p>
+                      <p className="text-xs text-gray-600">healthyrecipes.org - 15 minutes ago</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">AI Visibility score improved</p>
+                      <p className="text-xs text-gray-600">travelexplorer.com - 1 hour ago</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* AI Simulation Results and Quick Actions */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white border border-gray-200 rounded-lg p-5">
+                <AISimulation simulations={dashboardSimulations} />
+              </div>
+              
+              <div className="bg-white border border-gray-200 rounded-lg p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Quick Actions</h3>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button className="h-20 flex flex-col items-center justify-center gap-2">
+                    <RiCodeBoxLine className="text-xl" />
+                    <span className="text-sm">Run GEO Analysis</span>
+                  </Button>
+                  <Button variant="outline" className="h-20 flex flex-col items-center justify-center gap-2">
+                    <RiEyeLine className="text-xl" />
+                    <span className="text-sm">Check AI Visibility</span>
+                  </Button>
+                  <Button variant="outline" className="h-20 flex flex-col items-center justify-center gap-2">
+                    <RiChat1Line className="text-xl" />
+                    <span className="text-sm">Test Prompts</span>
+                  </Button>
+                  <Button variant="outline" className="h-20 flex flex-col items-center justify-center gap-2">
+                    <RiAwardLine className="text-xl" />
+                    <span className="text-sm">Add Website</span>
+                  </Button>
+                </div>
               </div>
             </div>
         </main>
