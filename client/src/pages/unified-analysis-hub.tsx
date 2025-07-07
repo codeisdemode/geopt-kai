@@ -152,10 +152,15 @@ export default function UnifiedAnalysisHub() {
   // Unified analysis mutation
   const analysisMutation = useMutation({
     mutationFn: async (url: string) => {
+      console.log('Starting analysis for:', url);
       const response = await apiRequest("POST", "/api/unified-analysis", { websiteUrl: url });
+      console.log('Analysis response:', response);
       return response;
     },
     onSuccess: (data) => {
+      console.log('Analysis data received:', data);
+      console.log('AI Visibility score:', data?.aiVisibility?.score);
+      console.log('Overall score:', data?.overallScore);
       setAnalysisResult(data);
       setActiveTab("overview");
       toast({
@@ -164,6 +169,7 @@ export default function UnifiedAnalysisHub() {
       });
     },
     onError: (error) => {
+      console.error('Analysis error:', error);
       toast({
         title: "Analysis Failed",
         description: "Failed to analyze website. Please try again.",
@@ -336,6 +342,11 @@ export default function UnifiedAnalysisHub() {
             {/* Analysis Results */}
             {analysisResult && (
               <div className="space-y-6">
+                {/* Debug Info */}
+                <div className="text-xs text-gray-500 p-2 bg-gray-100 rounded">
+                  Debug: Overall Score = {analysisResult.overallScore}, AI Visibility = {analysisResult.aiVisibility?.score}
+                </div>
+                
                 {/* Overall Score */}
                 <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
                   <CardContent className="pt-6">
@@ -349,13 +360,13 @@ export default function UnifiedAnalysisHub() {
                         </p>
                       </div>
                       <div className="text-center">
-                        <div className={`text-4xl font-bold ${getScoreColor(analysisResult.overallScore)}`}>
-                          {analysisResult.overallScore}
+                        <div className={`text-4xl font-bold ${getScoreColor(analysisResult.overallScore || 0)}`}>
+                          {analysisResult.overallScore || 0}
                         </div>
                         <div className="text-sm text-gray-600">/ 100</div>
                       </div>
                     </div>
-                    <Progress value={analysisResult.overallScore} className="mt-4" />
+                    <Progress value={analysisResult.overallScore || 0} className="mt-4" />
                   </CardContent>
                 </Card>
 
