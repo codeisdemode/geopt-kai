@@ -96,6 +96,24 @@ export interface IStorage {
   getExperimentVariant(id: number): Promise<ExperimentVariant | undefined>;
   listExperimentVariants(experimentId: number): Promise<ExperimentVariant[]>;
   createExperimentVariant(variant: InsertExperimentVariant): Promise<ExperimentVariant>;
+
+  // Competitor methods
+  getCompetitor(id: number): Promise<Competitor | undefined>;
+  listCompetitors(organizationId: number): Promise<Competitor[]>;
+  createCompetitor(competitor: InsertCompetitor): Promise<Competitor>;
+  updateCompetitor(id: number, competitor: Partial<Competitor>): Promise<Competitor | undefined>;
+  deleteCompetitor(id: number): Promise<boolean>;
+
+  // Prompt Response methods
+  getPromptResponse(id: number): Promise<PromptResponse | undefined>;
+  listPromptResponses(promptExecutionId: number): Promise<PromptResponse[]>;
+  createPromptResponse(response: InsertPromptResponse): Promise<PromptResponse>;
+  
+  // Competitive Analysis methods
+  getCompetitiveAnalysis(id: number): Promise<CompetitiveAnalysis | undefined>;
+  listCompetitiveAnalysis(organizationId: number): Promise<CompetitiveAnalysis[]>;
+  getCompetitiveAnalysisByTemplate(promptTemplateId: number): Promise<CompetitiveAnalysis[]>;
+  createCompetitiveAnalysis(analysis: InsertCompetitiveAnalysis): Promise<CompetitiveAnalysis>;
 }
 
 // In-memory implementation
@@ -113,6 +131,9 @@ export class MemStorage implements IStorage {
   private promptExperiments: Map<number, PromptExperiment>;
   private experimentVariants: Map<number, ExperimentVariant>;
   private subscriptionPlans: Map<number, SubscriptionPlan>;
+  private competitors: Map<number, Competitor>;
+  private promptResponses: Map<number, PromptResponse>;
+  private competitiveAnalysis: Map<number, CompetitiveAnalysis>;
 
   private userIdCounter: number;
   private orgIdCounter: number;
@@ -126,6 +147,9 @@ export class MemStorage implements IStorage {
   private promptFeedbackIdCounter: number;
   private promptExperimentIdCounter: number;
   private experimentVariantIdCounter: number;
+  private competitorIdCounter: number;
+  private promptResponseIdCounter: number;
+  private competitiveAnalysisIdCounter: number;
   private subscriptionPlanIdCounter: number;
 
   constructor() {
@@ -142,6 +166,9 @@ export class MemStorage implements IStorage {
     this.promptExperiments = new Map();
     this.experimentVariants = new Map();
     this.subscriptionPlans = new Map();
+    this.competitors = new Map();
+    this.promptResponses = new Map();
+    this.competitiveAnalysis = new Map();
 
     this.userIdCounter = 1;
     this.orgIdCounter = 1;
@@ -155,6 +182,9 @@ export class MemStorage implements IStorage {
     this.promptFeedbackIdCounter = 1;
     this.promptExperimentIdCounter = 1;
     this.experimentVariantIdCounter = 1;
+    this.competitorIdCounter = 1;
+    this.promptResponseIdCounter = 1;
+    this.competitiveAnalysisIdCounter = 1;
     this.subscriptionPlanIdCounter = 1;
 
     // Add default organization
@@ -772,6 +802,89 @@ export class MemStorage implements IStorage {
     };
     this.experimentVariants.set(id, newVariant);
     return newVariant;
+  }
+
+  // Competitor methods
+  async getCompetitor(id: number): Promise<Competitor | undefined> {
+    return this.competitors.get(id);
+  }
+
+  async listCompetitors(organizationId: number): Promise<Competitor[]> {
+    return Array.from(this.competitors.values()).filter(c => c.organizationId === organizationId);
+  }
+
+  async createCompetitor(competitor: InsertCompetitor): Promise<Competitor> {
+    const id = this.competitorIdCounter++;
+    const now = new Date();
+    const newCompetitor = {
+      id,
+      ...competitor,
+      createdAt: now,
+      updatedAt: now,
+      isActive: competitor.isActive ?? true
+    };
+    this.competitors.set(id, newCompetitor);
+    return newCompetitor;
+  }
+
+  async updateCompetitor(id: number, competitor: Partial<Competitor>): Promise<Competitor | undefined> {
+    const existing = this.competitors.get(id);
+    if (!existing) return undefined;
+    
+    const updated = { ...existing, ...competitor, updatedAt: new Date() };
+    this.competitors.set(id, updated);
+    return updated;
+  }
+
+  async deleteCompetitor(id: number): Promise<boolean> {
+    return this.competitors.delete(id);
+  }
+
+  // Prompt Response methods
+  async getPromptResponse(id: number): Promise<PromptResponse | undefined> {
+    return this.promptResponses.get(id);
+  }
+
+  async listPromptResponses(promptExecutionId: number): Promise<PromptResponse[]> {
+    return Array.from(this.promptResponses.values()).filter(r => r.promptExecutionId === promptExecutionId);
+  }
+
+  async createPromptResponse(response: InsertPromptResponse): Promise<PromptResponse> {
+    const id = this.promptResponseIdCounter++;
+    const now = new Date();
+    const newResponse = {
+      id,
+      ...response,
+      createdAt: now
+    };
+    this.promptResponses.set(id, newResponse);
+    return newResponse;
+  }
+
+  // Competitive Analysis methods
+  async getCompetitiveAnalysis(id: number): Promise<CompetitiveAnalysis | undefined> {
+    return this.competitiveAnalysis.get(id);
+  }
+
+  async listCompetitiveAnalysis(organizationId: number): Promise<CompetitiveAnalysis[]> {
+    return Array.from(this.competitiveAnalysis.values()).filter(a => a.organizationId === organizationId);
+  }
+
+  async getCompetitiveAnalysisByTemplate(promptTemplateId: number): Promise<CompetitiveAnalysis[]> {
+    return Array.from(this.competitiveAnalysis.values()).filter(a => a.promptTemplateId === promptTemplateId);
+  }
+
+  async createCompetitiveAnalysis(analysis: InsertCompetitiveAnalysis): Promise<CompetitiveAnalysis> {
+    const id = this.competitiveAnalysisIdCounter++;
+    const now = new Date();
+    const newAnalysis = {
+      id,
+      ...analysis,
+      analysisDate: now,
+      createdAt: now
+    };
+    this.competitiveAnalysis.set(id, newAnalysis);
+    return newAnalysis;
   }
 }
 

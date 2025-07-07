@@ -198,6 +198,9 @@ export const promptExecutions = pgTable("prompt_executions", {
 });
 
 export type PromptExecution = typeof promptExecutions.$inferSelect;
+
+// Re-export competitive schema types
+export * from './competitive-schema';
 export const insertPromptExecutionSchema = createInsertSchema(promptExecutions).omit({ id: true });
 export type InsertPromptExecution = z.infer<typeof insertPromptExecutionSchema>;
 

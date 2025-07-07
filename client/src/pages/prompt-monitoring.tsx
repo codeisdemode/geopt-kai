@@ -69,6 +69,8 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { CompetitorManager } from "@/components/competitive-analysis/competitor-manager";
+import { CompetitiveAnalytics } from "@/components/competitive-analysis/competitive-analytics";
 
 // Template creation form schema
 const templateSchema = z.object({
@@ -565,7 +567,7 @@ function PromptMonitoring() {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="monitoring">
                 <Search className="mr-2 h-4 w-4" />
                 Monitoring
@@ -581,6 +583,10 @@ function PromptMonitoring() {
               <TabsTrigger value="analytics">
                 <BarChart2 className="mr-2 h-4 w-4" />
                 Analytics
+              </TabsTrigger>
+              <TabsTrigger value="competitive">
+                <Users className="mr-2 h-4 w-4" />
+                Competitive
               </TabsTrigger>
             </TabsList>
 
@@ -1081,6 +1087,20 @@ function PromptMonitoring() {
                     </div>
                   </CardContent>
                 </Card>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="competitive" className="space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Competitor Management */}
+                <div className="lg:col-span-1">
+                  <CompetitorManager organizationId={1} />
+                </div>
+                
+                {/* Competitive Analytics */}
+                <div className="lg:col-span-2">
+                  <CompetitiveAnalytics organizationId={1} />
+                </div>
               </div>
             </TabsContent>
           </Tabs>
