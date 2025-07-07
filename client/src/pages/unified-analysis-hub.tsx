@@ -146,7 +146,10 @@ export default function UnifiedAnalysisHub() {
   // Fetch websites for quick analysis
   const { data: websites } = useQuery({
     queryKey: ["/api/websites"],
-    queryFn: () => apiRequest("GET", "/api/websites"),
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/websites");
+      return await response.json();
+    },
   });
 
   // Unified analysis mutation
@@ -154,8 +157,9 @@ export default function UnifiedAnalysisHub() {
     mutationFn: async (url: string) => {
       console.log('Starting analysis for:', url);
       const response = await apiRequest("POST", "/api/unified-analysis", { websiteUrl: url });
-      console.log('Analysis response:', response);
-      return response;
+      const data = await response.json();
+      console.log('Analysis response:', data);
+      return data;
     },
     onSuccess: (data) => {
       console.log('Analysis data received:', data);
@@ -342,9 +346,9 @@ export default function UnifiedAnalysisHub() {
             {/* Analysis Results */}
             {analysisResult && (
               <div className="space-y-6">
-                {/* Debug Info */}
+                {/* Debug Info - Remove this after testing */}
                 <div className="text-xs text-gray-500 p-2 bg-gray-100 rounded">
-                  Debug: Overall Score = {analysisResult.overallScore}, AI Visibility = {analysisResult.aiVisibility?.score}
+                  Debug: Overall Score = {analysisResult.overallScore}, AI Visibility = {analysisResult.aiVisibility?.score}, E-E-A-T = {analysisResult.eeat?.score}
                 </div>
                 
                 {/* Overall Score */}
