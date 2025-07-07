@@ -26,6 +26,12 @@ Geopt is the world's first AI-native Generative Engine Optimization (GEO) platfo
 ## Recent Changes
 *Last updated: January 6, 2025*
 
+### ✅ Latest UX & Analytics Fixes (Jan 6, 2025)
+- **Fixed Reports Page Logo**: Added missing Header component to reports page for consistent navigation and logo display
+- **Enhanced Prompt Monitoring UX**: Added comprehensive Analytics tab with real metrics, platform performance comparison, cost analysis, and quality tracking
+- **Created Comprehensive Documentation**: Added detailed PROMPT_MONITORING_EXPLAINED.md explaining the complete system architecture, use cases, and business value
+- **Improved User Experience**: Added wizard-style setup flows, formula tooltips for mathematical explanations, and research-backed information panels throughout the platform
+
 ### ✅ Completed Features
 - **Complete Mathematical Heatmap Framework** (Jan 6, 2025): Implemented comprehensive segment-level scoring system with all 7 required mathematical models: AI Visibility (V_i), E-E-A-T (E_i), Schema Alignment (S_i), Query Intent Match (Q_i), Freshness (F_i), Authority Signal (A_i), and Format Signal (T_i). Includes weighted composite scoring, heatmap visualization, competitive analysis, and segment-level recommendations with precise mathematical foundations
 - **Query Intent Matching Engine** (Jan 6, 2025): Built Q_i score calculation using OpenAI embeddings for cosine similarity analysis between content segments and AI query patterns, including semantic similarity, intent alignment, keyword density, and topic relevance scoring

@@ -499,6 +499,13 @@ function PromptMonitoring() {
           </div>
 
           {/* Enhanced explanation section */}
+          <ResearchInfoPanel
+            title="How Prompt Monitoring Works"
+            description="This system tracks how AI platforms (ChatGPT, Claude, Perplexity, Google SGE) respond to queries about your business. You create templates, execute them across platforms, and monitor whether AI mentions your business accurately. It's like SEO for AI systems - ensuring your business appears in AI-generated responses."
+            type="feature"
+            className="mb-6"
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <Card>
               <CardHeader>
