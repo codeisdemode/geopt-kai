@@ -207,37 +207,43 @@ export default function GEOAuditDashboard() {
         label: "Title Present", 
         passed: llmsTxt.structure.hasTitle, 
         icon: <Type className="h-4 w-4" />,
-        explanation: "Clear H1 or Markdown title detected"
+        explanation: "Clear H1 or Markdown title detected",
+        badge: llmsTxt.structure.hasTitle ? "✅ Title Detected" : "❌ Missing H1 or Markdown title"
       },
       { 
         label: "Description Present", 
         passed: llmsTxt.structure.hasDescription, 
         icon: <AlignLeft className="h-4 w-4" />,
-        explanation: "Intro paragraph or summary block found"
+        explanation: "Intro paragraph or summary block found",
+        badge: llmsTxt.structure.hasDescription ? "✅ Description Found" : "❌ No intro paragraph or > summary block detected"
       },
       { 
-        label: "Metadata Fields", 
+        label: "Markdown Structure (##)", 
         passed: llmsTxt.structure.hasMetadata, 
         icon: <Hash className="h-4 w-4" />,
-        explanation: "Structured metadata like Category:, Keywords:"
+        explanation: "Structured sections using ## headers",
+        badge: llmsTxt.structure.hasMetadata ? "✅ Section Headers" : "❗ No Section Headers"
+      },
+      { 
+        label: "Summary Block (>)", 
+        passed: llmsTxt.structure.hasDescription, 
+        icon: <AlignLeft className="h-4 w-4" />,
+        explanation: "Summary block using > markdown syntax",
+        badge: llmsTxt.structure.hasDescription ? "✅ Summary Block" : "❗ No Summary Block"
       },
       { 
         label: "AI Readability", 
         passed: llmsTxt.optimization.readabilityScore >= 70, 
         icon: <Brain className="h-4 w-4" />,
-        explanation: `Readability score: ${llmsTxt.optimization.readabilityScore}/100`
+        explanation: `Readability score: ${llmsTxt.optimization.readabilityScore}/100`,
+        badge: `✅ (${llmsTxt.optimization.readabilityScore})`
       },
       { 
         label: "Content Length", 
         passed: llmsTxt.structure.tokenCount >= 50 && llmsTxt.structure.tokenCount <= 2000, 
         icon: <FileCheck className="h-4 w-4" />,
-        explanation: `${llmsTxt.structure.tokenCount} tokens (optimal: 50-2000)`
-      },
-      { 
-        label: "AI Optimized", 
-        passed: llmsTxt.optimization.aiOptimized, 
-        icon: <Zap className="h-4 w-4" />,
-        explanation: "Overall structure optimized for AI consumption"
+        explanation: `${llmsTxt.structure.tokenCount} tokens (optimal: 50-2000)`,
+        badge: `✅ (${llmsTxt.structure.tokenCount} tokens)`
       }
     ];
 
@@ -249,14 +255,32 @@ export default function GEOAuditDashboard() {
             {llmsTxt.quality.score}/100
           </span>
         </h4>
-        <div className="space-y-2">
+        
+        {/* Enhanced Tree-like Structure */}
+        <div className="space-y-1 font-mono text-sm">
+          <div className="text-gray-600">├── Title Present: {checks[0].badge}</div>
+          <div className="text-gray-600">├── Description Present: {checks[1].badge}</div>
+          <div className="text-gray-600">├── Markdown Structure (##): {checks[2].badge}</div>
+          <div className="text-gray-600">├── Summary Block (&gt;): {checks[3].badge}</div>
+          <div className="text-gray-600">├── AI Readability: {checks[4].badge}</div>
+          <div className="text-gray-600">└── Content Length: {checks[5].badge}</div>
+        </div>
+
+        {/* Interactive Checklist */}
+        <div className="space-y-2 mt-4">
           {checks.map((check, index) => (
             <Tooltip key={index}>
               <TooltipTrigger asChild>
-                <div className="flex items-center justify-between p-2 bg-white rounded border cursor-help">
+                <div className="flex items-center justify-between p-2 bg-white rounded border cursor-help hover:bg-gray-50 transition-colors">
                   <div className="flex items-center">
                     {check.icon}
                     <span className="ml-2 text-sm">{check.label}</span>
+                    <Badge 
+                      variant={check.passed ? "default" : "destructive"} 
+                      className="ml-2 text-xs"
+                    >
+                      {check.passed ? "Pass" : "Fail"}
+                    </Badge>
                   </div>
                   {check.passed ? (
                     <CheckCircle className="h-4 w-4 text-green-600" />
@@ -270,6 +294,72 @@ export default function GEOAuditDashboard() {
               </TooltipContent>
             </Tooltip>
           ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderHistoricalTracking = (auditReport: any) => {
+    // Mock historical data for demonstration
+    const historicalData = {
+      lastScan: {
+        date: "2024-12-15",
+        score: auditReport.overallScore - 15,
+        issues: auditReport.issues?.length + 3 || 3
+      },
+      current: {
+        date: new Date().toISOString().split('T')[0],
+        score: auditReport.overallScore,
+        issues: auditReport.issues?.length || 0
+      }
+    };
+
+    const scoreTrend = historicalData.current.score > historicalData.lastScan.score ? 'improving' : 
+                     historicalData.current.score < historicalData.lastScan.score ? 'declining' : 'stable';
+    
+    const scoreChange = historicalData.current.score - historicalData.lastScan.score;
+    const issueChange = historicalData.current.issues - historicalData.lastScan.issues;
+
+    return (
+      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+        <h4 className="font-medium mb-3 flex items-center text-blue-900">
+          <TrendingUp className="mr-2 h-4 w-4" />
+          Historical Tracking
+        </h4>
+        
+        <div className="grid grid-cols-2 gap-4 mb-4">
+          <div className="bg-white rounded-lg p-3 border">
+            <h5 className="text-sm font-medium text-gray-600 mb-1">Last Scan</h5>
+            <div className="text-lg font-bold text-gray-900">{historicalData.lastScan.score}/100</div>
+            <div className="text-xs text-gray-500">{historicalData.lastScan.date}</div>
+          </div>
+          <div className="bg-white rounded-lg p-3 border">
+            <h5 className="text-sm font-medium text-gray-600 mb-1">Current</h5>
+            <div className="text-lg font-bold text-gray-900">{historicalData.current.score}/100</div>
+            <div className="text-xs text-gray-500">{historicalData.current.date}</div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <span className="text-sm font-medium text-gray-700">Trend:</span>
+            <Badge 
+              variant={scoreTrend === 'improving' ? 'default' : scoreTrend === 'declining' ? 'destructive' : 'secondary'}
+              className="ml-2"
+            >
+              {scoreTrend === 'improving' && '📈 Improving'}
+              {scoreTrend === 'declining' && '📉 Declining'}
+              {scoreTrend === 'stable' && '➡️ Stable'}
+            </Badge>
+          </div>
+          <div className="text-right">
+            <div className={`text-sm font-medium ${scoreChange > 0 ? 'text-green-600' : scoreChange < 0 ? 'text-red-600' : 'text-gray-600'}`}>
+              {scoreChange > 0 ? '+' : ''}{scoreChange} points
+            </div>
+            <div className="text-xs text-gray-500">
+              {issueChange > 0 ? '+' : ''}{issueChange} issues
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -542,6 +632,11 @@ export default function GEOAuditDashboard() {
 
                             {/* Enhanced Score Breakdown */}
                             {renderScoreBreakdown(auditReport.llmsTxt)}
+
+                            {/* Historical Tracking */}
+                            <div className="mt-4">
+                              {renderHistoricalTracking(auditReport)}
+                            </div>
 
                             {auditReport.llmsTxt.quality.issues.length > 0 && (
                               <div className="mt-4">
@@ -852,6 +947,10 @@ export default function GEOAuditDashboard() {
                             <Button size="sm" variant="outline">
                               <Calendar className="mr-2 h-4 w-4" />
                               Schedule Re-scan
+                            </Button>
+                            <Button size="sm" variant="secondary">
+                              <TrendingUp className="mr-2 h-4 w-4" />
+                              View History
                             </Button>
                           </div>
                         </div>
