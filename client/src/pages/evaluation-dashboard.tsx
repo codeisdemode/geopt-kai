@@ -70,12 +70,12 @@ export default function EvaluationDashboard() {
     
     try {
       // Run evaluation on all websites (self-testing approach)
-      const response = await apiRequest('POST', '/api/evaluation/comprehensive');
+      const response = await apiRequest('POST', '/api/websites/comprehensive-evaluation');
       const data = await response.json();
       setEvaluationData(data);
     } catch (error) {
       console.error('Evaluation failed:', error);
-      alert('Evaluation failed. Please try again.');
+      alert(`Evaluation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsRunningEvaluation(false);
     }
@@ -114,6 +114,64 @@ export default function EvaluationDashboard() {
                   </p>
                 </div>
                 
+                {/* Website Selection & Filters */}
+                <div className="flex flex-col gap-4 min-w-[300px]">
+                  <div className="flex gap-2">
+                    <select 
+                      value={selectedPlatform} 
+                      onChange={(e) => setSelectedPlatform(e.target.value)}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    >
+                      <option value="all">All Platforms</option>
+                      <option value="chatgpt">ChatGPT</option>
+                      <option value="perplexity">Perplexity</option>
+                      <option value="google-sge">Google SGE</option>
+                      <option value="bing-chat">Bing Chat</option>
+                      <option value="claude">Claude</option>
+                    </select>
+                    
+                    <select 
+                      value={timeRange} 
+                      onChange={(e) => setTimeRange(e.target.value)}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm"
+                    >
+                      <option value="7days">Last 7 days</option>
+                      <option value="30days">Last 30 days</option>
+                      <option value="90days">Last 90 days</option>
+                      <option value="1year">Last year</option>
+                    </select>
+                  </div>
+                  
+                  {/* Individual Website Actions */}
+                  {websites.length > 0 && (
+                    <div className="bg-gray-50 rounded-lg p-3">
+                      <h3 className="text-sm font-medium text-gray-700 mb-2">Quick Website Evaluation</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {websites.slice(0, 4).map((website: any) => (
+                          <Button
+                            key={website.id}
+                            variant="outline"
+                            size="sm"
+                            onClick={async () => {
+                              try {
+                                const response = await apiRequest('POST', `/api/websites/${website.id}/ai-visibility-analysis`);
+                                const data = await response.json();
+                                alert(`Evaluation complete for ${website.url}`);
+                              } catch (error) {
+                                alert(`Evaluation failed for ${website.url}`);
+                              }
+                            }}
+                            className="text-xs"
+                          >
+                            <Eye className="mr-1 h-3 w-3" />
+                            {new URL(website.url).hostname.replace('www.', '')}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
                 <div className="flex gap-3">
                   <Button
                     onClick={runComprehensiveEvaluation}
@@ -131,6 +189,38 @@ export default function EvaluationDashboard() {
                         Run Comprehensive Evaluation
                       </>
                     )}
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      // Export evaluation data
+                      if (evaluationData) {
+                        const blob = new Blob([JSON.stringify(evaluationData, null, 2)], 
+                          { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `evaluation-report-${new Date().toISOString().split('T')[0]}.json`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }
+                    }}
+                    disabled={!evaluationData}
+                  >
+                    <BarChart3 className="mr-2 h-4 w-4" />
+                    Export Report
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      // Schedule recurring evaluations
+                      alert('Recurring evaluation scheduling will be available soon!');
+                    }}
+                  >
+                    <Clock className="mr-2 h-4 w-4" />
+                    Schedule Evaluations
                   </Button>
                 </div>
               </div>
