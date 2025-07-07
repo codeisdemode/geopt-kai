@@ -1,0 +1,74 @@
+1. 🗂️ GEO Audit Dashboard (LLM-Focused SEO)
+Help users check if their website is LLM-friendly.
+
+✅ Detect llms.txt, sitemap.xml, robots.txt presence
+
+✅ Extract and analyze structured data (schema.org)
+
+✅ Check for FAQ, HowTo, Article structured content
+
+✅ Flag missing metadata or poor AI visibility structure
+
+Value: Turns opaque AI visibility into clear, trackable metrics.
+
+2. ✍️ llms.txt Generator Tool
+Interactive builder for a llms.txt file:
+
+Import from sitemap or list of URLs
+
+Auto-generate titles + summaries
+
+Allow manual editing, preview, and download
+
+Optionally push via API or integrate into CMS
+
+Bonus: Include “llms-full.txt” export option for advanced users.
+
+3. 🔍 GEO Score or AI Visibility Score
+A custom GEOPT metric that scores:
+
+Structured data coverage
+
+llms.txt presence + quality
+
+Readability (LLM token optimization)
+
+Crawl accessibility (robots.txt, canonicalization)
+
+Presence in citations (ChatGPT, Claude, Perplexity)
+
+Output: A badge or score like “AI Visibility: 82/100”
+→ Ideal for dashboards and sharing with clients or teams.
+
+4. 📡 Live Citation Monitor
+A tracking tool for LLM-generated mentions:
+
+Check if site appears in ChatGPT, Claude, Perplexity answers
+
+Alerts when a domain is cited or linked in LLM responses
+
+Optional keyword-based monitoring (e.g., “best X tool”)
+
+This could be part of a premium GEO insights product.
+
+5. 📘 GEO Academy / Docs / Blog
+Educational hub for AI-first SEO and content:
+
+What is llms.txt? Why does it matter?
+
+How to structure content for LLMs (not just Google)
+
+Real-world case studies: before/after llms.txt or schema fixes
+
+Weekly GEO trends and AI SERP changes
+
+🧱 Site Structure Ideas (for GEOPT)
+bash
+Copy
+Edit
+- /dashboard          → Scan and manage GEO for your domain
+- /llms-txt-builder   → Tool to create and preview llms.txt
+- /citation-tracker   → Track mentions in AI outputs
+- /geo-academy        → Learn LLM-first SEO (GEO)
+- /ai-visibility-score→ GEO scoring logic + leaderboard
+- /api                → For CMS and SEO tool integrations

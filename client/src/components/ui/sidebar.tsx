@@ -6,7 +6,7 @@ import {
   RiRobotLine, RiFileList3Line, RiCodeBoxLine, 
   RiAwardLine, RiSpyLine, RiUserSettingsLine, 
   RiSettings3Line, RiLightbulbLine, RiMessage2Line,
-  RiBrainLine
+  RiBrainLine, RiSearchLine
 } from "react-icons/ri";
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from "@/hooks/use-auth";
@@ -86,6 +86,7 @@ export function Sidebar({ className }: SidebarProps) {
         <MenuItem href="/ai-visibility-analysis" icon={RiSpyLine}>AI Visibility</MenuItem>
         <MenuItem href="/heatmap-analysis" icon={RiBarChartBoxLine}>Heatmap Analysis</MenuItem>
         <MenuItem href="/evaluation-dashboard" icon={RiBarChartBoxLine}>Evaluation</MenuItem>
+        <MenuItem href="/geo-audit" icon={RiSearchLine}>GEO Audit</MenuItem>
         <MenuItem href="/schema-analysis" icon={RiCodeBoxLine}>Schema Analysis</MenuItem>
         <MenuItem href="/eeat-analysis" icon={RiAwardLine}>E-E-A-T Analysis</MenuItem>
         <MenuItem href="/competitive-analysis" icon={RiSpyLine}>Competitive Analysis</MenuItem>

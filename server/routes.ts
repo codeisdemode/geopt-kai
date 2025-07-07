@@ -1728,6 +1728,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GEO Audit endpoint
+  apiRouter.post("/geo-audit", async (req: Request, res: Response) => {
+    try {
+      const { url } = req.body;
+      
+      if (!url) {
+        return res.status(400).json({ error: "URL is required" });
+      }
+
+      // Import the analyzer
+      const { LLMsTxtAnalyzer } = await import('./llms-txt-analyzer');
+      
+      // Perform comprehensive GEO audit
+      const auditReport = await LLMsTxtAnalyzer.performGEOAudit(url);
+      
+      res.json(auditReport);
+    } catch (error) {
+      console.error('GEO Audit Error:', error);
+      res.status(500).json({ 
+        error: "Failed to perform GEO audit",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Mount API routes
   app.use("/api", apiRouter);
 
