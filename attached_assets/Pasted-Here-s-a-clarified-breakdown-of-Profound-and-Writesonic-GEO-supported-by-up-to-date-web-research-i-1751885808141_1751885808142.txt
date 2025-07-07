@@ -1,0 +1,116 @@
+Here’s a clarified breakdown of Profound and Writesonic GEO, supported by up-to-date web research, including their feature focus and pricing tiers:
+
+🛠️ Profound
+Focus / Features:
+
+Monitors brand visibility and citation frequency across major AI platforms like ChatGPT, Perplexity, Google AI Overviews, Microsoft Copilot, and Gemini 
+writesonic.com
++15
+tryprofound.com
++15
+writesonic.com
++15
+writesonic.com
++10
+writesonic.com
++10
+writesonic.com
++10
+.
+
+Provides Share-of-Voice analytics, sentiment analysis, competitor benchmarking, and topic-level report insights through a graphical dashboard 
+tuyadigital.com
++8
+tryprofound.com
++8
+writesonic.com
++8
+.
+
+Features include Conversation Explorer, prompt tracking, content performance tracking, citation breakdown, and agent analytics 
+tryprofound.com
++15
+tryprofound.com
++15
+tryprofound.com
++15
+.
+
+Pricing:
+
+Profound Lite: $499/month (claimed as standard in several sources) and intended for startups, e‑commerce, agencies; includes basic visibility tracking and limited features 
+writesonic.com
++5
+tryprofound.com
++5
+writesonic.com
++5
+.
+
+Enterprise Plan: Custom pricing for larger organizations. Some sources indicate pricing starting at $3,000/month for full enterprise capabilities and white-glove service tiers 
+searchinfluence.com
++1
+writesonic.com
++1
+.
+
+Summary:
+Profound is a premium GEO visibility tool delivering deep cross-platform coverage, rich analytics, and competitive benchmarking, tailored for enterprise and mid-market clients.
+
+🌐 Writesonic GEO
+Focus / Features:
+
+Combines AI visibility and content optimization tools: prompt-based tracking, real crawler detection, brand presence dashboards, AI Traffic Analytics, and integrated AI content generation 
+writesonic.com
++4
+writesonic.com
++4
+searchinfluence.com
++4
+writesonic.com
++12
+writesonic.com
++12
+writesonic.com
++12
+.
+
+Offers technical audits, schema recommendations, and brand presence comparisons with built-in content editing and AI writing assistance 
+writesonic.com
+.
+
+Pricing:
+
+Free tier available (basic audit and limited access).
+
+Basic: $16/month—includes core AI tools, low-volume site audit, basic visibility tracking 
+bestfreeaitools.io
++3
+writesonic.com
++3
+writesonic.com
++3
+.
+
+Lite: $49/month—more project slots, full Writesonic content suite, brand presence tracking, no prompt limits 
+tuyadigital.com
++10
+writesonic.com
++10
+writesonic.com
++10
+.
+
+Standard: $99/month—unlimited AI agent generations, higher audit limits, integrates with Google Analytics/GSC, contains AI prompt tracking and content workflows 
+writesonic.com
+.
+
+Professional/Advanced: $249–499/month—multi-user support, more audits, API access, advanced GEO insights and chatbot integration .
+
+Summary:
+Writesonic GEO is an integrated, accessible GEO platform that not only monitors AI visibility but also empowers users with built-in content creation and optimization tools at a very competitive price point.
+
+📊 Side-by-Side Comparison
+Tool	AI Visibility Focus	Content Optimization	Starting Price
+Profound	Comprehensive, enterprise-level	Minimal	$499/month (Lite); Enterprise custom (up to $3,000 +/mo)
+Writesonic GEO	Cross-platform visibility + crawler tracking	Full AI content suite	Free → $16 → $49 → $99 (scales up to $499/premium)
