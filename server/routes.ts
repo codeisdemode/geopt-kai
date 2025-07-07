@@ -1753,6 +1753,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate LLMs.txt content endpoint
+  apiRouter.post("/generate-llms-content", async (req: Request, res: Response) => {
+    try {
+      const { url } = req.body;
+      
+      if (!url) {
+        return res.status(400).json({ error: "URL is required" });
+      }
+
+      // Generate AI-optimized LLMs.txt content
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert in creating llms.txt files for optimal AI system comprehension. Generate a comprehensive llms.txt file that follows these requirements:
+
+1. Start with a clear H1 title using # syntax
+2. Include a descriptive summary using > block quote
+3. Add structured metadata: Category:, Keywords:, Last-Updated:
+4. Use proper markdown structure with ## section headers
+5. Keep content between 200-1500 characters for optimal AI processing
+6. Focus on clarity and AI readability
+7. Include key topics and expertise areas
+
+The llms.txt format helps AI systems understand website content structure and expertise.`
+          },
+          {
+            role: "user", 
+            content: `Generate an optimal llms.txt file for this website: ${url}
+
+Based on the URL, infer the likely content focus and create a comprehensive llms.txt that would help AI systems understand the site's purpose, expertise, and key content areas.`
+          }
+        ]
+      });
+
+      const content = completion.choices[0].message.content || '';
+      
+      res.json({ content });
+    } catch (error) {
+      console.error('LLMs content generation error:', error);
+      res.status(500).json({ 
+        error: "Failed to generate LLMs.txt content",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Mount API routes
   app.use("/api", apiRouter);
 

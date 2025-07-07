@@ -14,7 +14,19 @@ import {
   Brain,
   Target,
   Download,
-  ExternalLink
+  ExternalLink,
+  Lightbulb,
+  Zap,
+  Info,
+  ArrowRight,
+  Copy,
+  Share2,
+  Calendar,
+  Hash,
+  Type,
+  AlignLeft,
+  FileCheck,
+  Wrench
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +34,9 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/lib/queryClient";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/ui/sidebar";
@@ -81,6 +96,8 @@ interface GEOAuditReport {
 export default function GEOAuditDashboard() {
   const [auditUrl, setAuditUrl] = useState("");
   const [auditReport, setAuditReport] = useState<GEOAuditReport | null>(null);
+  const [showLLMsGenerator, setShowLLMsGenerator] = useState(false);
+  const [generatedLLMsContent, setGeneratedLLMsContent] = useState("");
   const queryClient = useQueryClient();
 
   // Fetch websites for quick audit
@@ -99,6 +116,21 @@ export default function GEOAuditDashboard() {
     onError: (error) => {
       console.error('GEO Audit failed:', error);
       alert('Audit failed. Please check the URL and try again.');
+    }
+  });
+
+  const generateLLMsContentMutation = useMutation({
+    mutationFn: async (websiteUrl: string) => {
+      const response = await apiRequest('POST', '/api/generate-llms-content', { url: websiteUrl });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedLLMsContent(data.content);
+      setShowLLMsGenerator(true);
+    },
+    onError: (error) => {
+      console.error('LLMs content generation failed:', error);
+      alert('Failed to generate LLMs.txt content. Please try again.');
     }
   });
 
@@ -140,6 +172,107 @@ export default function GEOAuditDashboard() {
       case 'content': return <Brain className="h-4 w-4" />;
       default: return <Target className="h-4 w-4" />;
     }
+  };
+
+  const getIssueIcon = (issue: string) => {
+    if (issue.includes('title') || issue.includes('heading')) return <Type className="h-4 w-4" />;
+    if (issue.includes('description')) return <AlignLeft className="h-4 w-4" />;
+    if (issue.includes('metadata')) return <Hash className="h-4 w-4" />;
+    if (issue.includes('structure')) return <FileCheck className="h-4 w-4" />;
+    return <AlertTriangle className="h-4 w-4" />;
+  };
+
+  const getIssueExplanation = (issue: string) => {
+    if (issue.includes('title') || issue.includes('heading')) {
+      return "Add a clear title using `# Your Site Title` at the top of your llms.txt file";
+    }
+    if (issue.includes('description')) {
+      return "Include a 1-2 sentence summary using `> This site covers...` format";
+    }
+    if (issue.includes('metadata')) {
+      return "Add structured fields like `Category:`, `Keywords:`, `Last-Updated:`";
+    }
+    if (issue.includes('brief')) {
+      return "Expand content to 200-300 characters minimum for better AI understanding";
+    }
+    if (issue.includes('long')) {
+      return "Consider condensing to under 8000 characters for optimal AI processing";
+    }
+    return "Click 'Fix This' for specific recommendations";
+  };
+
+  const renderScoreBreakdown = (llmsTxt: any) => {
+    const checks = [
+      { 
+        label: "Title Present", 
+        passed: llmsTxt.structure.hasTitle, 
+        icon: <Type className="h-4 w-4" />,
+        explanation: "Clear H1 or Markdown title detected"
+      },
+      { 
+        label: "Description Present", 
+        passed: llmsTxt.structure.hasDescription, 
+        icon: <AlignLeft className="h-4 w-4" />,
+        explanation: "Intro paragraph or summary block found"
+      },
+      { 
+        label: "Metadata Fields", 
+        passed: llmsTxt.structure.hasMetadata, 
+        icon: <Hash className="h-4 w-4" />,
+        explanation: "Structured metadata like Category:, Keywords:"
+      },
+      { 
+        label: "AI Readability", 
+        passed: llmsTxt.optimization.readabilityScore >= 70, 
+        icon: <Brain className="h-4 w-4" />,
+        explanation: `Readability score: ${llmsTxt.optimization.readabilityScore}/100`
+      },
+      { 
+        label: "Content Length", 
+        passed: llmsTxt.structure.tokenCount >= 50 && llmsTxt.structure.tokenCount <= 2000, 
+        icon: <FileCheck className="h-4 w-4" />,
+        explanation: `${llmsTxt.structure.tokenCount} tokens (optimal: 50-2000)`
+      },
+      { 
+        label: "AI Optimized", 
+        passed: llmsTxt.optimization.aiOptimized, 
+        icon: <Zap className="h-4 w-4" />,
+        explanation: "Overall structure optimized for AI consumption"
+      }
+    ];
+
+    return (
+      <div className="bg-gray-50 rounded-lg p-4">
+        <h4 className="font-medium mb-3 flex items-center">
+          <Target className="mr-2 h-4 w-4" />
+          LLMs.txt Quality Score: <span className={`ml-2 font-bold ${getScoreColor(llmsTxt.quality.score)}`}>
+            {llmsTxt.quality.score}/100
+          </span>
+        </h4>
+        <div className="space-y-2">
+          {checks.map((check, index) => (
+            <Tooltip key={index}>
+              <TooltipTrigger asChild>
+                <div className="flex items-center justify-between p-2 bg-white rounded border cursor-help">
+                  <div className="flex items-center">
+                    {check.icon}
+                    <span className="ml-2 text-sm">{check.label}</span>
+                  </div>
+                  {check.passed ? (
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                  ) : (
+                    <XCircle className="h-4 w-4 text-red-600" />
+                  )}
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{check.explanation}</p>
+              </TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -407,27 +540,95 @@ export default function GEOAuditDashboard() {
                               </div>
                             </div>
 
+                            {/* Enhanced Score Breakdown */}
+                            {renderScoreBreakdown(auditReport.llmsTxt)}
+
                             {auditReport.llmsTxt.quality.issues.length > 0 && (
-                              <div>
-                                <h4 className="font-medium text-red-700 mb-2">Issues Found</h4>
-                                <ul className="space-y-1">
+                              <div className="mt-4">
+                                <h4 className="font-medium text-red-700 mb-3 flex items-center">
+                                  <AlertTriangle className="mr-2 h-4 w-4" />
+                                  Issues Found — Make Actionable
+                                </h4>
+                                <div className="space-y-3">
                                   {auditReport.llmsTxt.quality.issues.map((issue, index) => (
-                                    <li key={index} className="text-sm text-red-600 flex items-start">
-                                      <XCircle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
-                                      {issue}
-                                    </li>
+                                    <Tooltip key={index}>
+                                      <TooltipTrigger asChild>
+                                        <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200 cursor-help hover:bg-red-100 transition-colors">
+                                          <div className="flex items-start">
+                                            {getIssueIcon(issue)}
+                                            <div className="ml-2">
+                                              <span className="text-sm font-medium text-red-800">{issue}</span>
+                                              <p className="text-xs text-red-600 mt-1">{getIssueExplanation(issue)}</p>
+                                            </div>
+                                          </div>
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            className="ml-2 text-xs bg-white hover:bg-red-50"
+                                            onClick={() => generateLLMsContentMutation.mutate(auditReport.websiteUrl)}
+                                          >
+                                            <Wrench className="mr-1 h-3 w-3" />
+                                            Fix This
+                                          </Button>
+                                        </div>
+                                      </TooltipTrigger>
+                                      <TooltipContent>
+                                        <p className="max-w-xs">{getIssueExplanation(issue)}</p>
+                                      </TooltipContent>
+                                    </Tooltip>
                                   ))}
-                                </ul>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* AI Suggestions Section */}
+                            {auditReport.llmsTxt.quality.recommendations.length > 0 && (
+                              <div className="mt-4">
+                                <h4 className="font-medium text-blue-700 mb-3 flex items-center">
+                                  <Lightbulb className="mr-2 h-4 w-4" />
+                                  AI-Generated Suggestions
+                                </h4>
+                                <div className="space-y-2">
+                                  {auditReport.llmsTxt.quality.recommendations.map((rec, index) => (
+                                    <div key={index} className="flex items-start p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                      <div className="flex items-center justify-center w-6 h-6 bg-blue-100 rounded-full mr-3 mt-0.5">
+                                        <span className="text-xs font-medium text-blue-700">{index + 1}</span>
+                                      </div>
+                                      <p className="text-sm text-blue-800">{rec}</p>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             )}
 
                             {auditReport.llmsTxt.url && (
-                              <div className="flex gap-2">
+                              <div className="flex gap-2 pt-4 border-t border-gray-200">
                                 <Button variant="outline" size="sm" asChild>
                                   <a href={auditReport.llmsTxt.url} target="_blank" rel="noopener noreferrer">
                                     <ExternalLink className="mr-2 h-4 w-4" />
-                                    View LLMs.txt
+                                    View Current LLMs.txt
                                   </a>
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  onClick={() => generateLLMsContentMutation.mutate(auditReport.websiteUrl)}
+                                  disabled={generateLLMsContentMutation.isPending}
+                                >
+                                  {generateLLMsContentMutation.isPending ? (
+                                    <>
+                                      <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></div>
+                                      Generating...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Lightbulb className="mr-2 h-4 w-4" />
+                                      Generate Improved Version
+                                    </>
+                                  )}
+                                </Button>
+                                <Button variant="outline" size="sm">
+                                  <Copy className="mr-2 h-4 w-4" />
+                                  Copy Content
                                 </Button>
                               </div>
                             )}
@@ -439,10 +640,39 @@ export default function GEOAuditDashboard() {
                             <p className="text-gray-600 mb-4">
                               This website doesn't have an llms.txt file, which helps AI systems understand your content.
                             </p>
-                            <Button>
-                              <FileText className="mr-2 h-4 w-4" />
-                              Generate LLMs.txt
-                            </Button>
+                            <div className="space-y-3">
+                              <Button 
+                                onClick={() => generateLLMsContentMutation.mutate(auditReport.websiteUrl)}
+                                disabled={generateLLMsContentMutation.isPending}
+                                className="bg-blue-600 hover:bg-blue-700"
+                              >
+                                {generateLLMsContentMutation.isPending ? (
+                                  <>
+                                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                    Generating...
+                                  </>
+                                ) : (
+                                  <>
+                                    <FileText className="mr-2 h-4 w-4" />
+                                    Generate LLMs.txt
+                                  </>
+                                )}
+                              </Button>
+                              <div className="grid grid-cols-3 gap-2 mt-4">
+                                <div className="text-center p-3 bg-gray-50 rounded-lg">
+                                  <Type className="h-6 w-6 mx-auto mb-1 text-gray-400" />
+                                  <p className="text-xs text-gray-600">Add Title</p>
+                                </div>
+                                <div className="text-center p-3 bg-gray-50 rounded-lg">
+                                  <AlignLeft className="h-6 w-6 mx-auto mb-1 text-gray-400" />
+                                  <p className="text-xs text-gray-600">Add Summary</p>
+                                </div>
+                                <div className="text-center p-3 bg-gray-50 rounded-lg">
+                                  <Hash className="h-6 w-6 mx-auto mb-1 text-gray-400" />
+                                  <p className="text-xs text-gray-600">Add Metadata</p>
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         )}
                       </CardContent>
@@ -602,14 +832,26 @@ export default function GEOAuditDashboard() {
                         </div>
                         
                         <div className="mt-6 pt-4 border-t border-gray-200">
-                          <div className="flex gap-2">
-                            <Button size="sm">
+                          <div className="flex flex-wrap gap-2">
+                            <Button size="sm" className="bg-green-600 hover:bg-green-700">
                               <Download className="mr-2 h-4 w-4" />
-                              Export Report
+                              Export PDF Report
                             </Button>
                             <Button size="sm" variant="outline">
+                              <Share2 className="mr-2 h-4 w-4" />
+                              Share Report Link
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => generateLLMsContentMutation.mutate(auditReport.websiteUrl)}
+                            >
                               <FileText className="mr-2 h-4 w-4" />
                               Generate LLMs.txt
+                            </Button>
+                            <Button size="sm" variant="outline">
+                              <Calendar className="mr-2 h-4 w-4" />
+                              Schedule Re-scan
                             </Button>
                           </div>
                         </div>
@@ -644,6 +886,79 @@ export default function GEOAuditDashboard() {
                 </div>
               </div>
             )}
+
+            {/* LLMs.txt Generator Dialog */}
+            <Dialog open={showLLMsGenerator} onOpenChange={setShowLLMsGenerator}>
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-auto">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center">
+                    <FileText className="mr-2 h-5 w-5" />
+                    LLMs.txt Generator - AI-Optimized Content
+                  </DialogTitle>
+                  <DialogDescription>
+                    Generated content based on your website analysis. Copy this to your website's root directory as llms.txt
+                  </DialogDescription>
+                </DialogHeader>
+                
+                <div className="space-y-4">
+                  <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                    <h4 className="font-medium text-blue-900 mb-2 flex items-center">
+                      <Lightbulb className="mr-2 h-4 w-4" />
+                      What's included in this generated file:
+                    </h4>
+                    <ul className="text-sm text-blue-800 space-y-1">
+                      <li>• Clear H1 title with your site name</li>
+                      <li>• Descriptive summary block using markdown</li>
+                      <li>• Structured metadata (Category, Keywords, Last-Updated)</li>
+                      <li>• AI-optimized content length and readability</li>
+                      <li>• Section headers for better structure</li>
+                    </ul>
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Generated LLMs.txt Content:</label>
+                    <Textarea 
+                      value={generatedLLMsContent}
+                      onChange={(e) => setGeneratedLLMsContent(e.target.value)}
+                      placeholder="AI-generated content will appear here..."
+                      className="min-h-[300px] font-mono text-sm"
+                    />
+                  </div>
+                  
+                  <div className="flex justify-between items-center pt-4 border-t border-gray-200">
+                    <div className="text-sm text-gray-600">
+                      File size: ~{generatedLLMsContent.length} characters
+                    </div>
+                    <div className="flex gap-2">
+                      <Button 
+                        variant="outline"
+                        onClick={() => {
+                          navigator.clipboard.writeText(generatedLLMsContent);
+                          alert('Content copied to clipboard!');
+                        }}
+                      >
+                        <Copy className="mr-2 h-4 w-4" />
+                        Copy Content
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          const blob = new Blob([generatedLLMsContent], { type: 'text/plain' });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = 'llms.txt';
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }}
+                      >
+                        <Download className="mr-2 h-4 w-4" />
+                        Download File
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </main>
       </div>
