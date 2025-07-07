@@ -374,25 +374,25 @@ export default function UnifiedAnalysisHub() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <ScoreCard
                         title="AI Visibility"
-                        score={analysisResult.aiVisibility.score}
+                        score={analysisResult.aiVisibility?.score || 0}
                         icon={Brain}
                         description="AI platform citation rate"
                       />
                       <ScoreCard
                         title="E-E-A-T Score"
-                        score={analysisResult.eeat.score}
+                        score={analysisResult.eeat?.score || 0}
                         icon={Shield}
                         description="Expertise, Authority, Trust"
                       />
                       <ScoreCard
                         title="Schema Markup"
-                        score={analysisResult.schema.score}
+                        score={analysisResult.schema?.score || 0}
                         icon={Database}
                         description="Structured data quality"
                       />
                       <ScoreCard
                         title="GEO Optimization"
-                        score={analysisResult.geo.score}
+                        score={analysisResult.geo?.score || 0}
                         icon={Target}
                         description="AI-friendly content structure"
                       />
@@ -411,7 +411,7 @@ export default function UnifiedAnalysisHub() {
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-4">
-                          {analysisResult.recommendations
+                          {(analysisResult.recommendations || [])
                             .filter(rec => rec.priority === 'high')
                             .slice(0, 5)
                             .map((rec, index) => (
@@ -451,7 +451,7 @@ export default function UnifiedAnalysisHub() {
                         </CardHeader>
                         <CardContent>
                           <div className="space-y-4">
-                            {Object.entries(analysisResult.aiVisibility.platforms).map(([platform, score]) => (
+                            {Object.entries(analysisResult.aiVisibility?.platforms || {}).map(([platform, score]) => (
                               <div key={platform} className="flex items-center justify-between">
                                 <span className="capitalize font-medium">{platform}</span>
                                 <div className="flex items-center space-x-2">
@@ -472,15 +472,15 @@ export default function UnifiedAnalysisHub() {
                           <div className="space-y-4">
                             <div className="flex items-center justify-between">
                               <span>Citation Rate</span>
-                              <span className="font-medium">{analysisResult.aiVisibility.citationRate}%</span>
+                              <span className="font-medium">{analysisResult.aiVisibility?.citationRate || 0}%</span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span>Trend Direction</span>
                               <Badge variant={
-                                analysisResult.aiVisibility.trend === 'improving' ? 'default' : 
-                                analysisResult.aiVisibility.trend === 'declining' ? 'destructive' : 'secondary'
+                                analysisResult.aiVisibility?.trend === 'improving' ? 'default' : 
+                                analysisResult.aiVisibility?.trend === 'declining' ? 'destructive' : 'secondary'
                               }>
-                                {analysisResult.aiVisibility.trend}
+                                {analysisResult.aiVisibility?.trend || 'stable'}
                               </Badge>
                             </div>
                           </div>
@@ -493,25 +493,25 @@ export default function UnifiedAnalysisHub() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <ScoreCard
                         title="Experience"
-                        score={analysisResult.eeat.experience}
+                        score={analysisResult.eeat?.experience || 0}
                         icon={Activity}
                         description="Practical experience shown"
                       />
                       <ScoreCard
                         title="Expertise"
-                        score={analysisResult.eeat.expertise}
+                        score={analysisResult.eeat?.expertise || 0}
                         icon={Cpu}
                         description="Subject matter knowledge"
                       />
                       <ScoreCard
                         title="Authoritativeness"
-                        score={analysisResult.eeat.authoritativeness}
+                        score={analysisResult.eeat?.authoritativeness || 0}
                         icon={Globe}
                         description="Industry recognition"
                       />
                       <ScoreCard
                         title="Trustworthiness"
-                        score={analysisResult.eeat.trustworthiness}
+                        score={analysisResult.eeat?.trustworthiness || 0}
                         icon={Shield}
                         description="Reliability and credibility"
                       />
@@ -528,13 +528,13 @@ export default function UnifiedAnalysisHub() {
                           <div className="space-y-4">
                             <div className="flex items-center justify-between">
                               <span>Coverage Score</span>
-                              <span className="font-medium">{analysisResult.schema.coverage}%</span>
+                              <span className="font-medium">{analysisResult.schema?.coverage || 0}%</span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span>Validity Score</span>
-                              <span className="font-medium">{analysisResult.schema.validity}%</span>
+                              <span className="font-medium">{analysisResult.schema?.validity || 0}%</span>
                             </div>
-                            <Progress value={analysisResult.schema.coverage} />
+                            <Progress value={analysisResult.schema?.coverage || 0} />
                           </div>
                         </CardContent>
                       </Card>
@@ -545,7 +545,7 @@ export default function UnifiedAnalysisHub() {
                         </CardHeader>
                         <CardContent>
                           <div className="flex flex-wrap gap-2">
-                            {analysisResult.schema.types.map((type, index) => (
+                            {(analysisResult.schema?.types || []).map((type, index) => (
                               <Badge key={index} variant="secondary">
                                 {type}
                               </Badge>
@@ -566,14 +566,14 @@ export default function UnifiedAnalysisHub() {
                           <div className="space-y-4">
                             <div className="flex items-center justify-between">
                               <span>File Present</span>
-                              <Badge variant={analysisResult.geo.llmsTxt.present ? 'default' : 'destructive'}>
-                                {analysisResult.geo.llmsTxt.present ? 'Yes' : 'No'}
+                              <Badge variant={analysisResult.geo?.llmsTxt?.present ? 'default' : 'destructive'}>
+                                {analysisResult.geo?.llmsTxt?.present ? 'Yes' : 'No'}
                               </Badge>
                             </div>
-                            {analysisResult.geo.llmsTxt.present && (
+                            {analysisResult.geo?.llmsTxt?.present && (
                               <div className="flex items-center justify-between">
                                 <span>Quality Score</span>
-                                <span className="font-medium">{analysisResult.geo.llmsTxt.quality}/100</span>
+                                <span className="font-medium">{analysisResult.geo?.llmsTxt?.quality || 0}/100</span>
                               </div>
                             )}
                           </div>
@@ -588,15 +588,15 @@ export default function UnifiedAnalysisHub() {
                           <div className="space-y-4">
                             <div className="flex items-center justify-between">
                               <span>Readability</span>
-                              <span className="font-medium">{analysisResult.geo.contentOptimization.readability}%</span>
+                              <span className="font-medium">{analysisResult.geo?.contentOptimization?.readability || 0}%</span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span>Structure</span>
-                              <span className="font-medium">{analysisResult.geo.contentOptimization.structure}%</span>
+                              <span className="font-medium">{analysisResult.geo?.contentOptimization?.structure || 0}%</span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span>AI Optimization</span>
-                              <span className="font-medium">{analysisResult.geo.contentOptimization.aiOptimization}%</span>
+                              <span className="font-medium">{analysisResult.geo?.contentOptimization?.aiOptimization || 0}%</span>
                             </div>
                           </div>
                         </CardContent>
@@ -616,32 +616,32 @@ export default function UnifiedAnalysisHub() {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                           <div className="text-center p-4 bg-blue-50 rounded-lg">
                             <div className="text-2xl font-bold text-blue-600">
-                              {analysisResult.heatmap.overallMetrics.avgVisibility}
+                              {analysisResult.heatmap?.overallMetrics?.avgVisibility || 0}
                             </div>
                             <div className="text-sm text-gray-600">Avg Visibility</div>
                           </div>
                           <div className="text-center p-4 bg-green-50 rounded-lg">
                             <div className="text-2xl font-bold text-green-600">
-                              {analysisResult.heatmap.overallMetrics.avgAuthority}
+                              {analysisResult.heatmap?.overallMetrics?.avgAuthority || 0}
                             </div>
                             <div className="text-sm text-gray-600">Avg Authority</div>
                           </div>
                           <div className="text-center p-4 bg-yellow-50 rounded-lg">
                             <div className="text-2xl font-bold text-yellow-600">
-                              {analysisResult.heatmap.overallMetrics.avgFreshness}
+                              {analysisResult.heatmap?.overallMetrics?.avgFreshness || 0}
                             </div>
                             <div className="text-sm text-gray-600">Avg Freshness</div>
                           </div>
                           <div className="text-center p-4 bg-red-50 rounded-lg">
                             <div className="text-2xl font-bold text-red-600">
-                              {analysisResult.heatmap.overallMetrics.criticalSegments}
+                              {analysisResult.heatmap?.overallMetrics?.criticalSegments || 0}
                             </div>
                             <div className="text-sm text-gray-600">Critical Segments</div>
                           </div>
                         </div>
 
                         <div className="space-y-4">
-                          {analysisResult.heatmap.segments.map((segment, index) => (
+                          {(analysisResult.heatmap?.segments || []).map((segment, index) => (
                             <div key={segment.id} className="p-4 border rounded-lg">
                               <div className="flex items-center justify-between mb-2">
                                 <span className="font-medium">Segment {index + 1}</span>
