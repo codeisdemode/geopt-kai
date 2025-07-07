@@ -1,0 +1,721 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { 
+  Search, 
+  FileText, 
+  Database, 
+  Settings, 
+  Map, 
+  CheckCircle, 
+  XCircle, 
+  AlertTriangle,
+  TrendingUp,
+  Eye,
+  Brain,
+  Target,
+  Download,
+  ExternalLink,
+  Lightbulb,
+  Zap,
+  Info,
+  ArrowRight,
+  Copy,
+  Share2,
+  Calendar,
+  Hash,
+  Type,
+  AlignLeft,
+  FileCheck,
+  Wrench,
+  BarChart3,
+  Activity,
+  Shield,
+  Globe,
+  Cpu,
+  Layers
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { Sidebar } from "@/components/ui/sidebar";
+import { Header } from "@/components/layout/header";
+import { apiRequest } from "@/lib/queryClient";
+import { toast } from "@/hooks/use-toast";
+
+interface UnifiedAnalysisResult {
+  websiteUrl: string;
+  overallScore: number;
+  
+  // AI Visibility Metrics
+  aiVisibility: {
+    score: number;
+    citationRate: number;
+    platforms: {
+      chatgpt: number;
+      gemini: number;
+      perplexity: number;
+      bing: number;
+    };
+    trend: 'improving' | 'declining' | 'stable';
+  };
+  
+  // E-E-A-T Analysis
+  eeat: {
+    score: number;
+    experience: number;
+    expertise: number;
+    authoritativeness: number;
+    trustworthiness: number;
+    recommendations: string[];
+  };
+  
+  // Schema Analysis
+  schema: {
+    score: number;
+    coverage: number;
+    validity: number;
+    types: string[];
+    recommendations: string[];
+  };
+  
+  // GEO Analysis
+  geo: {
+    score: number;
+    llmsTxt: {
+      present: boolean;
+      quality: number;
+      recommendations: string[];
+    };
+    contentOptimization: {
+      readability: number;
+      structure: number;
+      aiOptimization: number;
+    };
+    recommendations: string[];
+  };
+  
+  // Mathematical Heatmap
+  heatmap: {
+    segments: {
+      id: string;
+      score: number;
+      visibility: number;
+      authority: number;
+      freshness: number;
+      recommendations: string[];
+    }[];
+    overallMetrics: {
+      avgVisibility: number;
+      avgAuthority: number;
+      avgFreshness: number;
+      criticalSegments: number;
+    };
+  };
+  
+  // Unified Recommendations
+  recommendations: {
+    priority: 'high' | 'medium' | 'low';
+    category: 'ai-visibility' | 'eeat' | 'schema' | 'geo' | 'technical';
+    title: string;
+    description: string;
+    impact: string;
+    timeframe: string;
+    actionable: boolean;
+  }[];
+  
+  lastAnalyzed: string;
+  trend: 'improving' | 'declining' | 'stable';
+  scoreChange: number;
+}
+
+export default function UnifiedAnalysisHub() {
+  const [analysisUrl, setAnalysisUrl] = useState("");
+  const [analysisResult, setAnalysisResult] = useState<UnifiedAnalysisResult | null>(null);
+  const [showRecommendations, setShowRecommendations] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
+  const queryClient = useQueryClient();
+
+  // Fetch websites for quick analysis
+  const { data: websites } = useQuery({
+    queryKey: ["/api/websites"],
+    queryFn: () => apiRequest("GET", "/api/websites"),
+  });
+
+  // Unified analysis mutation
+  const analysisMutation = useMutation({
+    mutationFn: async (url: string) => {
+      const response = await apiRequest("POST", "/api/unified-analysis", { websiteUrl: url });
+      return response;
+    },
+    onSuccess: (data) => {
+      setAnalysisResult(data);
+      setActiveTab("overview");
+      toast({
+        title: "Analysis Complete",
+        description: "Comprehensive analysis has been completed successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Analysis Failed",
+        description: "Failed to analyze website. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAnalysis = (url: string) => {
+    if (!url.trim()) return;
+    setAnalysisUrl(url);
+    analysisMutation.mutate(url);
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 80) return "text-green-600";
+    if (score >= 60) return "text-yellow-600";
+    return "text-red-600";
+  };
+
+  const getScoreGradient = (score: number) => {
+    if (score >= 80) return "from-green-500 to-green-600";
+    if (score >= 60) return "from-yellow-500 to-yellow-600";
+    return "from-red-500 to-red-600";
+  };
+
+  const ScoreCard = ({ title, score, icon: Icon, description }: { 
+    title: string; 
+    score: number; 
+    icon: React.ElementType; 
+    description: string; 
+  }) => (
+    <Card>
+      <CardContent className="pt-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className={`p-2 rounded-lg bg-gradient-to-r ${getScoreGradient(score)}`}>
+              <Icon className="h-5 w-5 text-white" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-gray-600">{title}</p>
+              <p className="text-xs text-gray-500">{description}</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className={`text-2xl font-bold ${getScoreColor(score)}`}>
+              {score}
+            </div>
+            <div className="text-xs text-gray-500">/100</div>
+          </div>
+        </div>
+        <Progress value={score} className="mt-3" />
+      </CardContent>
+    </Card>
+  );
+
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar />
+      
+      <div className="flex-1 flex flex-col">
+        <Header />
+        
+        <main className="flex-1 overflow-auto p-4 md:p-6 bg-gray-50">
+          <div className="max-w-7xl mx-auto">
+            {/* Header */}
+            <div className="mb-8">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                    Unified Analysis Hub
+                  </h1>
+                  <p className="text-gray-600 max-w-2xl">
+                    Comprehensive AI-native analysis combining E-E-A-T, schema validation, 
+                    GEO optimization, mathematical heatmaps, and AI visibility metrics in one unified platform.
+                  </p>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <Button variant="outline" size="sm">
+                    <Download className="mr-2 h-4 w-4" />
+                    Export Report
+                  </Button>
+                  <Button variant="outline" size="sm">
+                    <Share2 className="mr-2 h-4 w-4" />
+                    Share Analysis
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Analysis Input */}
+            <Card className="mb-8">
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Search className="mr-2 h-5 w-5" />
+                  Website Analysis
+                </CardTitle>
+                <CardDescription>
+                  Enter a website URL for comprehensive AI optimization analysis
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex space-x-4">
+                  <div className="flex-1">
+                    <Input
+                      placeholder="https://example.com"
+                      value={analysisUrl}
+                      onChange={(e) => setAnalysisUrl(e.target.value)}
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter') {
+                          handleAnalysis(analysisUrl);
+                        }
+                      }}
+                    />
+                  </div>
+                  <Button 
+                    onClick={() => handleAnalysis(analysisUrl)}
+                    disabled={!analysisUrl.trim() || analysisMutation.isPending}
+                  >
+                    {analysisMutation.isPending ? (
+                      <>
+                        <div className="animate-spin mr-2 h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
+                        Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <Brain className="mr-2 h-4 w-4" />
+                        Analyze Website
+                      </>
+                    )}
+                  </Button>
+                </div>
+                
+                {/* Quick Analysis Buttons */}
+                {websites && websites.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-sm text-gray-600 mb-2">Quick analyze your websites:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {websites.slice(0, 5).map((website) => (
+                        <Button
+                          key={website.id}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleAnalysis(website.url)}
+                          className="text-xs"
+                        >
+                          <Eye className="mr-1 h-3 w-3" />
+                          {new URL(website.url).hostname.replace('www.', '')}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Loading State */}
+            {analysisMutation.isPending && (
+              <div className="text-center py-12">
+                <div className="animate-spin mx-auto h-12 w-12 border-4 border-blue-600 border-t-transparent rounded-full mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  Running Comprehensive Analysis...
+                </h3>
+                <p className="text-gray-600">
+                  Analyzing E-E-A-T, schema, AI visibility, GEO optimization, and generating mathematical heatmaps.
+                </p>
+              </div>
+            )}
+
+            {/* Analysis Results */}
+            {analysisResult && (
+              <div className="space-y-6">
+                {/* Overall Score */}
+                <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          Overall AI Optimization Score
+                        </h3>
+                        <p className="text-sm text-gray-600">
+                          Comprehensive score based on all analysis dimensions
+                        </p>
+                      </div>
+                      <div className="text-center">
+                        <div className={`text-4xl font-bold ${getScoreColor(analysisResult.overallScore)}`}>
+                          {analysisResult.overallScore}
+                        </div>
+                        <div className="text-sm text-gray-600">/ 100</div>
+                      </div>
+                    </div>
+                    <Progress value={analysisResult.overallScore} className="mt-4" />
+                  </CardContent>
+                </Card>
+
+                {/* Analysis Tabs */}
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+                  <TabsList className="grid w-full grid-cols-6">
+                    <TabsTrigger value="overview">Overview</TabsTrigger>
+                    <TabsTrigger value="ai-visibility">AI Visibility</TabsTrigger>
+                    <TabsTrigger value="eeat">E-E-A-T</TabsTrigger>
+                    <TabsTrigger value="schema">Schema</TabsTrigger>
+                    <TabsTrigger value="geo">GEO</TabsTrigger>
+                    <TabsTrigger value="heatmap">Heatmap</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="overview" className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <ScoreCard
+                        title="AI Visibility"
+                        score={analysisResult.aiVisibility.score}
+                        icon={Brain}
+                        description="AI platform citation rate"
+                      />
+                      <ScoreCard
+                        title="E-E-A-T Score"
+                        score={analysisResult.eeat.score}
+                        icon={Shield}
+                        description="Expertise, Authority, Trust"
+                      />
+                      <ScoreCard
+                        title="Schema Markup"
+                        score={analysisResult.schema.score}
+                        icon={Database}
+                        description="Structured data quality"
+                      />
+                      <ScoreCard
+                        title="GEO Optimization"
+                        score={analysisResult.geo.score}
+                        icon={Target}
+                        description="AI-friendly content structure"
+                      />
+                    </div>
+
+                    {/* Top Recommendations */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center">
+                          <Lightbulb className="mr-2 h-5 w-5" />
+                          Priority Recommendations
+                        </CardTitle>
+                        <CardDescription>
+                          Top 5 actions to improve your AI optimization score
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {analysisResult.recommendations
+                            .filter(rec => rec.priority === 'high')
+                            .slice(0, 5)
+                            .map((rec, index) => (
+                              <div key={index} className="flex items-start space-x-3 p-3 rounded-lg bg-red-50 border border-red-200">
+                                <Badge variant="destructive" className="mt-1">
+                                  {rec.priority.toUpperCase()}
+                                </Badge>
+                                <div className="flex-1">
+                                  <h4 className="font-medium text-gray-900">{rec.title}</h4>
+                                  <p className="text-sm text-gray-600 mt-1">{rec.description}</p>
+                                  <div className="flex items-center mt-2 text-xs text-gray-500">
+                                    <Calendar className="mr-1 h-3 w-3" />
+                                    {rec.timeframe}
+                                    <Separator orientation="vertical" className="mx-2 h-3" />
+                                    <Target className="mr-1 h-3 w-3" />
+                                    {rec.impact}
+                                  </div>
+                                </div>
+                                {rec.actionable && (
+                                  <Button size="sm" variant="outline">
+                                    <Wrench className="mr-1 h-3 w-3" />
+                                    Fix This
+                                  </Button>
+                                )}
+                              </div>
+                            ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="ai-visibility" className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Platform Performance</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            {Object.entries(analysisResult.aiVisibility.platforms).map(([platform, score]) => (
+                              <div key={platform} className="flex items-center justify-between">
+                                <span className="capitalize font-medium">{platform}</span>
+                                <div className="flex items-center space-x-2">
+                                  <Progress value={score} className="w-20" />
+                                  <span className="text-sm font-medium">{score}%</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Citation Metrics</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span>Citation Rate</span>
+                              <span className="font-medium">{analysisResult.aiVisibility.citationRate}%</span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span>Trend Direction</span>
+                              <Badge variant={
+                                analysisResult.aiVisibility.trend === 'improving' ? 'default' : 
+                                analysisResult.aiVisibility.trend === 'declining' ? 'destructive' : 'secondary'
+                              }>
+                                {analysisResult.aiVisibility.trend}
+                              </Badge>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="eeat" className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <ScoreCard
+                        title="Experience"
+                        score={analysisResult.eeat.experience}
+                        icon={Activity}
+                        description="Practical experience shown"
+                      />
+                      <ScoreCard
+                        title="Expertise"
+                        score={analysisResult.eeat.expertise}
+                        icon={Cpu}
+                        description="Subject matter knowledge"
+                      />
+                      <ScoreCard
+                        title="Authoritativeness"
+                        score={analysisResult.eeat.authoritativeness}
+                        icon={Globe}
+                        description="Industry recognition"
+                      />
+                      <ScoreCard
+                        title="Trustworthiness"
+                        score={analysisResult.eeat.trustworthiness}
+                        icon={Shield}
+                        description="Reliability and credibility"
+                      />
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="schema" className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Schema Coverage</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span>Coverage Score</span>
+                              <span className="font-medium">{analysisResult.schema.coverage}%</span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span>Validity Score</span>
+                              <span className="font-medium">{analysisResult.schema.validity}%</span>
+                            </div>
+                            <Progress value={analysisResult.schema.coverage} />
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Schema Types Found</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="flex flex-wrap gap-2">
+                            {analysisResult.schema.types.map((type, index) => (
+                              <Badge key={index} variant="secondary">
+                                {type}
+                              </Badge>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="geo" className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>LLMs.txt Analysis</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span>File Present</span>
+                              <Badge variant={analysisResult.geo.llmsTxt.present ? 'default' : 'destructive'}>
+                                {analysisResult.geo.llmsTxt.present ? 'Yes' : 'No'}
+                              </Badge>
+                            </div>
+                            {analysisResult.geo.llmsTxt.present && (
+                              <div className="flex items-center justify-between">
+                                <span>Quality Score</span>
+                                <span className="font-medium">{analysisResult.geo.llmsTxt.quality}/100</span>
+                              </div>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Content Optimization</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            <div className="flex items-center justify-between">
+                              <span>Readability</span>
+                              <span className="font-medium">{analysisResult.geo.contentOptimization.readability}%</span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span>Structure</span>
+                              <span className="font-medium">{analysisResult.geo.contentOptimization.structure}%</span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span>AI Optimization</span>
+                              <span className="font-medium">{analysisResult.geo.contentOptimization.aiOptimization}%</span>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="heatmap" className="space-y-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Mathematical Heatmap Analysis</CardTitle>
+                        <CardDescription>
+                          Segment-level AI optimization analysis with 7-component framework
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                          <div className="text-center p-4 bg-blue-50 rounded-lg">
+                            <div className="text-2xl font-bold text-blue-600">
+                              {analysisResult.heatmap.overallMetrics.avgVisibility}
+                            </div>
+                            <div className="text-sm text-gray-600">Avg Visibility</div>
+                          </div>
+                          <div className="text-center p-4 bg-green-50 rounded-lg">
+                            <div className="text-2xl font-bold text-green-600">
+                              {analysisResult.heatmap.overallMetrics.avgAuthority}
+                            </div>
+                            <div className="text-sm text-gray-600">Avg Authority</div>
+                          </div>
+                          <div className="text-center p-4 bg-yellow-50 rounded-lg">
+                            <div className="text-2xl font-bold text-yellow-600">
+                              {analysisResult.heatmap.overallMetrics.avgFreshness}
+                            </div>
+                            <div className="text-sm text-gray-600">Avg Freshness</div>
+                          </div>
+                          <div className="text-center p-4 bg-red-50 rounded-lg">
+                            <div className="text-2xl font-bold text-red-600">
+                              {analysisResult.heatmap.overallMetrics.criticalSegments}
+                            </div>
+                            <div className="text-sm text-gray-600">Critical Segments</div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          {analysisResult.heatmap.segments.map((segment, index) => (
+                            <div key={segment.id} className="p-4 border rounded-lg">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="font-medium">Segment {index + 1}</span>
+                                <Badge variant={segment.score >= 80 ? 'default' : segment.score >= 60 ? 'secondary' : 'destructive'}>
+                                  Score: {segment.score}
+                                </Badge>
+                              </div>
+                              <div className="grid grid-cols-3 gap-4 text-sm">
+                                <div>
+                                  <span className="text-gray-600">Visibility:</span>
+                                  <span className="ml-2 font-medium">{segment.visibility}</span>
+                                </div>
+                                <div>
+                                  <span className="text-gray-600">Authority:</span>
+                                  <span className="ml-2 font-medium">{segment.authority}</span>
+                                </div>
+                                <div>
+                                  <span className="text-gray-600">Freshness:</span>
+                                  <span className="ml-2 font-medium">{segment.freshness}</span>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </Tabs>
+              </div>
+            )}
+
+            {/* Getting Started */}
+            {!analysisResult && !analysisMutation.isPending && (
+              <div className="text-center py-12">
+                <div className="max-w-md mx-auto">
+                  <div className="grid grid-cols-3 gap-4 mb-6">
+                    <div className="p-4 bg-blue-50 rounded-lg">
+                      <Brain className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                      <div className="text-sm font-medium">AI Visibility</div>
+                    </div>
+                    <div className="p-4 bg-green-50 rounded-lg">
+                      <Shield className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                      <div className="text-sm font-medium">E-E-A-T</div>
+                    </div>
+                    <div className="p-4 bg-purple-50 rounded-lg">
+                      <Target className="h-8 w-8 text-purple-600 mx-auto mb-2" />
+                      <div className="text-sm font-medium">GEO</div>
+                    </div>
+                  </div>
+                  <h3 className="text-xl font-medium text-gray-900 mb-2">
+                    Ready for Comprehensive Analysis?
+                  </h3>
+                  <p className="text-gray-600 mb-6">
+                    Get unified insights across all AI optimization dimensions with our 
+                    research-backed analysis framework.
+                  </p>
+                  <div className="flex justify-center gap-4">
+                    <Button
+                      onClick={() => setAnalysisUrl("https://example.com")}
+                      variant="outline"
+                    >
+                      Try Demo
+                    </Button>
+                    <Button>
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                      Learn More
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

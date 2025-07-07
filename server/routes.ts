@@ -18,6 +18,7 @@ import Stripe from "stripe";
 import { setupAuth } from "./auth";
 import { simulateAI } from "./ai-models";
 import { analyzeGEO } from "./geo-analyzer";
+import { UnifiedAnalysisEngine } from "./unified-analysis";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
@@ -1796,6 +1797,31 @@ Based on the URL, infer the likely content focus and create a comprehensive llms
       console.error('LLMs content generation error:', error);
       res.status(500).json({ 
         error: "Failed to generate LLMs.txt content",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Unified Analysis API
+  apiRouter.post("/unified-analysis", async (req: Request, res: Response) => {
+    try {
+      const { websiteUrl, sampleContent, competitorUrls } = req.body;
+      
+      if (!websiteUrl) {
+        return res.status(400).json({ error: "Website URL is required" });
+      }
+
+      const analysis = await UnifiedAnalysisEngine.analyzeWebsite({
+        websiteUrl,
+        sampleContent,
+        competitorUrls
+      });
+
+      res.json(analysis);
+    } catch (error) {
+      console.error('Unified analysis error:', error);
+      res.status(500).json({ 
+        error: "Failed to complete unified analysis",
         details: error instanceof Error ? error.message : "Unknown error"
       });
     }

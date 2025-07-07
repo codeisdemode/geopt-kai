@@ -18,6 +18,7 @@ import PromptMonitoring from "@/pages/prompt-monitoring";
 import CompetitiveAnalysis from "@/pages/competitive-analysis";
 import Reports from "@/pages/reports";
 import GEOAuditDashboard from "@/pages/geo-audit-dashboard";
+import UnifiedAnalysisHub from "@/pages/unified-analysis-hub";
 import WebsiteDetailPage from "@/components/website-detail/website-detail-page";
 import AuthPage from "@/pages/auth-page";
 import AccountPage from "@/pages/account-page";
@@ -130,6 +131,7 @@ function Router() {
       <ProtectedRoute path="/ai-visibility-analysis" component={AIVisibilityAnalysisPage} />
       <ProtectedRoute path="/evaluation-dashboard" component={EvaluationDashboard} />
       <ProtectedRoute path="/geo-audit" component={GEOAuditDashboard} />
+      <ProtectedRoute path="/unified-analysis" component={UnifiedAnalysisHub} />
       <ProtectedRoute path="/heatmap-analysis" component={HeatmapAnalysisPage} />
       <Route path="/heatmap-analysis/:id">
         {(params) => <HeatmapAnalysisPage />}
