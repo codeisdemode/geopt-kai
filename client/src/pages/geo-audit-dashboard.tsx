@@ -444,27 +444,25 @@ export default function GEOAuditDashboard() {
             {auditReport && (
               <div className="space-y-6">
                 {/* Overall Score */}
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                          AI Visibility Score
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          Comprehensive score based on LLM-friendly optimization
-                        </p>
-                      </div>
-                      <div className="text-center">
-                        <div className={`text-4xl font-bold ${getScoreColor(auditReport.aiVisibilityScore)}`}>
-                          {auditReport.aiVisibilityScore}
-                        </div>
-                        <div className="text-sm text-gray-600">/ 100</div>
-                      </div>
+                <div className="bg-white rounded-lg border p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                        AI Visibility Score
+                      </h3>
+                      <p className="text-sm text-gray-600">
+                        Comprehensive score based on LLM-friendly optimization
+                      </p>
                     </div>
-                    <Progress value={auditReport.aiVisibilityScore} className="mt-4" />
-                  </CardContent>
-                </Card>
+                    <div className="text-center">
+                      <div className={`text-4xl font-bold ${getScoreColor(auditReport.aiVisibilityScore)}`}>
+                        {auditReport.aiVisibilityScore}
+                      </div>
+                      <div className="text-sm text-gray-600">/ 100</div>
+                    </div>
+                  </div>
+                  <Progress value={auditReport.aiVisibilityScore} className="mt-4" />
+                </div>
 
                 {/* Audit Details */}
                 <Tabs defaultValue="overview" className="space-y-6">
@@ -574,14 +572,7 @@ export default function GEOAuditDashboard() {
                   </TabsContent>
 
                   <TabsContent value="llms-txt" className="space-y-6">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="flex items-center">
-                          <FileText className="mr-2 h-5 w-5" />
-                          LLMs.txt Analysis
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
+                    <div className="space-y-6">
                         {auditReport.llmsTxt.present ? (
                           <div className="space-y-4">
                             <div className="flex justify-between items-center">
@@ -770,8 +761,7 @@ export default function GEOAuditDashboard() {
                             </div>
                           </div>
                         )}
-                      </CardContent>
-                    </Card>
+                    </div>
                   </TabsContent>
 
                   <TabsContent value="schema" className="space-y-6">
