@@ -110,13 +110,28 @@ interface UnifiedAnalysisResult {
       visibility: number;
       authority: number;
       freshness: number;
+      queryIntent?: number;
+      eeat?: number;
+      schema?: number;
+      format?: number;
       recommendations: string[];
     }[];
     overallMetrics: {
       avgVisibility: number;
       avgAuthority: number;
       avgFreshness: number;
+      avgQueryIntent?: number;
+      avgEEAT?: number;
+      avgSchema?: number;
+      avgFormat?: number;
       criticalSegments: number;
+      totalSegments?: number;
+      competitiveIndex?: number;
+    };
+    mathematicalInsights?: {
+      saliencyDistribution: number[];
+      weightVector: number[];
+      optimizationPriority: string[];
     };
   };
   
@@ -346,10 +361,7 @@ export default function UnifiedAnalysisHub() {
             {/* Analysis Results */}
             {analysisResult && (
               <div className="space-y-6">
-                {/* Debug Info - Remove this after testing */}
-                <div className="text-xs text-gray-500 p-2 bg-gray-100 rounded">
-                  Debug: Overall Score = {analysisResult.overallScore}, AI Visibility = {analysisResult.aiVisibility?.score}, E-E-A-T = {analysisResult.eeat?.score}
-                </div>
+
                 
                 {/* Overall Score */}
                 <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
@@ -628,56 +640,157 @@ export default function UnifiedAnalysisHub() {
                         </CardDescription>
                       </CardHeader>
                       <CardContent>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                          <div className="text-center p-4 bg-blue-50 rounded-lg">
-                            <div className="text-2xl font-bold text-blue-600">
+                        {/* 7-Component Mathematical Framework Overview */}
+                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-6">
+                          <div className="text-center p-3 bg-blue-50 rounded-lg border">
+                            <div className="text-lg font-bold text-blue-600">
                               {analysisResult.heatmap?.overallMetrics?.avgVisibility || 0}
                             </div>
-                            <div className="text-sm text-gray-600">Avg Visibility</div>
+                            <div className="text-xs text-gray-600">V_i (Visibility)</div>
                           </div>
-                          <div className="text-center p-4 bg-green-50 rounded-lg">
-                            <div className="text-2xl font-bold text-green-600">
+                          <div className="text-center p-3 bg-green-50 rounded-lg border">
+                            <div className="text-lg font-bold text-green-600">
                               {analysisResult.heatmap?.overallMetrics?.avgAuthority || 0}
                             </div>
-                            <div className="text-sm text-gray-600">Avg Authority</div>
+                            <div className="text-xs text-gray-600">A_i (Authority)</div>
                           </div>
-                          <div className="text-center p-4 bg-yellow-50 rounded-lg">
-                            <div className="text-2xl font-bold text-yellow-600">
+                          <div className="text-center p-3 bg-yellow-50 rounded-lg border">
+                            <div className="text-lg font-bold text-yellow-600">
                               {analysisResult.heatmap?.overallMetrics?.avgFreshness || 0}
                             </div>
-                            <div className="text-sm text-gray-600">Avg Freshness</div>
+                            <div className="text-xs text-gray-600">F_i (Freshness)</div>
                           </div>
-                          <div className="text-center p-4 bg-red-50 rounded-lg">
+                          <div className="text-center p-3 bg-purple-50 rounded-lg border">
+                            <div className="text-lg font-bold text-purple-600">
+                              {analysisResult.heatmap?.overallMetrics?.avgQueryIntent || 0}
+                            </div>
+                            <div className="text-xs text-gray-600">Q_i (Query Intent)</div>
+                          </div>
+                          <div className="text-center p-3 bg-indigo-50 rounded-lg border">
+                            <div className="text-lg font-bold text-indigo-600">
+                              {analysisResult.heatmap?.overallMetrics?.avgEEAT || 0}
+                            </div>
+                            <div className="text-xs text-gray-600">E_i (E-E-A-T)</div>
+                          </div>
+                          <div className="text-center p-3 bg-cyan-50 rounded-lg border">
+                            <div className="text-lg font-bold text-cyan-600">
+                              {analysisResult.heatmap?.overallMetrics?.avgSchema || 0}
+                            </div>
+                            <div className="text-xs text-gray-600">S_i (Schema)</div>
+                          </div>
+                          <div className="text-center p-3 bg-pink-50 rounded-lg border">
+                            <div className="text-lg font-bold text-pink-600">
+                              {analysisResult.heatmap?.overallMetrics?.avgFormat || 0}
+                            </div>
+                            <div className="text-xs text-gray-600">T_i (Format)</div>
+                          </div>
+                        </div>
+
+                        {/* Summary Metrics */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                          <div className="text-center p-4 bg-gray-50 rounded-lg border">
+                            <div className="text-2xl font-bold text-gray-700">
+                              {analysisResult.heatmap?.overallMetrics?.totalSegments || 0}
+                            </div>
+                            <div className="text-sm text-gray-600">Total Segments</div>
+                          </div>
+                          <div className="text-center p-4 bg-red-50 rounded-lg border">
                             <div className="text-2xl font-bold text-red-600">
                               {analysisResult.heatmap?.overallMetrics?.criticalSegments || 0}
                             </div>
                             <div className="text-sm text-gray-600">Critical Segments</div>
                           </div>
+                          <div className="text-center p-4 bg-emerald-50 rounded-lg border">
+                            <div className="text-2xl font-bold text-emerald-600">
+                              {Math.round((analysisResult.heatmap?.overallMetrics?.competitiveIndex || 0) * 100)}%
+                            </div>
+                            <div className="text-sm text-gray-600">Competitive Index</div>
+                          </div>
                         </div>
+
+                        {/* Mathematical Insights */}
+                        {analysisResult.heatmap?.mathematicalInsights && (
+                          <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border">
+                            <h4 className="font-semibold text-gray-900 mb-3">Mathematical Framework Insights</h4>
+                            <div className="text-sm text-gray-700 space-y-2">
+                              <div>
+                                <strong>Weight Vector:</strong> V_i({(analysisResult.heatmap.mathematicalInsights.weightVector[0] * 100).toFixed(0)}%), 
+                                A_i({(analysisResult.heatmap.mathematicalInsights.weightVector[1] * 100).toFixed(0)}%), 
+                                F_i({(analysisResult.heatmap.mathematicalInsights.weightVector[2] * 100).toFixed(0)}%), 
+                                Q_i({(analysisResult.heatmap.mathematicalInsights.weightVector[3] * 100).toFixed(0)}%), 
+                                E_i({(analysisResult.heatmap.mathematicalInsights.weightVector[4] * 100).toFixed(0)}%), 
+                                S_i({(analysisResult.heatmap.mathematicalInsights.weightVector[5] * 100).toFixed(0)}%), 
+                                T_i({(analysisResult.heatmap.mathematicalInsights.weightVector[6] * 100).toFixed(0)}%)
+                              </div>
+                              <div className="space-y-1">
+                                <strong>Optimization Priority:</strong>
+                                {analysisResult.heatmap.mathematicalInsights.optimizationPriority.map((priority, index) => (
+                                  <div key={index} className="ml-4 text-xs">• {priority}</div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
 
                         <div className="space-y-4">
                           {(analysisResult.heatmap?.segments || []).map((segment, index) => (
-                            <div key={segment.id} className="p-4 border rounded-lg">
-                              <div className="flex items-center justify-between mb-2">
-                                <span className="font-medium">Segment {index + 1}</span>
+                            <div key={segment.id} className="p-5 border rounded-lg bg-white shadow-sm">
+                              <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center space-x-3">
+                                  <span className="font-semibold text-gray-900">Segment {index + 1}</span>
+                                  <span className="text-xs text-gray-500 font-mono">ID: {segment.id}</span>
+                                </div>
                                 <Badge variant={segment.score >= 80 ? 'default' : segment.score >= 60 ? 'secondary' : 'destructive'}>
-                                  Score: {segment.score}
+                                  Composite: {segment.score}/100
                                 </Badge>
                               </div>
-                              <div className="grid grid-cols-3 gap-4 text-sm">
-                                <div>
-                                  <span className="text-gray-600">Visibility:</span>
-                                  <span className="ml-2 font-medium">{segment.visibility}</span>
+                              
+                              {/* 7-Component Scores */}
+                              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 mb-4">
+                                <div className="text-center p-2 bg-blue-50 rounded text-xs">
+                                  <div className="font-bold text-blue-600">{segment.visibility}</div>
+                                  <div className="text-gray-600">V_i</div>
                                 </div>
-                                <div>
-                                  <span className="text-gray-600">Authority:</span>
-                                  <span className="ml-2 font-medium">{segment.authority}</span>
+                                <div className="text-center p-2 bg-green-50 rounded text-xs">
+                                  <div className="font-bold text-green-600">{segment.authority}</div>
+                                  <div className="text-gray-600">A_i</div>
                                 </div>
-                                <div>
-                                  <span className="text-gray-600">Freshness:</span>
-                                  <span className="ml-2 font-medium">{segment.freshness}</span>
+                                <div className="text-center p-2 bg-yellow-50 rounded text-xs">
+                                  <div className="font-bold text-yellow-600">{segment.freshness}</div>
+                                  <div className="text-gray-600">F_i</div>
+                                </div>
+                                <div className="text-center p-2 bg-purple-50 rounded text-xs">
+                                  <div className="font-bold text-purple-600">{segment.queryIntent || 0}</div>
+                                  <div className="text-gray-600">Q_i</div>
+                                </div>
+                                <div className="text-center p-2 bg-indigo-50 rounded text-xs">
+                                  <div className="font-bold text-indigo-600">{segment.eeat || 0}</div>
+                                  <div className="text-gray-600">E_i</div>
+                                </div>
+                                <div className="text-center p-2 bg-cyan-50 rounded text-xs">
+                                  <div className="font-bold text-cyan-600">{segment.schema || 0}</div>
+                                  <div className="text-gray-600">S_i</div>
+                                </div>
+                                <div className="text-center p-2 bg-pink-50 rounded text-xs">
+                                  <div className="font-bold text-pink-600">{segment.format || 0}</div>
+                                  <div className="text-gray-600">T_i</div>
                                 </div>
                               </div>
+
+                              {/* Segment Recommendations */}
+                              {segment.recommendations && segment.recommendations.length > 0 && (
+                                <div className="mt-3 p-3 bg-gray-50 rounded-lg">
+                                  <h5 className="text-xs font-semibold text-gray-700 mb-2">Optimization Recommendations:</h5>
+                                  <div className="space-y-1 text-xs text-gray-600">
+                                    {segment.recommendations.slice(0, 4).map((rec, recIndex) => (
+                                      <div key={recIndex} className="flex items-start">
+                                        <span className="text-blue-500 mr-2">•</span>
+                                        <span>{rec}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
