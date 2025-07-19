@@ -121,9 +121,13 @@ export class UnifiedAnalysisEngine {
       
       if (!website) {
         console.log('Creating new website entry for:', websiteUrl);
+        // Get the first available organization (in production, this would be based on the authenticated user)
+        const organizations = await storage.listOrganizations();
+        const defaultOrgId = organizations.length > 0 ? organizations[0].id : 1;
+        
         website = await storage.createWebsite({
           url: websiteUrl,
-          organizationId: 1, // Default org
+          organizationId: defaultOrgId,
         });
       }
 

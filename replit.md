@@ -34,6 +34,7 @@ Geopt is the world's first AI-native Generative Engine Optimization (GEO) platfo
 - **Converted GEO Audit System**: Replaced mock LLMsTxtAnalyzer with unified analysis engine, ensuring all audit results are database-backed with real llms.txt content analysis, schema detection, and optimization recommendations
 - **Added Complete API Infrastructure**: Created analysis-results endpoints, metric trends API, and proper storage methods for historical analysis tracking and trend visualization
 - **Achieved 100% Real-Data Platform**: Every analysis endpoint now creates website entries, stores detailed results, generates metric snapshots, and enables historical trend analysis with zero mock data dependencies
+- **Fixed Hardcoded Website IDs**: Resolved issue where new websites were always assigned organizationId 1, now uses dynamic organization assignment ensuring proper multi-tenant website creation
 
 ### ✅ Modern GEO Implementation - LLMs.txt & AI-First Optimization (Jan 7, 2025)
 - **Created LLMs.txt Analyzer Engine**: Comprehensive detection and analysis of llms.txt files with quality scoring, structure validation, and AI optimization recommendations
