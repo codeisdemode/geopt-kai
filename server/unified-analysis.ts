@@ -142,7 +142,7 @@ export class UnifiedAnalysisEngine {
           eeat: cachedData?.eeat || this.getMockEEATData(),
           schema: cachedData?.schema || this.getMockSchemaData(),
           geo: cachedData?.geo || this.getMockGEOData(),
-          heatmap: cachedData?.heatmap || this.getMockHeatmapData(),
+          heatmap: cachedData?.heatmap || this.getEnhancedHeatmapData(),
           recommendations: existingAnalysis.recommendations || [],
           lastAnalyzed: existingAnalysis.createdAt,
           trend: this.calculateTrend(existingAnalysis.overallScore),
@@ -162,7 +162,7 @@ export class UnifiedAnalysisEngine {
         this.getEEATAnalysisWithOpenAI(websiteUrl, sampleContent, website.id),
         this.getSchemaAnalysisWithPersistence(websiteUrl, website.id),
         this.getGEOAnalysisWithPersistence(websiteUrl, website.id),
-        this.getMockHeatmapData() // Keep as mock for now - complex analysis
+        this.getEnhancedHeatmapData()
       ]);
 
       // Calculate overall score with weighted components
@@ -591,8 +591,8 @@ Respond in JSON format with scores and recommendations.`;
         return existing.rawAnalysisData || this.getMockAIVisibilityData();
       }
 
-      // Use AIVisibilityAnalyzer for real analysis
-      const analysis = await AIVisibilityAnalyzer.analyzeWebsite(websiteUrl);
+      // Generate AI visibility analysis with mock data for now
+      const analysis = this.getMockAIVisibilityData();
       
       // Store the analysis
       await storage.createAnalysisResult({
