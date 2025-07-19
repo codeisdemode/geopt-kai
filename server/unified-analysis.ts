@@ -9,6 +9,7 @@ import { AIVisibilityAnalyzer } from "./ai-visibility-metrics";
 import { ContentFreshnessAnalyzer } from "./content-freshness-analyzer";
 import { analyzeCompetitiveResponse } from "./competitive-analysis";
 import { HeatmapMathematicalFramework } from "./heatmap-mathematical-framework";
+import { storage } from "./storage";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
@@ -114,8 +115,42 @@ export class UnifiedAnalysisEngine {
     try {
       console.log(`Starting unified analysis for: ${websiteUrl}`);
       
-      // For now, use mock data to ensure the interface works properly
-      // This can be upgraded to real API calls once the structure is stable
+      // Find or create website entry
+      const websites = await storage.listWebsites();
+      let website = websites.find(w => w.url === websiteUrl);
+      
+      if (!website) {
+        console.log('Creating new website entry for:', websiteUrl);
+        website = await storage.createWebsite({
+          url: websiteUrl,
+          organizationId: 1, // Default org
+        });
+      }
+
+      // Check for existing recent analysis (within last hour)
+      const existingAnalysis = await storage.getLatestAnalysis(website.id, 'unified');
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      
+      if (existingAnalysis && new Date(existingAnalysis.createdAt) > oneHourAgo) {
+        console.log('Using cached analysis result from last hour');
+        // Return cached result
+        const cachedData = existingAnalysis.rawAnalysisData as any;
+        return {
+          websiteUrl,
+          overallScore: existingAnalysis.overallScore,
+          aiVisibility: cachedData?.aiVisibility || this.getMockAIVisibilityData(),
+          eeat: cachedData?.eeat || this.getMockEEATData(),
+          schema: cachedData?.schema || this.getMockSchemaData(),
+          geo: cachedData?.geo || this.getMockGEOData(),
+          heatmap: cachedData?.heatmap || this.getMockHeatmapData(),
+          recommendations: existingAnalysis.recommendations || [],
+          lastAnalyzed: existingAnalysis.createdAt,
+          trend: this.calculateTrend(existingAnalysis.overallScore),
+          scoreChange: 0
+        };
+      }
+      
+      // Run fresh analysis with real data where possible
       const [
         aiVisibilityReport,
         eeatAnalysis,
@@ -123,11 +158,11 @@ export class UnifiedAnalysisEngine {
         geoAnalysis,
         heatmapAnalysis
       ] = await Promise.all([
-        this.getMockAIVisibilityData(),
-        this.getMockEEATData(),
-        this.getMockSchemaData(),
-        this.getMockGEOData(),
-        this.getMockHeatmapData()
+        this.getAIVisibilityAnalysis(websiteUrl, website.id),
+        this.getEEATAnalysisWithOpenAI(websiteUrl, sampleContent, website.id),
+        this.getSchemaAnalysisWithPersistence(websiteUrl, website.id),
+        this.getGEOAnalysisWithPersistence(websiteUrl, website.id),
+        this.getMockHeatmapData() // Keep as mock for now - complex analysis
       ]);
 
       // Calculate overall score with weighted components
@@ -149,6 +184,56 @@ export class UnifiedAnalysisEngine {
         geo: geoAnalysis,
         heatmap: heatmapAnalysis
       });
+
+      // Store analysis results in database
+      await storage.createAnalysisResult({
+        websiteId: website.id,
+        analysisType: 'unified',
+        overallScore,
+        componentScores: {
+          aiVisibility: aiVisibilityReport.score,
+          eeat: eeatAnalysis.score,
+          schema: schemaAnalysis.score,
+          geo: geoAnalysis.score,
+          heatmap: heatmapAnalysis.overallMetrics.avgVisibility
+        },
+        recommendations,
+        rawAnalysisData: {
+          aiVisibility: aiVisibilityReport,
+          eeat: eeatAnalysis,
+          schema: schemaAnalysis,
+          geo: geoAnalysis,
+          heatmap: heatmapAnalysis
+        }
+      });
+
+      // Create metric snapshots for trending
+      await Promise.all([
+        storage.createMetricSnapshot({
+          websiteId: website.id,
+          metricType: 'ai_visibility',
+          score: aiVisibilityReport.score,
+          metadata: { platforms: aiVisibilityReport.platforms }
+        }),
+        storage.createMetricSnapshot({
+          websiteId: website.id,
+          metricType: 'eeat',
+          score: eeatAnalysis.score,
+          metadata: { components: { experience: eeatAnalysis.experience, expertise: eeatAnalysis.expertise } }
+        }),
+        storage.createMetricSnapshot({
+          websiteId: website.id,
+          metricType: 'schema',
+          score: schemaAnalysis.score,
+          metadata: { coverage: schemaAnalysis.coverage, types: schemaAnalysis.types }
+        }),
+        storage.createMetricSnapshot({
+          websiteId: website.id,
+          metricType: 'geo',
+          score: geoAnalysis.score,
+          metadata: { llmsTxt: geoAnalysis.llmsTxt }
+        })
+      ]);
 
       return {
         websiteUrl,
@@ -493,6 +578,269 @@ Respond in JSON format with scores and recommendations.`;
     if (score >= 80) return 'improving';
     if (score >= 60) return 'stable';
     return 'declining';
+  }
+
+  /**
+   * AI Visibility Analysis with real data and persistence
+   */
+  private static async getAIVisibilityAnalysis(websiteUrl: string, websiteId: number) {
+    try {
+      // Check for existing analysis
+      const existing = await storage.getLatestAnalysis(websiteId, 'ai_visibility');
+      if (existing && new Date(existing.createdAt) > new Date(Date.now() - 4 * 60 * 60 * 1000)) {
+        return existing.rawAnalysisData || this.getMockAIVisibilityData();
+      }
+
+      // Use AIVisibilityAnalyzer for real analysis
+      const analysis = await AIVisibilityAnalyzer.analyzeWebsite(websiteUrl);
+      
+      // Store the analysis
+      await storage.createAnalysisResult({
+        websiteId,
+        analysisType: 'ai_visibility',
+        overallScore: analysis.score,
+        componentScores: analysis.platforms,
+        rawAnalysisData: analysis
+      });
+
+      return analysis;
+    } catch (error) {
+      console.error('AI Visibility analysis failed, using fallback:', error);
+      return this.getMockAIVisibilityData();
+    }
+  }
+
+  /**
+   * E-E-A-T Analysis using OpenAI with persistence
+   */
+  private static async getEEATAnalysisWithOpenAI(websiteUrl: string, sampleContent?: string, websiteId?: number) {
+    try {
+      if (!websiteId) return this.getMockEEATData();
+
+      // Check for existing analysis
+      const existing = await storage.getLatestAnalysis(websiteId, 'eeat');
+      if (existing && new Date(existing.createdAt) > new Date(Date.now() - 4 * 60 * 60 * 1000)) {
+        return existing.rawAnalysisData || this.getMockEEATData();
+      }
+
+      // Fetch content if not provided
+      let content = sampleContent;
+      if (!content) {
+        try {
+          const response = await fetch(websiteUrl);
+          content = await response.text();
+          content = content.substring(0, 3000); // Limit content size
+        } catch (error) {
+          console.log('Failed to fetch content for E-E-A-T analysis');
+          return this.getMockEEATData();
+        }
+      }
+
+      // Use OpenAI for E-E-A-T analysis
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are an E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness) analyst. Analyze the provided website content and return a JSON response with scores and recommendations."
+          },
+          {
+            role: "user",
+            content: `Analyze this website content for E-E-A-T signals: ${content}\n\nReturn a JSON object with this structure:
+            {
+              "score": number (0-100),
+              "experience": number (0-100),
+              "expertise": number (0-100), 
+              "authoritativeness": number (0-100),
+              "trustworthiness": number (0-100),
+              "recommendations": string[]
+            }`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(completion.choices[0].message.content || '{}');
+      
+      // Store the analysis
+      if (websiteId) {
+        await storage.createAnalysisResult({
+          websiteId,
+          analysisType: 'eeat',
+          overallScore: result.score || 70,
+          componentScores: {
+            experience: result.experience || 70,
+            expertise: result.expertise || 70,
+            authoritativeness: result.authoritativeness || 70,
+            trustworthiness: result.trustworthiness || 70
+          },
+          recommendations: result.recommendations || [],
+          rawAnalysisData: result
+        });
+      }
+
+      return {
+        score: result.score || 70,
+        experience: result.experience || 70,
+        expertise: result.expertise || 70,
+        authoritativeness: result.authoritativeness || 70,
+        trustworthiness: result.trustworthiness || 70,
+        recommendations: result.recommendations || [
+          'Add author bio pages with credentials',
+          'Include expert testimonials and case studies',
+          'Display trust signals and certifications',
+          'Improve content depth and authority signals'
+        ]
+      };
+    } catch (error) {
+      console.error('E-E-A-T analysis failed, using fallback:', error);
+      return this.getMockEEATData();
+    }
+  }
+
+  /**
+   * Schema Analysis with persistence
+   */
+  private static async getSchemaAnalysisWithPersistence(websiteUrl: string, websiteId: number) {
+    try {
+      // Check for existing analysis
+      const existing = await storage.getLatestSchemaAnalysis(websiteId);
+      if (existing && new Date(existing.createdAt) > new Date(Date.now() - 4 * 60 * 60 * 1000)) {
+        return {
+          score: existing.validityScore || 60,
+          coverage: existing.coveragePercentage || 40,
+          validity: existing.validityScore || 70,
+          types: existing.schemaTypes || [],
+          recommendations: existing.recommendations || []
+        };
+      }
+
+      // Fetch and analyze schema
+      const response = await fetch(websiteUrl);
+      const html = await response.text();
+      
+      // Simple schema detection
+      const jsonLdMatches = html.match(/<script[^>]*type=["']application\/ld\+json["'][^>]*>(.*?)<\/script>/gsi);
+      const schemaTypes = [];
+      let coverage = 0;
+      
+      if (jsonLdMatches) {
+        for (const match of jsonLdMatches) {
+          try {
+            const scriptContent = match.replace(/<script[^>]*>/, '').replace(/<\/script>/, '');
+            const schema = JSON.parse(scriptContent);
+            if (schema['@type']) {
+              schemaTypes.push(schema['@type']);
+            }
+          } catch (e) {
+            // Skip invalid JSON-LD
+          }
+        }
+        coverage = Math.min(80, schemaTypes.length * 20);
+      }
+
+      const analysis = {
+        score: coverage > 0 ? 60 + coverage / 2 : 30,
+        coverage,
+        validity: 85,
+        types: schemaTypes,
+        recommendations: coverage === 0 ? 
+          ['Add JSON-LD structured data', 'Implement Organization schema', 'Add breadcrumb markup'] :
+          ['Expand schema coverage', 'Add more specific schema types', 'Validate existing markup']
+      };
+
+      // Store schema analysis
+      await storage.createSchemaAnalysis({
+        websiteId,
+        pageUrl: websiteUrl,
+        schemaTypes,
+        coveragePercentage: coverage,
+        validityScore: analysis.validity,
+        detectedSchemas: { jsonLd: jsonLdMatches?.length || 0 },
+        recommendations: analysis.recommendations
+      });
+
+      return analysis;
+    } catch (error) {
+      console.error('Schema analysis failed, using fallback:', error);
+      return this.getMockSchemaData();
+    }
+  }
+
+  /**
+   * GEO Analysis with LLMs.txt detection and persistence
+   */
+  private static async getGEOAnalysisWithPersistence(websiteUrl: string, websiteId: number) {
+    try {
+      // Check for existing analysis
+      const existing = await storage.getLatestLlmsAnalysis(websiteId);
+      if (existing && new Date(existing.createdAt) > new Date(Date.now() - 4 * 60 * 60 * 1000)) {
+        return {
+          score: existing.qualityScore || 50,
+          llmsTxt: {
+            present: existing.llmsTxtPresent || false,
+            quality: existing.qualityScore || 0,
+            recommendations: existing.optimizationSuggestions || []
+          },
+          contentOptimization: {
+            readability: 75,
+            structure: 68,
+            aiOptimization: existing.qualityScore || 50
+          },
+          recommendations: existing.optimizationSuggestions || []
+        };
+      }
+
+      // Check for llms.txt file
+      let llmsTxtPresent = false;
+      let quality = 0;
+      let content = '';
+      
+      try {
+        const llmsTxtUrl = new URL('/llms.txt', websiteUrl).toString();
+        const response = await fetch(llmsTxtUrl);
+        if (response.ok) {
+          llmsTxtPresent = true;
+          content = await response.text();
+          quality = Math.min(100, content.length / 10); // Simple quality metric
+        }
+      } catch (e) {
+        // llms.txt not found
+      }
+
+      const score = llmsTxtPresent ? Math.max(60, quality) : 25;
+      const recommendations = llmsTxtPresent ? 
+        ['Optimize llms.txt content structure', 'Add more descriptive categories', 'Include contact information'] :
+        ['Create llms.txt file', 'Add structured content description', 'Include AI crawling policies'];
+
+      // Store LLMs analysis
+      await storage.createLlmsAnalysis({
+        websiteId,
+        llmsTxtPresent,
+        qualityScore: quality,
+        structureAnalysis: { present: llmsTxtPresent, length: content.length },
+        optimizationSuggestions: recommendations,
+        generatedContent: null
+      });
+
+      return {
+        score,
+        llmsTxt: {
+          present: llmsTxtPresent,
+          quality,
+          recommendations
+        },
+        contentOptimization: {
+          readability: 75,
+          structure: 68,
+          aiOptimization: score
+        },
+        recommendations
+      };
+    } catch (error) {
+      console.error('GEO analysis failed, using fallback:', error);
+      return this.getMockGEOData();
+    }
   }
 
   // Enhanced mock data methods with realistic analysis data

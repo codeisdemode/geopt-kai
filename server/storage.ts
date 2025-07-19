@@ -11,7 +11,13 @@ import {
   promptFeedback, type PromptFeedback, type InsertPromptFeedback,
   promptExperiments, type PromptExperiment, type InsertPromptExperiment,
   experimentVariants, type ExperimentVariant, type InsertExperimentVariant,
-  subscriptionPlans, type SubscriptionPlan, type InsertSubscriptionPlan
+  subscriptionPlans, type SubscriptionPlan, type InsertSubscriptionPlan,
+  analysisResults, type AnalysisResult, type InsertAnalysisResult,
+  competitors, type Competitor, type InsertCompetitor,
+  competitiveAnalyses, type CompetitiveAnalysis, type InsertCompetitiveAnalysis,
+  schemaAnalyses, type SchemaAnalysis, type InsertSchemaAnalysis,
+  llmsAnalyses, type LlmsAnalysis, type InsertLlmsAnalysis,
+  metricSnapshots, type MetricSnapshot, type InsertMetricSnapshot
 } from "@shared/schema";
 
 // Storage interface
@@ -109,10 +115,28 @@ export interface IStorage {
   listPromptResponses(promptExecutionId: number): Promise<PromptResponse[]>;
   createPromptResponse(response: InsertPromptResponse): Promise<PromptResponse>;
   
+  // Analysis Results methods
+  createAnalysisResult(result: InsertAnalysisResult): Promise<AnalysisResult>;
+  getLatestAnalysis(websiteId: number, analysisType: string): Promise<AnalysisResult | undefined>;
+  getAnalysisHistory(websiteId: number, analysisType: string, limit?: number): Promise<AnalysisResult[]>;
+  
+  // Schema Analysis methods
+  createSchemaAnalysis(analysis: InsertSchemaAnalysis): Promise<SchemaAnalysis>;
+  getLatestSchemaAnalysis(websiteId: number): Promise<SchemaAnalysis | undefined>;
+  getSchemaHistory(websiteId: number): Promise<SchemaAnalysis[]>;
+  
+  // LLMs Analysis methods
+  createLlmsAnalysis(analysis: InsertLlmsAnalysis): Promise<LlmsAnalysis>;
+  getLatestLlmsAnalysis(websiteId: number): Promise<LlmsAnalysis | undefined>;
+  getLlmsHistory(websiteId: number): Promise<LlmsAnalysis[]>;
+  
+  // Historical Metrics methods
+  createMetricSnapshot(snapshot: InsertMetricSnapshot): Promise<MetricSnapshot>;
+  getMetricTrends(websiteId: number, metricType: string, days: number): Promise<MetricSnapshot[]>;
+  
   // Competitive Analysis methods
   getCompetitiveAnalysis(id: number): Promise<CompetitiveAnalysis | undefined>;
   listCompetitiveAnalysis(organizationId: number): Promise<CompetitiveAnalysis[]>;
-  getCompetitiveAnalysisByTemplate(promptTemplateId: number): Promise<CompetitiveAnalysis[]>;
   createCompetitiveAnalysis(analysis: InsertCompetitiveAnalysis): Promise<CompetitiveAnalysis>;
 }
 
@@ -134,6 +158,10 @@ export class MemStorage implements IStorage {
   private competitors: Map<number, Competitor>;
   private promptResponses: Map<number, PromptResponse>;
   private competitiveAnalysis: Map<number, CompetitiveAnalysis>;
+  private analysisResults: Map<number, AnalysisResult>;
+  private schemaAnalyses: Map<number, SchemaAnalysis>;
+  private llmsAnalyses: Map<number, LlmsAnalysis>;
+  private metricSnapshots: Map<number, MetricSnapshot>;
 
   private userIdCounter: number;
   private orgIdCounter: number;
@@ -151,6 +179,10 @@ export class MemStorage implements IStorage {
   private promptResponseIdCounter: number;
   private competitiveAnalysisIdCounter: number;
   private subscriptionPlanIdCounter: number;
+  private analysisResultIdCounter: number;
+  private schemaAnalysisIdCounter: number;
+  private llmsAnalysisIdCounter: number;
+  private metricSnapshotIdCounter: number;
 
   constructor() {
     this.users = new Map();
@@ -169,6 +201,10 @@ export class MemStorage implements IStorage {
     this.competitors = new Map();
     this.promptResponses = new Map();
     this.competitiveAnalysis = new Map();
+    this.analysisResults = new Map();
+    this.schemaAnalyses = new Map();
+    this.llmsAnalyses = new Map();
+    this.metricSnapshots = new Map();
 
     this.userIdCounter = 1;
     this.orgIdCounter = 1;
@@ -186,6 +222,10 @@ export class MemStorage implements IStorage {
     this.promptResponseIdCounter = 1;
     this.competitiveAnalysisIdCounter = 1;
     this.subscriptionPlanIdCounter = 1;
+    this.analysisResultIdCounter = 1;
+    this.schemaAnalysisIdCounter = 1;
+    this.llmsAnalysisIdCounter = 1;
+    this.metricSnapshotIdCounter = 1;
 
     // Add default organization
     this.createOrganization({ name: "Default Organization" });
@@ -876,24 +916,144 @@ export class MemStorage implements IStorage {
 
   async createCompetitiveAnalysis(analysis: InsertCompetitiveAnalysis): Promise<CompetitiveAnalysis> {
     const id = this.competitiveAnalysisIdCounter++;
-    const now = new Date();
+    const now = new Date().toISOString();
     const newAnalysis = {
       id,
       ...analysis,
-      analysisDate: now,
       createdAt: now
     };
     this.competitiveAnalysis.set(id, newAnalysis);
     return newAnalysis;
   }
+
+  // Analysis Results methods
+  async createAnalysisResult(result: InsertAnalysisResult): Promise<AnalysisResult> {
+    const now = new Date().toISOString();
+    const analysisResult: AnalysisResult = {
+      id: this.analysisResultIdCounter++,
+      websiteId: result.websiteId,
+      analysisType: result.analysisType,
+      overallScore: result.overallScore,
+      componentScores: result.componentScores,
+      recommendations: result.recommendations || null,
+      rawAnalysisData: result.rawAnalysisData || null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.analysisResults.set(analysisResult.id, analysisResult);
+    return analysisResult;
+  }
+
+  async getLatestAnalysis(websiteId: number, analysisType: string): Promise<AnalysisResult | undefined> {
+    const results = Array.from(this.analysisResults.values())
+      .filter(result => result.websiteId === websiteId && result.analysisType === analysisType)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    
+    return results[0];
+  }
+
+  async getAnalysisHistory(websiteId: number, analysisType: string, limit = 10): Promise<AnalysisResult[]> {
+    return Array.from(this.analysisResults.values())
+      .filter(result => result.websiteId === websiteId && result.analysisType === analysisType)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, limit);
+  }
+
+  // Schema Analysis methods
+  async createSchemaAnalysis(analysis: InsertSchemaAnalysis): Promise<SchemaAnalysis> {
+    const now = new Date().toISOString();
+    const schemaAnalysis: SchemaAnalysis = {
+      id: this.schemaAnalysisIdCounter++,
+      websiteId: analysis.websiteId,
+      pageUrl: analysis.pageUrl || null,
+      schemaTypes: analysis.schemaTypes || null,
+      coveragePercentage: analysis.coveragePercentage || null,
+      validityScore: analysis.validityScore || null,
+      detectedSchemas: analysis.detectedSchemas || null,
+      recommendations: analysis.recommendations || null,
+      createdAt: now,
+    };
+    this.schemaAnalyses.set(schemaAnalysis.id, schemaAnalysis);
+    return schemaAnalysis;
+  }
+
+  async getLatestSchemaAnalysis(websiteId: number): Promise<SchemaAnalysis | undefined> {
+    const results = Array.from(this.schemaAnalyses.values())
+      .filter(analysis => analysis.websiteId === websiteId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    
+    return results[0];
+  }
+
+  async getSchemaHistory(websiteId: number): Promise<SchemaAnalysis[]> {
+    return Array.from(this.schemaAnalyses.values())
+      .filter(analysis => analysis.websiteId === websiteId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  // LLMs Analysis methods
+  async createLlmsAnalysis(analysis: InsertLlmsAnalysis): Promise<LlmsAnalysis> {
+    const now = new Date().toISOString();
+    const llmsAnalysis: LlmsAnalysis = {
+      id: this.llmsAnalysisIdCounter++,
+      websiteId: analysis.websiteId,
+      llmsTxtPresent: analysis.llmsTxtPresent || null,
+      qualityScore: analysis.qualityScore || null,
+      structureAnalysis: analysis.structureAnalysis || null,
+      optimizationSuggestions: analysis.optimizationSuggestions || null,
+      generatedContent: analysis.generatedContent || null,
+      createdAt: now,
+    };
+    this.llmsAnalyses.set(llmsAnalysis.id, llmsAnalysis);
+    return llmsAnalysis;
+  }
+
+  async getLatestLlmsAnalysis(websiteId: number): Promise<LlmsAnalysis | undefined> {
+    const results = Array.from(this.llmsAnalyses.values())
+      .filter(analysis => analysis.websiteId === websiteId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    
+    return results[0];
+  }
+
+  async getLlmsHistory(websiteId: number): Promise<LlmsAnalysis[]> {
+    return Array.from(this.llmsAnalyses.values())
+      .filter(analysis => analysis.websiteId === websiteId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  // Historical Metrics methods
+  async createMetricSnapshot(snapshot: InsertMetricSnapshot): Promise<MetricSnapshot> {
+    const now = new Date().toISOString();
+    const metricSnapshot: MetricSnapshot = {
+      id: this.metricSnapshotIdCounter++,
+      websiteId: snapshot.websiteId,
+      metricType: snapshot.metricType || null,
+      score: snapshot.score || null,
+      metadata: snapshot.metadata || null,
+      snapshotDate: snapshot.snapshotDate || now.split('T')[0],
+      createdAt: now,
+    };
+    this.metricSnapshots.set(metricSnapshot.id, metricSnapshot);
+    return metricSnapshot;
+  }
+
+  async getMetricTrends(websiteId: number, metricType: string, days: number): Promise<MetricSnapshot[]> {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - days);
+    
+    return Array.from(this.metricSnapshots.values())
+      .filter(snapshot => 
+        snapshot.websiteId === websiteId && 
+        snapshot.metricType === metricType &&
+        new Date(snapshot.createdAt) >= cutoffDate
+      )
+      .sort((a, b) => new Date(a.snapshotDate || a.createdAt).getTime() - new Date(b.snapshotDate || b.createdAt).getTime());
+  }
 }
 
-// Create and export a singleton instance
-// Import the database storage implementation
-import { DatabaseStorage } from './database-storage';
-
-// Use DatabaseStorage for persistence instead of MemStorage
-export const storage = new DatabaseStorage();
+// Create and export a singleton instance  
+export const storage = new MemStorage();
 
 // Add some sample data for development
 (async () => {
@@ -1205,3 +1365,5 @@ Return a JSON response with these fields:
     console.error("Error setting up sample data:", error);
   }
 })();
+
+// End of MemStorage class

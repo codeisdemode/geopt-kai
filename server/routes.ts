@@ -19,6 +19,7 @@ import { setupAuth } from "./auth";
 import { simulateAI } from "./ai-models";
 import { analyzeGEO } from "./geo-analyzer";
 import { UnifiedAnalysisEngine } from "./unified-analysis";
+import { analysisRouter } from "./analysis-routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const apiRouter = express.Router();
@@ -1827,6 +1828,9 @@ Based on the URL, infer the likely content focus and create a comprehensive llms
     }
   });
 
+  // Mount specialized routes
+  app.use("/api", analysisRouter);
+  
   // Mount API routes
   app.use("/api", apiRouter);
 

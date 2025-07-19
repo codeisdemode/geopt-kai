@@ -250,6 +250,104 @@ export type ExperimentVariant = typeof experimentVariants.$inferSelect;
 export const insertExperimentVariantSchema = createInsertSchema(experimentVariants).omit({ id: true });
 export type InsertExperimentVariant = z.infer<typeof insertExperimentVariantSchema>;
 
+// Analysis Results
+export const analysisResults = pgTable("analysis_results", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  analysisType: varchar("analysis_type", { length: 50 }).notNull(), // 'ai_visibility', 'eeat', 'schema', 'geo', 'heatmap', 'unified'
+  overallScore: real("overall_score").notNull(),
+  componentScores: jsonb("component_scores").notNull(),
+  recommendations: jsonb("recommendations"),
+  rawAnalysisData: jsonb("raw_analysis_data"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type AnalysisResult = typeof analysisResults.$inferSelect;
+export const insertAnalysisResultSchema = createInsertSchema(analysisResults).omit({ id: true });
+export type InsertAnalysisResult = z.infer<typeof insertAnalysisResultSchema>;
+
+// Competitors
+export const competitors = pgTable("competitors", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organization_id").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  url: varchar("url", { length: 255 }).notNull(),
+  industry: varchar("industry", { length: 100 }),
+  monitoringEnabled: boolean("monitoring_enabled").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type Competitor = typeof competitors.$inferSelect;
+export const insertCompetitorSchema = createInsertSchema(competitors).omit({ id: true });
+export type InsertCompetitor = z.infer<typeof insertCompetitorSchema>;
+
+// Competitive Analysis
+export const competitiveAnalyses = pgTable("competitive_analyses", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  competitorId: integer("competitor_id").notNull(),
+  analysisType: varchar("analysis_type", { length: 50 }),
+  websiteScore: real("website_score"),
+  competitorScore: real("competitor_score"),
+  gapAnalysis: jsonb("gap_analysis"),
+  opportunities: jsonb("opportunities"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type CompetitiveAnalysis = typeof competitiveAnalyses.$inferSelect;
+export const insertCompetitiveAnalysisSchema = createInsertSchema(competitiveAnalyses).omit({ id: true });
+export type InsertCompetitiveAnalysis = z.infer<typeof insertCompetitiveAnalysisSchema>;
+
+// Schema Analysis
+export const schemaAnalyses = pgTable("schema_analyses", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  pageUrl: varchar("page_url", { length: 500 }),
+  schemaTypes: text("schema_types").array(),
+  coveragePercentage: real("coverage_percentage"),
+  validityScore: real("validity_score"),
+  detectedSchemas: jsonb("detected_schemas"),
+  recommendations: jsonb("recommendations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type SchemaAnalysis = typeof schemaAnalyses.$inferSelect;
+export const insertSchemaAnalysisSchema = createInsertSchema(schemaAnalyses).omit({ id: true });
+export type InsertSchemaAnalysis = z.infer<typeof insertSchemaAnalysisSchema>;
+
+// LLMs.txt Analysis
+export const llmsAnalyses = pgTable("llms_analyses", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  llmsTxtPresent: boolean("llms_txt_present"),
+  qualityScore: real("quality_score"),
+  structureAnalysis: jsonb("structure_analysis"),
+  optimizationSuggestions: jsonb("optimization_suggestions"),
+  generatedContent: text("generated_content"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type LlmsAnalysis = typeof llmsAnalyses.$inferSelect;
+export const insertLlmsAnalysisSchema = createInsertSchema(llmsAnalyses).omit({ id: true });
+export type InsertLlmsAnalysis = z.infer<typeof insertLlmsAnalysisSchema>;
+
+// Historical Metrics Snapshots
+export const metricSnapshots = pgTable("metric_snapshots", {
+  id: serial("id").primaryKey(),
+  websiteId: integer("website_id").notNull(),
+  metricType: varchar("metric_type", { length: 50 }),
+  score: real("score"),
+  metadata: jsonb("metadata"),
+  snapshotDate: date("snapshot_date").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type MetricSnapshot = typeof metricSnapshots.$inferSelect;
+export const insertMetricSnapshotSchema = createInsertSchema(metricSnapshots).omit({ id: true });
+export type InsertMetricSnapshot = z.infer<typeof insertMetricSnapshotSchema>;
+
 // AI Visibility Metrics
 export const aiVisibilityMetrics = pgTable("ai_visibility_metrics", {
   id: serial("id").primaryKey(),
