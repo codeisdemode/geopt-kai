@@ -1730,7 +1730,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GEO Audit endpoint
+  // GEO Audit endpoint - now using unified analysis engine
   apiRouter.post("/geo-audit", async (req: Request, res: Response) => {
     try {
       const { url } = req.body;
@@ -1739,11 +1739,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "URL is required" });
       }
 
-      // Import the analyzer
-      const { LLMsTxtAnalyzer } = await import('./llms-txt-analyzer');
-      
-      // Perform comprehensive GEO audit
-      const auditReport = await LLMsTxtAnalyzer.performGEOAudit(url);
+      // Use the unified analysis engine for real database-backed GEO audit
+      const analysis = await UnifiedAnalysisEngine.analyzeWebsite({
+        websiteUrl: url,
+        includeGeoAudit: true // Flag to focus on GEO audit aspects
+      });
+
+      // Transform the unified analysis results into GEO audit format
+      const auditReport = {
+        websiteUrl: url,
+        llmsTxtStatus: analysis.geoAnalysis?.llmsTxtPresent ? 'found' : 'missing',
+        llmsTxtScore: analysis.geoAnalysis?.llmsTxtScore || 0,
+        structuredDataCoverage: analysis.schemaAnalysis?.coverage || 0,
+        robotsTxtFriendly: analysis.geoAnalysis?.robotsTxtFriendly || false,
+        sitemapIndexable: analysis.geoAnalysis?.sitemapPresent || false,
+        aiVisibilityScore: analysis.aiVisibilityScore || 0,
+        overallGeoScore: analysis.overallScore || 0,
+        actionableIssues: analysis.recommendations?.filter(r => r.priority === 'high').slice(0, 5) || [],
+        recommendations: analysis.recommendations || [],
+        lastAnalyzed: new Date().toISOString(),
+        technicalDetails: {
+          llmsTxtContent: analysis.geoAnalysis?.llmsTxtContent || null,
+          schemaTypes: analysis.schemaAnalysis?.detectedSchemas || [],
+          optimizationOpportunities: analysis.geoAnalysis?.optimizations || []
+        }
+      };
       
       res.json(auditReport);
     } catch (error) {
