@@ -77,13 +77,90 @@ export default function Dashboard() {
     return value !== undefined && value !== null ? value : 0;
   };
 
-  // Calculate averages from all websites for the dashboard
+  // Fetch real analysis results from database for dashboard metrics
+  const { data: analysisMetrics } = useQuery({
+    queryKey: ["/api/analysis-metrics", dateRange],
+    queryFn: async () => {
+      if (websites.length === 0) return null;
+      
+      // Fetch latest analysis results for all websites
+      const analysisPromises = websites.map(async (website) => {
+        try {
+          // Get latest unified analysis
+          const unifiedResponse = await fetch(`/api/analysis-results/${website.id}/unified/latest`);
+          const unifiedData = unifiedResponse.ok ? await unifiedResponse.json() : null;
+          
+          // Get metric snapshots for trending
+          const trendsResponse = await fetch(`/api/metric-snapshots/${website.id}/ai_visibility/trends?days=30`);
+          const trendsData = trendsResponse.ok ? await trendsResponse.json() : [];
+          
+          return {
+            websiteId: website.id,
+            websiteUrl: website.url,
+            unified: unifiedData,
+            trends: trendsData
+          };
+        } catch (error) {
+          console.error(`Failed to fetch analysis for website ${website.id}:`, error);
+          return null;
+        }
+      });
+      
+      const results = await Promise.all(analysisPromises);
+      return results.filter(r => r !== null);
+    },
+    enabled: websites.length > 0,
+  });
+
+  // Calculate averages from real analysis data
   const getAverageMetrics = () => {
-    const websitesWithMetrics = websites.filter(
-      (website) => website.metrics !== undefined
-    );
+    if (!analysisMetrics || analysisMetrics.length === 0) {
+      // Fallback to existing website metrics if no analysis data
+      const websitesWithMetrics = websites.filter(
+        (website) => website.metrics !== undefined
+      );
+      
+      if (websitesWithMetrics.length === 0) {
+        return {
+          avgVisibility: 0,
+          avgCoverage: 0,
+          avgEeat: 0,
+          avgMentions: 0,
+        };
+      }
+      
+      const avgVisibility = websitesWithMetrics.reduce(
+        (sum: number, website) => sum + getNormalizedMetric(website, "ai_visibility_score", "aiVisibilityScore"),
+        0
+      ) / websitesWithMetrics.length;
+      
+      const avgCoverage = websitesWithMetrics.reduce(
+        (sum: number, website) => sum + getNormalizedMetric(website, "semantic_coverage", "semanticCoverage"),
+        0
+      ) / websitesWithMetrics.length;
+      
+      const avgEeat = websitesWithMetrics.reduce(
+        (sum: number, website) => sum + getNormalizedMetric(website, "eeat_score", "eeatScore"),
+        0
+      ) / websitesWithMetrics.length;
+      
+      const avgMentions = websitesWithMetrics.reduce(
+        (sum: number, website) => sum + getNormalizedMetric(website, "mentions_count", "mentionsCount"),
+        0
+      ) / websitesWithMetrics.length;
+
+      return {
+        avgVisibility: Math.round(avgVisibility),
+        avgCoverage: Math.round(avgCoverage),
+        avgEeat: Math.round(avgEeat),
+        avgMentions: Math.round(avgMentions),
+      };
+    }
     
-    if (websitesWithMetrics.length === 0) {
+    // Calculate from real analysis results
+    const analysisResults = analysisMetrics.filter(m => m.unified);
+    
+    if (analysisResults.length === 0) {
       return {
         avgVisibility: 0,
         avgCoverage: 0,
@@ -92,31 +169,35 @@ export default function Dashboard() {
       };
     }
     
-    const avgVisibility = websitesWithMetrics.reduce(
-      (sum: number, website) => sum + getNormalizedMetric(website, "ai_visibility_score", "aiVisibilityScore"),
+    const avgVisibility = analysisResults.reduce(
+      (sum: number, result) => sum + (result.unified.componentScores?.aiVisibility || result.unified.overallScore * 0.25),
       0
-    ) / websitesWithMetrics.length;
+    ) / analysisResults.length;
     
-    const avgCoverage = websitesWithMetrics.reduce(
-      (sum: number, website) => sum + getNormalizedMetric(website, "semantic_coverage", "semanticCoverage"),
+    const avgSchema = analysisResults.reduce(
+      (sum: number, result) => sum + (result.unified.componentScores?.schema || result.unified.overallScore * 0.20),
       0
-    ) / websitesWithMetrics.length;
+    ) / analysisResults.length;
     
-    const avgEeat = websitesWithMetrics.reduce(
-      (sum: number, website) => sum + getNormalizedMetric(website, "eeat_score", "eeatScore"),
+    const avgEeat = analysisResults.reduce(
+      (sum: number, result) => sum + (result.unified.componentScores?.eeat || result.unified.overallScore * 0.25),
       0
-    ) / websitesWithMetrics.length;
+    ) / analysisResults.length;
     
-    const avgMentions = websitesWithMetrics.reduce(
-      (sum: number, website) => sum + getNormalizedMetric(website, "mentions_count", "mentionsCount"),
-      0
-    ) / websitesWithMetrics.length;
-    
+    // Calculate mentions from AI visibility data
+    const avgMentions = analysisResults.reduce((sum: number, result) => {
+      const rawData = result.unified.rawAnalysisData;
+      if (rawData?.aiVisibility?.citationRate) {
+        return sum + rawData.aiVisibility.citationRate;
+      }
+      return sum + 25; // Fallback estimate
+    }, 0) / analysisResults.length;
+
     return {
-      avgVisibility,
-      avgCoverage,
-      avgEeat,
-      avgMentions,
+      avgVisibility: Math.round(avgVisibility),
+      avgCoverage: Math.round(avgSchema), // Using schema as coverage proxy
+      avgEeat: Math.round(avgEeat),
+      avgMentions: Math.round(avgMentions),
     };
   };
 

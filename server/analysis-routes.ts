@@ -187,4 +187,27 @@ router.get("/metric-snapshots/:websiteId/:metricType/trends", async (req, res) =
   }
 });
 
+// Latest analysis result endpoint
+router.get("/analysis-results/:websiteId/:analysisType/latest", async (req, res) => {
+  try {
+    const websiteId = parseInt(req.params.websiteId);
+    const { analysisType } = req.params;
+    
+    if (isNaN(websiteId)) {
+      return res.status(400).json({ error: "Invalid website ID" });
+    }
+    
+    const result = await storage.getLatestAnalysis(websiteId, analysisType);
+    
+    if (!result) {
+      return res.status(404).json({ error: "No analysis found" });
+    }
+    
+    res.json(result);
+  } catch (error) {
+    console.error("Error getting latest analysis:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 export { router as analysisRouter };

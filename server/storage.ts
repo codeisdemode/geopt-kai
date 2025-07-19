@@ -1048,6 +1048,19 @@ export class MemStorage implements IStorage {
         snapshot.metricType === metricType &&
         new Date(snapshot.createdAt) >= cutoffDate
       )
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  }
+
+  async getMetricTrends(websiteId: number, metricType: string, days: number): Promise<MetricSnapshot[]> {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - days);
+    
+    return Array.from(this.metricSnapshots.values())
+      .filter(snapshot => 
+        snapshot.websiteId === websiteId && 
+        snapshot.metricType === metricType &&
+        new Date(snapshot.createdAt) >= cutoffDate
+      )
       .sort((a, b) => new Date(a.snapshotDate || a.createdAt).getTime() - new Date(b.snapshotDate || b.createdAt).getTime());
   }
 }
